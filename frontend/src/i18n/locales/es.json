@@ -233,6 +233,10 @@
       "medium": "Media",
       "low": "Baja"
     },
+    "source": {
+      "rules": "Motor de reglas",
+      "gemini": "Gemini"
+    },
     "summary": {
       "title": "Qué encontró el agente"
     },

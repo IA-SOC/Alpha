@@ -79,6 +79,20 @@ describe('Agent analysis tab', () => {
     expect(within(panel).getByText(/1 answer from Gemini was dropped/)).toBeInTheDocument()
   })
 
+  it('marks the rules summary in blue and everything from Gemini in purple', async () => {
+    open(json(200, withReview(okReview)))
+
+    const summary = (await screen.findByRole('heading', { name: 'What the agent found' })).closest('section')!
+    expect(within(summary).getByText('Rules engine')).toHaveClass('bg-rules')
+    expect(within(summary).queryByText('Gemini')).not.toBeInTheDocument()
+
+    const opinion = screen.getByRole('region', { name: 'Gemini’s second opinion' })
+    expect(within(opinion).getByText('Gemini')).toHaveClass('bg-ai')
+    expect(within(opinion).queryByText('Rules engine')).not.toBeInTheDocument()
+    expect(within(opinion).getByRole('article')).toHaveClass('border-ai-line')
+    expect(within(opinion).getByText('Weak')).toHaveClass('bg-ai')
+  })
+
   it('shows where the processing stands and which model answered', async () => {
     open(json(200, withReview(okReview)))
 

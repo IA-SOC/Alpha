@@ -22,6 +22,25 @@
   --color-state-warn: #b9770e;
   --color-state-warn-bg: #fce9ce;
 
+  /* Team palettes from the manual. */
+  --color-blue-team-900: #236688;
+  --color-blue-team-600: #2e87b5;
+  --color-blue-team-300: #96c3da;
+  --color-blue-team-100: #bfdae8;
+  --color-purple-team-900: #8033e5;
+  --color-purple-team-600: #985cea;
+  --color-purple-team-300: #a570ed;
+  --color-purple-team-100: #d8c1f7;
+
+  /* Blue marks what the rules engine found and purple what Gemini says, so the two never blur.
+     Fills take white text at 6:1, lines clear 3:1 on a surface and inks clear 6.5:1 on a surface. */
+  --color-rules: #236688;
+  --color-rules-line: #2e87b5;
+  --color-rules-ink: #96c3da;
+  --color-ai: #8033e5;
+  --color-ai-line: #a570ed;
+  --color-ai-ink: #d8c1f7;
+
   /* Screen roles mapped onto the brand. Surfaces step up in lightness, never with shadows. */
   --color-ground: #000000;
   --color-surface: #313535;
