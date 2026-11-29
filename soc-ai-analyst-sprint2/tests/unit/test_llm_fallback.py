@@ -323,3 +323,117 @@ def test_invalid_answer_skips_to_the_next_model_without_same_model_retry(monkeyp
     assert client.models.generate_content.call_count == 2
     assert [a["outcome"] for a in provider.last_attempts] == ["invalid_response", "ok"]
     assert provider.last_model == "backup"
+
+
+# --- #212: bounded attempts inside the overall deadline ---
+def _fake_clock(monkeypatch, seconds="90"):
+    """A clock the test moves by hand."""
+    import time
+
+    monkeypatch.setenv("LLM_TIMEOUT_SECONDS", seconds)
+    now = [0.0]
+    monkeypatch.setattr(llm, "time", SimpleNamespace(
+        monotonic=lambda: now[0], perf_counter=time.perf_counter,
+    ))
+    return now
+
+
+def test_a_504_is_not_retried_on_the_same_model(monkeypatch):
+    from google.genai.errors import ServerError
+
+    client = _client(monkeypatch, [ServerError(504, {}), _response()])
+    provider = _provider(model="primary", fallback_models=["backup"], retry_attempts=2)
+    provider.review({"hypotheses": []})
+    assert client.models.generate_content.call_count == 2
+    assert [(a["model"], a["outcome"]) for a in provider.last_attempts] == [
+        ("primary", "http_504"), ("backup", "ok"),
+    ]
+
+
+def test_a_503_is_still_retried_on_the_same_model(monkeypatch):
+    from google.genai.errors import ServerError
+
+    outcomes = [ServerError(503, {}), ServerError(503, {}), _response()]
+    client = _client(monkeypatch, outcomes)
+    provider = _provider(model="primary", fallback_models=["backup"], retry_attempts=2)
+    provider.review({"hypotheses": []})
+    assert client.models.generate_content.call_count == 3
+    assert provider.last_model == "primary"
+
+
+def test_fast_retries_reuse_the_models_share(monkeypatch):
+    from google.genai.errors import ServerError
+
+    now = _fake_clock(monkeypatch)
+    timeouts = []
+
+    def generate(model, contents, config):
+        timeouts.append(config["http_options"]["timeout"])
+        if model == "primary":
+            now[0] += 10  # each 503 comes back after 10 s
+            raise ServerError(503, {})
+        return _response()
+
+    _client(monkeypatch, generate)
+    provider = _provider(model="primary", fallback_models=["backup"], retry_attempts=2)
+    provider.review({"hypotheses": []})
+    # The primary's 45 s share shrinks by what its attempts used;
+    # the fallback gets everything left.
+    assert timeouts == [45000, 35000, 25000, 60000]
+    assert provider.last_model == "backup"
+
+
+def test_repeated_hangs_cannot_spend_the_fallbacks_time(monkeypatch):
+    now = _fake_clock(monkeypatch)
+    timeouts = []
+
+    def generate(model, contents, config):
+        timeouts.append(config["http_options"]["timeout"])
+        if model == "primary":
+            now[0] += timeouts[-1] / 1000  # hangs for its whole timeout
+            raise httpx.ReadTimeout("hung")
+        return _response()
+
+    client = _client(monkeypatch, generate)
+    provider = _provider(model="primary", fallback_models=["backup"], retry_attempts=2)
+    provider.review({"hypotheses": []})
+    # No second attempt on the primary: its share is spent.
+    assert timeouts == [45000, 45000]
+    assert [a["outcome"] for a in provider.last_attempts] == ["timeout", "ok"]
+    assert client.models.generate_content.call_count == 2
+
+
+def test_total_deadline_stops_before_starting_another_model(monkeypatch):
+    now = _fake_clock(monkeypatch, seconds="10")
+
+    def generate(model, contents, config):
+        now[0] += 20  # overruns the whole deadline
+        raise httpx.ReadTimeout("hung")
+
+    client = _client(monkeypatch, generate)
+    provider = _provider(model="primary", fallback_models=["backup"], retry_attempts=2)
+    with pytest.raises(TimeoutError, match="total timeout"):
+        provider.review({"hypotheses": []})
+    assert client.models.generate_content.call_count == 1
+    assert [a["model"] for a in provider.last_attempts] == ["primary"]
+
+
+def test_exhausted_models_report_every_attempt_and_never_a_success(monkeypatch):
+    from google.genai.errors import ServerError
+
+    key = "test-secret"
+    _client(monkeypatch, [
+        ServerError(504, {"message": f"key={key}"}),
+        ServerError(503, {"message": key}),
+    ])
+    provider = _provider(model="primary", fallback_models=["backup"], retry_attempts=0)
+    monkeypatch.setenv("GEMINI_API_KEY", key)
+    monkeypatch.setattr(llm, "get_provider", lambda: provider)
+    result = asyncio.run(llm.build_model_review([], [], _guard_call))
+    assert result["status"] == "error"
+    assert [(a["model"], a["outcome"]) for a in result["attempts"]] == [
+        ("primary", "http_504"), ("backup", "http_503"),
+    ]
+    assert result["fallback_used"] is False
+    assert "items" not in result and "initial_assessment" not in result
+    assert key not in str(result)

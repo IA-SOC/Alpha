@@ -40,6 +40,20 @@ timeout o conexión. Cada modelo recibe
 dos reintentos por defecto (`GEMINI_RETRY_ATTEMPTS=2`), sin reintentos internos
 del SDK. `GEMINI_THINKING_LEVEL` acepta `minimal`, `low`, `medium` o `high`
 (por defecto); `LLM_TIMEOUT_SECONDS` usa 90 por defecto para toda la revisión.
+
+Intentos acotados: `LLM_TIMEOUT_SECONDS` se reparte en partes iguales entre los
+modelos, y cada modelo fija su parte cuando empieza. Los reintentos de un fallo
+rápido (503, 429, 5xx, conexión) reutilizan lo que queda de esa parte; un 504 (el
+modelo no respondió a tiempo) y una respuesta inválida pasan directamente al
+siguiente modelo, y un intento colgado solo gasta su propia parte. El último
+modelo recibe todo el tiempo restante. Si el plazo total se agota, la revisión
+termina en `error` con todos los intentos registrados; nunca se presenta como una
+opinión de Gemini. Con modelos completos que tardan 75 a 80 s bajo carga, un
+plazo de 90 s deja solo 45 s al primero de dos modelos: use 240 s (como la demo).
+Los modelos `*-flash-lite` responden en menos de un segundo pero dan opiniones
+menos detalladas; si se añaden como último respaldo, `attempts` y
+`fallback_reason` dejan constancia de que respondió un modelo distinto al principal.
+
 La revisión no altera hipótesis, confianza, técnicas ni acciones; se añade como
 `model_review`. El MCP local `guard` reduce, sanea y valida los datos y citas
 antes y después de la llamada al proveedor.
