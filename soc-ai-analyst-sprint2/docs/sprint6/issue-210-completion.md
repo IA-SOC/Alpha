@@ -101,6 +101,53 @@ model. The optional regression reads a caller-provided local sample file via
 
 ## Verification
 
-Fresh results and exact commands are recorded here after executing the final
-implementation. They must remain separate from historical stage 1 counts and
-from human acceptance or a change in workbook status.
+Executed on 2026-11-28 in Windows 11 (10.0.26300), Python 3.12.2, SQLite 3.43.1,
+in an isolated checkout/environment. Main base: `ebb8088`; implementation:
+`2d8c5b4`; final explanation/legacy-helper adjustment: `c3698a8`.
+Development requirements were installed as declared, including pytest 9.2.0,
+Ruff 0.17.6, FastAPI 0.162.5, MCP 2.3.0, LangGraph 1.2.21, google-genai 3.6.1
+and ReportLab 5.1.1. The local environment freeze is retained separately.
+
+Commands from `soc-ai-analyst-sprint2/`:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pip check
+$env:PYTHONDONTWRITEBYTECODE = '1'
+$env:LLM_PROVIDER = 'none'
+$env:SOC_ALIGO_HY_SAMPLE = 'D:/Repositorios/private-data/issue-210-sample.json'
+.\.venv\Scripts\python.exe -m pytest tests -q --tb=short
+.\.venv\Scripts\python.exe -m pytest tests/unit/test_hypothesis_criteria.py tests/unit/test_language_investigation.py tests/integration/test_hypothesis_time_window.py tests/integration/test_hypothesis_criteria_pipeline.py tests/integration/test_hypotheses.py tests/integration/test_report_contract.py -q --tb=short
+.\.venv\Scripts\python.exe -m ruff check app tests demo/run_pipeline.py demo/verify_local.py --exclude tests/regression/test_agent_graph.py
+.\.venv\Scripts\python.exe -m ruff check agent/provenance.py agent/hypothesis_questions.py
+.\.venv\Scripts\python.exe -m ruff check agent/investigation.py agent/normalize.py --select F
+.\.venv\Scripts\python.exe -m ruff format --check agent/provenance.py agent/hypothesis_questions.py tests/unit/test_hypothesis_criteria.py tests/integration/test_hypothesis_criteria_pipeline.py tests/integration/test_hypothesis_time_window.py tests/integration/test_report_contract.py
+git diff --check
+```
+
+| Check | Revision / result |
+| --- | --- |
+| Full backend suite with the local Aligo opt-in | `2d8c5b4`: **800 passed, 3 skipped, 4 subtests passed**, 439.21 seconds. |
+| Focused rerun after separating provenance facts from actual deductions and retaining legacy internal helper calls without IDs | `c3698a8`: **166 passed**, 50.34 seconds. Includes the local Aligo replay again. |
+| New pure criteria cases | Final implementation: **66 passed**, 0.13 seconds. |
+| Declared dependencies | `pip check`: no broken requirements. |
+| Existing CI lint scope, full lint for the two new agent modules, F checks for modified legacy agent modules, formatting and whitespace | Passed. No whole-repository lint claim. |
+
+The three full-suite skips require other separately opted-in external datasets.
+The Aligo sample test was executed, not skipped: intake, all 12 original alerts,
+API/local-MCP and direct-agent output, source-pointer validation, pending human
+review and SQLite reopening were checked. The wrapped ECS test explicitly sets
+the existing export identifier profile; intake defaults were not widened.
+
+Initial dependency download inside the sandbox failed on DNS and succeeded
+outside it. An earlier focused run using the existing Alpha environment found
+153 passing cases and one invalid wrapped-ECS test fixture; the fixture was
+corrected to use the explicit source profile before the final runs above.
+The original Alpha environment and unrelated package-lock changes were preserved.
+
+AI assisted implementation and verification. Human effort is not inferred from
+the issue estimate or automated run durations. No real model requests, external
+IoC lookups, whole-archive processing or report/demo regeneration were performed.
+Human review/integration and broader US6 acceptance remain separate from these
+implementation and verification results.
