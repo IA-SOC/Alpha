@@ -51,9 +51,12 @@ describe('Investigation instructions', () => {
     const user = userEvent.setup()
 
     await screen.findByRole('heading', { name: 'Guide the investigation' })
-    await user.type(screen.getByRole('textbox', { name: 'Instruction for the agent' }), 'Focus on the finance server.')
-    await user.type(screen.getByRole('textbox', { name: 'Additional context (optional)' }), 'It hosts the finance application.')
-    await user.type(screen.getByRole('textbox', { name: 'Feedback on the previous analysis (optional)' }), 'The previous scope was too broad.')
+    await user.click(screen.getByRole('textbox', { name: 'Instruction for the agent' }))
+    await user.paste('Focus on the finance server.')
+    await user.click(screen.getByRole('textbox', { name: 'Additional context (optional)' }))
+    await user.paste('It hosts the finance application.')
+    await user.click(screen.getByRole('textbox', { name: 'Feedback on the previous analysis (optional)' }))
+    await user.paste('The previous scope was too broad.')
     await user.click(screen.getByRole('button', { name: 'Run updated analysis' }))
 
     expect(await screen.findByText('The updated analysis focuses on the finance server.')).toBeInTheDocument()
