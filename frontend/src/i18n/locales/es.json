@@ -527,6 +527,8 @@
       "noUnknowns": "Nada indicado."
     },
     "modelReviewUnavailable": "El informe de reglas está disponible. No se pudo completar la segunda opinión de Gemini.",
+    "savedLanguageMismatch": "Este informe guardado se generó en {{savedLanguage}}. Al leerlo o exportarlo se mantiene tal como se guardó.",
+    "rerunInLanguage": "Volver a ejecutar en {{language}}",
     "exportPdf": "Exportar PDF",
     "modelReview": {
       "secondOpinion": "Segunda opinión: {{model}} · {{date}}",

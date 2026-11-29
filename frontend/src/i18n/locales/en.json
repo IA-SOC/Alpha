@@ -527,6 +527,8 @@
       "noUnknowns": "None listed."
     },
     "modelReviewUnavailable": "The rules-based report is available. Gemini’s second opinion could not be completed.",
+    "savedLanguageMismatch": "This saved report was generated in {{savedLanguage}}. Reading or exporting keeps it as saved.",
+    "rerunInLanguage": "Re-run in {{language}}",
     "exportPdf": "Export PDF",
     "modelReview": {
       "secondOpinion": "Second opinion: {{model}} · {{date}}",

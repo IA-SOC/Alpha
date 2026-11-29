@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router'
 import { api, ApiError } from '../../api/client'
 import { casesKey } from '../cases/useCases'
 import type { AcceptedCase } from '../../api/types'
+import { reportLanguage } from '../../i18n'
 import { PrimaryButton, TextButton } from '../../ui/buttons'
 import { caseContract } from './caseContract'
 import { fieldPath, formatPath, locate, parseCase } from './jsonText'
@@ -22,7 +23,7 @@ export function NewCasePage() {
   const resultHeading = useRef<HTMLHeadingElement>(null)
   const queryClient = useQueryClient()
   const submit = useMutation<AcceptedCase, Error, string>({
-    mutationFn: (json) => api.submitCase(json),
+    mutationFn: (json) => api.submitCase(json, reportLanguage()),
     // The sidebar and the dashboard list the stored cases, and there is a new one.
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: casesKey }),
   })

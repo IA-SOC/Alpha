@@ -1,3 +1,4 @@
+import type { Language } from '../i18n'
 import type { CorrelationResult } from './generated/correlation'
 import type { components } from './generated/intake'
 import type { SOCInvestigationReport } from './generated/report'
@@ -29,6 +30,7 @@ export interface StoredCase {
 export interface Investigation {
   case_id: string
   run_id: string
+  language?: Language | null
   status: 'pending_review' | 'validated' | 'corrected' | 'rejected'
   correlation: Correlation
   investigation_context: Record<string, unknown>
