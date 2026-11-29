@@ -134,3 +134,18 @@ def test_failed_subtests_are_counted_as_test_failures():
     )
     outcomes.pytest_runtest_logreport(SimpleNamespace(failed=True, when="setup"))
     assert (outcomes.subtests, outcomes.failures, outcomes.errors) == (1, 1, 1)
+
+
+@pytest.mark.parametrize("directory", campaign.COPY_DIRECTORIES)
+def test_output_cannot_recurse_into_its_own_source_copy(
+    tmp_path, monkeypatch, directory
+):
+    monkeypatch.setattr(campaign, "ROOT", tmp_path)
+    with pytest.raises(ValueError, match="outside the source trees"):
+        campaign.output_path(tmp_path / directory / "mutation-output")
+
+
+def test_ignored_output_directory_is_outside_the_copy(tmp_path, monkeypatch):
+    monkeypatch.setattr(campaign, "ROOT", tmp_path)
+    output = tmp_path / ".mutation-runs" / "example"
+    assert campaign.output_path(output) == output.resolve()

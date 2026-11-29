@@ -14,6 +14,15 @@ from importlib.metadata import version
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+COPY_DIRECTORIES = (
+    "app",
+    "agent",
+    "core",
+    "orchestrator",
+    "servers",
+    "skills",
+    "tests",
+)
 MODULES = ("app/services/export_redaction.py", "app/services/correlation.py")
 TESTS = (
     "tests/security/test_export_redaction.py",
@@ -26,6 +35,15 @@ TIMEOUT = 20.0
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def output_path(path):
+    resolved = path.resolve()
+    if any(
+        resolved.is_relative_to((ROOT / name).resolve()) for name in COPY_DIRECTORIES
+    ):
+        raise ValueError("Output must be outside the source trees being copied")
+    return resolved
 
 
 def test_evidence(output):
@@ -118,15 +136,20 @@ def run(output, per_module):
         raise ValueError(
             f"Install cosmic-ray=={TOOL_VERSION} from requirements-mutation.txt"
         )
-    output = output.resolve()
+    revision = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
+    ).strip()
+    output = output_path(output)
     output.mkdir(parents=True, exist_ok=False)
     workspace = output / "workspace"
     workspace.mkdir()
-    for name in ("app", "agent", "core", "orchestrator", "servers", "skills", "tests"):
+    for name in COPY_DIRECTORIES:
         shutil.copytree(
             ROOT / name,
             workspace / name,
-            ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
+            ignore=shutil.ignore_patterns(
+                "__pycache__", "*.pyc", ".venv", ".git", ".env", ".env.*"
+            ),
         )
     (workspace / "scripts").mkdir()
     shutil.copy2(
@@ -146,6 +169,9 @@ def run(output, per_module):
             "scripts/mutation_check.py",
             "scripts/mutation_pytest.py",
             "pyproject.toml",
+            "tests/conftest.py",
+            "requirements-dev.txt",
+            "requirements.txt",
         )
     }
     env = {
@@ -233,9 +259,6 @@ def run(output, per_module):
             {**record, "status": status, "diff": result.diff if result else None}
         )
     counts = dict(Counter(record["status"] for record in records))
-    revision = subprocess.check_output(
-        ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
-    ).strip()
     report = {
         "profile": "s6-206-stable-v1",
         "cosmic_ray": TOOL_VERSION,
