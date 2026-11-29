@@ -89,6 +89,31 @@ The synthetic cases and provider doubles work without a Gemini key.
 | [`test_synthetic_mitre.py`](../tests/regression/test_synthetic_mitre.py) | US5 / R5 | Fixture techniques or tactics drifting or mapping unsupported events. |
 | [`test_synthetic_timeline.py`](../tests/regression/test_synthetic_timeline.py) | US4 / R4, US7 / R7 | Mixed-source times losing offsets, ties, or IDs. |
 
+## Mutation baseline — #206 (partial)
+
+Measured on 2026-11-29 with Python 3.12.2 / Windows 11 / Cosmic Ray 8.9.0.
+The deterministic `s6-206-stable-v1` sample selects 40 mutants per module from
+308 generated mutants. The selected tests pass 49 cases before and after.
+
+| Module | Before: detected / selected | After: detected / selected | Survivors before / after | Lost detections |
+| --- | --- | --- | --- | --- |
+| `app/services/export_redaction.py` | 28/40 (70%) | 28/40 (70%) | 12 / 12 | 0 |
+| `app/services/correlation.py` | 32/40 (80%) | 32/40 (80%) | 8 / 8 | 0 |
+| **Total** | **60/80 (75%)** | **60/80 (75%)** | **20 / 20** | **0** |
+
+Before: `823941f`; after consolidation: `fe4e1e9`. All 80 mutant identities and
+their individual outcomes match. Both campaigns have zero timeouts, worker
+errors or test errors. The two credential-field test functions share one body
+now, preserving all 14 field variants and reducing five identical benign-field
+checks to one. The collection remains **49 → 49**; distinct integration tests
+remain. This is scoped detection evidence, not full-backend effectiveness.
+
+See the [method, runbook, survivor analysis and verification](sprint6/S6-US28-T03-mutation-baseline.md)
+and the recorded [before](sprint6/mutation-206/before.json) /
+[after](sprint6/mutation-206/after.json) reports. The LLM guard, Gemini fallback,
+investigation profile and further cross-file consolidation remain pending
+#210–#213 integration. #206 remains open.
+
 ## Frontend
 
 Run `npm test` from `frontend/` for Vitest and `npm run e2e` for the Playwright
