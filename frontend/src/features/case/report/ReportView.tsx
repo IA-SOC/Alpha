@@ -11,6 +11,7 @@ import { EvidenceTab } from './EvidenceTab'
 import { timeWindow } from './extras'
 import { formatUtc, formatUtcRange, parseUtc } from './format'
 import { MitreTab } from './MitreTab'
+import { InstructionsTab } from './InstructionsTab'
 import { ReviewTab } from './ReviewTab'
 import { type SubmittedCaseState, SubmittedCaseContext } from './submittedCase'
 import { SummaryTab } from './SummaryTab'
@@ -43,6 +44,7 @@ export function ReportView({ investigation, caseState, analysis, onRerun }: Repo
     { id: 'mitre', label: t('report.tabs.mitre'), content: <MitreTab report={report} /> },
     { id: 'assets', label: t('report.tabs.assets'), content: <AssetsTab report={report} /> },
     { id: 'review', label: t('report.tabs.review'), content: <ReviewTab investigation={investigation} onRerun={onRerun} /> },
+    { id: 'instructions', label: t('report.tabs.instructions'), content: <InstructionsTab investigation={investigation} /> },
   ]
 
   return (

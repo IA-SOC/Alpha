@@ -8,6 +8,7 @@ export type IncidentCase = Schemas['IncidentCase']
 export type AcceptedCase = Schemas['AcceptedCaseResponse']
 export type ValidationIssue = Schemas['ValidationIssue']
 export type ReviewDecision = Schemas['ReviewDecision']
+export type AnalystInstruction = Schemas['AnalystInstruction']
 export type CaseListItem = Schemas['CaseListItem']
 export type CaseStatus = Schemas['CaseStatusUpdate']['status']
 
@@ -29,6 +30,8 @@ export interface StoredCase {
 export interface Investigation {
   case_id: string
   run_id: string
+  revision?: number
+  instruction_history?: InstructionHistoryEntry[]
   status: 'pending_review' | 'validated' | 'corrected' | 'rejected'
   correlation: Correlation
   investigation_context: Record<string, unknown>
@@ -36,6 +39,16 @@ export interface Investigation {
   report_markdown: string
   validation: { ok: boolean; returncode: number; output: string; traceability_ok: boolean }
   audit_log: { phase: number; node: string; finished_at: string; duration_ms: number; detail: string }[]
+}
+
+export interface InstructionHistoryEntry {
+  analyst_id: string
+  instruction: string
+  context?: string | null
+  feedback?: string | null
+  revision: number
+  run_id: string
+  recorded_at: string
 }
 
 // GET /cases/{id}/analysis-status, from app/api/routes/investigations.py. Another plain dict.
