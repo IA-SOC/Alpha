@@ -14,10 +14,29 @@ from copy import deepcopy
 from datetime import datetime
 from typing import Any, Dict, List
 
-from core.logic import ACTIONS_BY_TACTIC, TACTIC_ORDER
+from agent.hypothesis_questions import missing_key_fields, questions, tactics
+from agent.provenance import corroboration
 from core.i18n import tr
+from core.logic import ACTIONS_BY_TACTIC
 
 LEVELS = ["insuficiente", "baja", "media", "alta"]
+
+# Display tie-breaker only, never a claim that the case traversed these tactics.
+HYPOTHESIS_TACTIC_ORDER = (
+    "Initial Access", "Execution", "Persistence", "Privilege Escalation",
+    "Defense Evasion", "Credential Access", "Discovery", "Lateral Movement",
+    "Collection", "Command and Control", "Exfiltration", "Impact",
+    "Reconnaissance", "Resource Development",
+)
+
+
+def _hypothesis_order(hypothesis):
+    order = min((
+        HYPOTHESIS_TACTIC_ORDER.index(tactic)
+        for tactic in tactics(hypothesis["tactic"])
+        if tactic in HYPOTHESIS_TACTIC_ORDER
+    ), default=len(HYPOTHESIS_TACTIC_ORDER))
+    return -LEVELS.index(hypothesis["confidence"]), order
 
 ANALYST_LEGITIMATE_TAG = "analyst_legitimate"
 # Etiquetas que describen actividad legítima conocida. Si aparecen en el mismo
@@ -41,12 +60,12 @@ def ALTERNATIVES() -> Dict[str, List[str]]:
 def UNKNOWNS() -> Dict[str, List[str]]:
     """Return localized uncertainty statements at call time."""
     return {
-        "Credential Access": [tr("No hay telemetría de EDR que confirme ejecución posterior al acceso.", "No EDR telemetry confirms execution after access.")],
-        "Lateral Movement": [tr("Falta confirmar si la sesión remota tenía un cambio aprobado.", "It remains unconfirmed whether the remote session had an approved change.")],
-        "Initial Access": [tr("No se sabe si el usuario introdujo credenciales en el sitio.", "It is unknown whether the user entered credentials on the site.")],
-        "Execution": [tr("Se desconoce qué binario ejecutó el servicio y con qué privilegios.", "The binary run by the service and its privileges are unknown.")],
-        "Exfiltration": [tr("Se desconoce el contenido y el volumen exacto transferido.", "The exact transferred content and volume are unknown.")],
-        "Impact": [tr("Se desconoce el alcance total de archivos afectados y el estado de backups.", "The full scope of affected files and backup status are unknown.")],
+        "Credential Access": [tr("Solicitar evidencia de autenticación y actividad posterior para distinguir errores legítimos de un intento de acceso; su disponibilidad fuera del caso no está establecida.", "Request authentication and subsequent-activity evidence to distinguish legitimate errors from an access attempt; its availability outside the case is not established.")],
+        "Lateral Movement": [tr("Contrastar la sesión remota y sus cuentas con el cambio autorizado.", "Compare the remote session and its accounts with the authorized change.")],
+        "Initial Access": [tr("Verificar remitente, destino e interacción del usuario en las alertas citadas antes de atribuir un acceso.", "Verify sender, destination, and user interaction in the cited alerts before attributing access.")],
+        "Execution": [tr("Contrastar binario, proceso y privilegios de las alertas citadas con la tarea administrativa autorizada.", "Compare the binary, process, and privileges in the cited alerts with the authorized administrative task.")],
+        "Exfiltration": [tr("Contrastar destino, contenido y volumen observado con las transferencias o respaldos autorizados.", "Compare the destination, content, and observed volume with authorized transfers or backups.")],
+        "Impact": [tr("Confirmar el alcance de archivos afectados y los cambios o respaldos autorizados para la actividad citada.", "Confirm affected-file scope and authorized changes or backups for the cited activity.")],
     }
 
 PRIORITY_BY_TACTIC = {
@@ -88,25 +107,33 @@ def _evidence(alert: Dict[str, Any], role: str, relevance: str,
 
 
 def ordinal_confidence(support: List[Dict[str, Any]], against: List[Dict[str, Any]],
-                       synthetic: bool) -> Dict[str, str]:
+                       synthetic: bool, tactic: str = "") -> Dict[str, str]:
     """Rúbrica de references/protocolo.md aplicada de forma determinista."""
-    distinct_rules = {a["rule_name"] for a in support}
-    if len(support) >= 3 and len(distinct_rules) >= 2:
-        level, basis = 3, tr(f"{len(support)} alertas con {len(distinct_rules)} reglas distintas coinciden", f"{len(support)} alerts with {len(distinct_rules)} distinct rules match")
-    elif len(support) >= 2:
-        level, basis = 2, tr(f"{len(support)} alertas coherentes, sin corroboración de otra fuente", f"{len(support)} consistent alerts, without corroboration from another source")
+    origin = corroboration(support)
+    count = origin["observations"]
+    if origin["high_corroboration"]:
+        level, basis = 3, tr(f"{count} observaciones distintas con {origin['producers']} productores identificados por procedencia nativa", f"{count} distinct observations with {origin['producers']} producers identified by native provenance")
+    elif count >= 2:
+        level, basis = 2, tr(f"{count} señales coherentes; la corroboración independiente es insuficiente para confianza alta", f"{count} consistent signals; independent corroboration is insufficient for high confidence")
     elif support:
         level, basis = 1, tr("una única alerta sostiene la hipótesis", "a single alert supports the hypothesis")
     else:
         level, basis = 0, tr("no hay alertas que sostengan la hipótesis", "no alerts support the hypothesis")
 
     reasons = []
+    if origin["unknown_observations"]:
+        reasons.append(tr(f"procedencia independiente desconocida o conflictiva en {origin['unknown_observations']} observación(es)", f"independent provenance unknown or conflicting for {origin['unknown_observations']} observation(s)"))
+    if origin["copies"]:
+        reasons.append(tr(f"{origin['copies']} copia(s) no se cuentan como corroboración", f"{origin['copies']} copy/copies are not counted as corroboration"))
     if against:
         level -= 1
         reasons.append(tr(f"{len(against)} alerta(s) sugieren actividad legítima", f"{len(against)} alert(s) suggest legitimate activity"))
-    if any(a["timestamp_problem"] for a in support):
+    if any(a.get("timestamp_problem") for a in support):
         level -= 1
         reasons.append(tr("hay timestamps sin zona horaria o inválidos", "timestamps have no time zone or are invalid"))
+    for field, ids in missing_key_fields(support, tactic).items():
+        level -= 1
+        reasons.append(tr(f"falta {field} en alertas {', '.join(ids)}", f"missing {field} in alerts {', '.join(ids)}"))
     if synthetic and level > 2:
         level = 2
         reasons.append(tr("el caso es sintético", "the case is synthetic"))
@@ -173,7 +200,8 @@ def build_attack_analysis(
                               else f"{WAZUH_VERSION()}; {CATALOG_VERSION()}",
         })
 
-        confidence = ordinal_confidence(support, against, synthetic)
+        confidence = ordinal_confidence(support, against, synthetic, tactic)
+        alternatives, unknowns = questions(tactic, support, ALTERNATIVES(), UNKNOWNS())
         hypotheses.append({
             "statement": tr(
                 f"Actividad compatible con {mapping['technique_name']} "
@@ -187,17 +215,14 @@ def build_attack_analysis(
                                          alert_sources.get(a["id"])) for a in support],
             "evidence_against": [_evidence(a, "contradicting", tr("Actividad legítima conocida en el mismo host y ventana.", "Known legitimate activity on the same host and time window."))
                                  for a in against],
-            "alternatives": ALTERNATIVES().get(tactic, []),
-            "unknowns": UNKNOWNS().get(tactic, []),
+            "alternatives": alternatives,
+            "unknowns": unknowns,
         })
         for evidence in hypotheses[-1]["evidence_against"]:
             if evidence["alert_id"] in {alert["id"] for alert in analyst_legitimate}:
                 evidence["relevance"] = tr("Marcada como legitima por el analista (seguimiento).", "Marked as legitimate by the analyst (follow-up).")
 
-    hypotheses.sort(key=lambda h: (
-        -LEVELS.index(h["confidence"]),
-        TACTIC_ORDER.index(h["tactic"]) if h["tactic"] in TACTIC_ORDER else 99,
-    ))
+    hypotheses.sort(key=_hypothesis_order)
     for rank, hypothesis in enumerate(hypotheses, start=1):
         hypothesis["rank"] = rank
     return {"attack_mapping": attack_mapping, "hypotheses": hypotheses}
@@ -362,7 +387,7 @@ def correlated_attack_analysis(alerts, mappings, synthetic, context):
                 item["correlation_group_alert_ids"] = group
         for key in combined:
             combined[key].extend(analysis[key])
-    combined["hypotheses"].sort(key=lambda h: -LEVELS.index(h["confidence"]))
+    combined["hypotheses"].sort(key=_hypothesis_order)
     for rank, hypothesis in enumerate(combined["hypotheses"], 1):
         hypothesis["rank"] = rank
     return combined

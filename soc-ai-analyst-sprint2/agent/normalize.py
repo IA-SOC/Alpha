@@ -15,6 +15,7 @@ from copy import deepcopy
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
+from agent.provenance import source_provenance
 from app.services.evidence import SIGNAL_PATHS, read_field
 from core.i18n import tr
 
@@ -173,7 +174,12 @@ def normalize_alert(alert: Dict[str, Any], index: int) -> Dict[str, Any]:
     rule_name = _first(alert, "rule_name", "kibana.alert.rule.name", "rule.name", "rule.description", "event.action")
     host = alert["host"] if isinstance(alert.get("host"), str) else _first(alert, "host.name", "host.hostname", "agent.name")
     # En Wazuh, srcuser es quien actúa (sudo); dstuser es la cuenta objetivo (login SSH).
-    user = alert["user"] if isinstance(alert.get("user"), str) else _first(alert, "user.name", "data.srcuser", "data.dstuser")
+    user = alert["user"] if isinstance(alert.get("user"), str) else _first(
+        alert, "user.name", "data.srcuser", "data.dstuser",
+        "data.win.eventdata.targetUserName", "data.win.eventdata.targetUsername",
+        "data.win.eventdata.user", "data.win.eventdata.subjectUserName",
+        "data.win.eventdata.subjectUsername",
+    )
     host = host if isinstance(host, str) else None
     user = user if isinstance(user, str) else None
 
@@ -203,6 +209,8 @@ def normalize_alert(alert: Dict[str, Any], index: int) -> Dict[str, Any]:
     normalized["missing_fields"] = missing
     normalized["string_values"] = _strings(alert)
     normalized["source_fields"] = _source_fields(alert, alert_id, f"/alerts/{index - 1}")
+    normalized["provenance"] = source_provenance(alert, alert_id, f"/alerts/{index - 1}")
+    normalized["source_fields"].extend(normalized["provenance"]["source_fields"])
     return normalized
 
 
@@ -214,7 +222,9 @@ def normalize_case(case: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], Dict[str
     context = case.get("investigation_context", {})
     if context.get("adapter_version") == "backend-v1":
         originals = context["original_case"]["alerts"]
-        for normalized, event, original in zip(alerts, context["events"], originals, strict=True):
+        for index, (normalized, event, original) in enumerate(
+            zip(alerts, context["events"], originals, strict=True)
+        ):
             normalized["id"] = original["alert_id"]
             normalized["id_is_native"] = True
             normalized["raw"] = original["raw_alert"]
@@ -224,6 +234,11 @@ def normalize_case(case: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], Dict[str
             normalized["source_fields"] = deepcopy(context["signal_evidence"][original["alert_id"]])
             if event.get("timestamp_evidence"):
                 normalized["source_fields"].append(deepcopy(event["timestamp_evidence"]))
+            normalized["provenance"] = source_provenance(
+                original["raw_alert"], original["alert_id"],
+                f"/alerts/{index}/raw_alert",
+            )
+            normalized["source_fields"].extend(normalized["provenance"]["source_fields"])
             normalized["source_format"] = (
                 "wazuh" if original["source_system"] == "wazuh" else
                 "elastic_security" if normalized["source_format"] == "elastic_security" else "elastic_ecs"

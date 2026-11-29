@@ -19,7 +19,7 @@ python -m pytest -m regression -q
 
 Each file gets the marker of its folder. Put new tests in the most relevant
 folder and add a row to this map. A file can exercise more than one layer.
-Three Wazuh/Aligo dataset checks need opt-in local inputs and skip by default.
+External Wazuh/Aligo dataset checks need opt-in local inputs and skip by default.
 The synthetic cases and provider doubles work without a Gemini key.
 
 ### Unit (`unit`)
@@ -31,6 +31,7 @@ The synthetic cases and provider doubles work without a Gemini key.
 | [`test_evaluate_labelled_cases.py`](../tests/unit/test_evaluate_labelled_cases.py) | US22 | False agreement when a technique has the wrong citation or has been rejected. |
 | [`test_gemini_benchmark.py`](../tests/unit/test_gemini_benchmark.py) | US17 | Inflated quality or cost claims when citations, token usage or provider results are missing. |
 | [`test_ioc_integration.py`](../tests/unit/test_ioc_integration.py) | US3 / R3, US7 / R7 | False IoC matches or loss of original provider data and references. |
+| [`test_hypothesis_criteria.py`](../tests/unit/test_hypothesis_criteria.py) | US6/US8 / R6/R8, #210 | Copied events or rule names inflating confidence; missing key fields; absent alternatives; inconsistent cross-group rank. |
 | [`test_language_investigation.py`](../tests/unit/test_language_investigation.py) | US11 / R11, #187 | Mixed-language investigation text and warnings. |
 | [`test_llm_fallback.py`](../tests/unit/test_llm_fallback.py) | US17, US24 | Lost fallback, repeated permanent errors or incorrect attempt metadata. |
 | [`test_prompts.py`](../tests/unit/test_prompts.py) | US26 | Unversioned instructions, missing response fields or weakened evidence rules. |
@@ -52,6 +53,8 @@ The synthetic cases and provider doubles work without a Gemini key.
 | [`test_enrichment.py`](../tests/integration/test_enrichment.py) | US3 / R3 | Rejecting cases without enrichment or changing supplied provider payloads. |
 | [`test_follow_up.py`](../tests/integration/test_follow_up.py) | US20, US6 / R6 | Analyst feedback mutating prior reports or unrelated hypotheses. |
 | [`test_hypotheses.py`](../tests/integration/test_hypotheses.py) | US6 / R6, US8 / R8 | Unsupported hypotheses or confidence pooled across unrelated evidence. |
+| [`test_hypothesis_time_window.py`](../tests/integration/test_hypothesis_time_window.py) | US6/US8 / R6/R8, #210 | Distant benign events or transitive groups lowering current confidence; explicit analyst marks changing behavior. |
+| [`test_hypothesis_criteria_pipeline.py`](../tests/integration/test_hypothesis_criteria_pipeline.py) | US6/US8 / R6/R8, US7 / R7, #210 | Origin evidence lost across intake/direct agent, MCP or SQLite; optional bounded local Aligo replay. |
 | [`test_instructions.py`](../tests/integration/test_instructions.py) | US20, US25 | Wrong analyst identity, stale revisions or missing revision history after restart. |
 | [`test_language_graph.py`](../tests/integration/test_language_graph.py) | US11 / R11, US26, #187 | Report or provider instructions using a different language from the configured one. |
 | [`test_llm.py`](../tests/integration/test_llm.py) | US17, US24, US26 | Untrusted model content changing findings, escaping scope or bypassing approval. |

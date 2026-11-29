@@ -9,7 +9,7 @@ from agent.normalize import normalize_case
 from app.services.agent_adapter import correlate_direct
 from core.logic import map_alerts_to_mitre
 from tests.helpers import investigate, tagged
-from tests.test_hypotheses import direct_report
+from tests.integration.test_hypotheses import direct_report
 
 
 def alert(aid, time, *, host="web-01", tags=None):
@@ -62,16 +62,24 @@ def test_benign_evidence_requires_same_host_and_reliable_close_time(
 
 @pytest.mark.parametrize(
     "support_time,host",
-    [(None, "web-01"), ("2026-10-09T12:00:00", "web-01"),
-     ("not-a-time", "web-01"), ("2026-10-09T12:00:00Z", None)],
+    [
+        (None, "web-01"),
+        ("2026-10-09T12:00:00", "web-01"),
+        ("not-a-time", "web-01"),
+        ("2026-10-09T12:00:00Z", None),
+    ],
 )
 def test_missing_support_time_or_host_cannot_establish_counter_evidence(
     support_time, host
 ):
-    alerts, _ = normalize_case({"alerts": [
-        alert("attack-1", support_time, host=host),
-        alert("backup", "2026-10-09T12:00:00Z", host=host, tags=["backup"]),
-    ]})
+    alerts, _ = normalize_case(
+        {
+            "alerts": [
+                alert("attack-1", support_time, host=host),
+                alert("backup", "2026-10-09T12:00:00Z", host=host, tags=["backup"]),
+            ]
+        }
+    )
     [hypothesis] = build_attack_analysis(
         alerts, map_alerts_to_mitre(alerts), synthetic=False
     )["hypotheses"]
@@ -80,11 +88,13 @@ def test_missing_support_time_or_host_cannot_establish_counter_evidence(
 
 @pytest.mark.parametrize("window,expected", [(60, []), (300, ["backup"])])
 def test_transitive_group_uses_configured_window_against_support(window, expected):
-    case = {"alerts": [
-        alert("attack-1", "2026-10-09T12:00:00Z"),
-        alert("bridge", "2026-10-09T12:00:50Z"),
-        alert("backup", "2026-10-09T12:01:40Z", tags=["backup"]),
-    ]}
+    case = {
+        "alerts": [
+            alert("attack-1", "2026-10-09T12:00:00Z"),
+            alert("bridge", "2026-10-09T12:00:50Z"),
+            alert("backup", "2026-10-09T12:01:40Z", tags=["backup"]),
+        ]
+    }
     alerts, _ = normalize_case(case)
     correlation = correlate_direct(case, alerts, window_seconds=window)
     assert correlation["related_groups"] == [["attack-1", "backup", "bridge"]]
@@ -109,7 +119,8 @@ def assert_transitive_report(report):
     ]
     [hypothesis] = report["hypotheses"]
     assert {e["alert_id"] for e in hypothesis["evidence_for"]} == {
-        "attack-1", "attack-2"
+        "attack-1",
+        "attack-2",
     }
     assert hypothesis["confidence"] == "media"
     assert hypothesis["evidence_against"] == []
@@ -126,17 +137,23 @@ def test_api_distant_backup_in_transitive_group_preserves_confidence(client):
 
 
 def test_direct_agent_distant_backup_in_transitive_group_preserves_confidence():
-    report = direct_report({
-        "case_id": "HY08-TRANSITIVE",
-        "alerts": [a["raw_alert"] for a in transitive_alerts()],
-    })
+    report = direct_report(
+        {
+            "case_id": "HY08-TRANSITIVE",
+            "alerts": [a["raw_alert"] for a in transitive_alerts()],
+        }
+    )
     assert_transitive_report(report)
 
 
 def test_analyst_legitimate_mark_remains_explicit_counter_evidence():
-    alerts, _ = normalize_case({"alerts": [
-        alert("attack-1", None, tags=["analyst_legitimate"]),
-    ]})
+    alerts, _ = normalize_case(
+        {
+            "alerts": [
+                alert("attack-1", None, tags=["analyst_legitimate"]),
+            ]
+        }
+    )
     [hypothesis] = build_attack_analysis(
         alerts, map_alerts_to_mitre(alerts), synthetic=False
     )["hypotheses"]
