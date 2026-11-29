@@ -132,7 +132,9 @@
       "failed": "The case status was not updated. Try again.",
       "confirmClose": "Close this case? Its findings stay stored and you can reopen it later.",
       "confirmYes": "Yes, close it",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "chat": "Chat",
+      "chatCase": "Open the chat"
     },
     "empty": {
       "title": "No cases yet",
@@ -150,6 +152,15 @@
       "search": "Search by case ID",
       "none": "No cases match.",
       "closedMark": "Closed"
+    },
+    "chat": {
+      "title": "Chat about {{id}}",
+      "loading": "Loading the case report",
+      "notInvestigated": "The chat opens once the agent has investigated this case.",
+      "openCase": "Open the case",
+      "failed": "Couldn’t load the case report, so the chat can’t open.",
+      "openFull": "Open in the case",
+      "close": "Close the chat"
     }
   },
   "case": {
