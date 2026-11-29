@@ -14,7 +14,8 @@ import type {
 import { textActionClass } from '../../../ui/buttons'
 import { formatJobTime, isWorking } from '../analysis'
 import { asEvidence } from './extras'
-import { AlertIds, Chip, Empty, EvidenceList, Panel, TextList } from './parts'
+import { AlertIds, Chip, Empty, EvidenceList, Panel, PanelHeading, TextList } from './parts'
+import { priorityTone } from './tone'
 
 interface AgentTabProps {
   investigation: Investigation
@@ -31,7 +32,7 @@ export function AgentTab({ investigation, analysis }: AgentTabProps) {
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
       <div className="space-y-6">
-        <Panel title={t('report.summary.title')}>
+        <Panel title={t('report.summary.title')} source="rules">
           <p className="mt-2 text-base">{report.executive_summary}</p>
           <p className="mt-3 text-sm text-muted">
             {t('report.agent.counts', {
@@ -136,9 +137,11 @@ function SecondOpinion({ review, hypotheses }: { review?: ModelReview; hypothese
 
   return (
     <section aria-labelledby="opinion-title" className="rounded-2xl bg-surface p-5">
-      <h2 id="opinion-title" className="text-base">
-        {t('report.agent.opinionTitle')}
-      </h2>
+      <PanelHeading source="gemini">
+        <h2 id="opinion-title" className="text-base">
+          {t('report.agent.opinionTitle')}
+        </h2>
+      </PanelHeading>
       <p className="mt-1 text-sm text-muted">{t('report.agent.opinionIntro')}</p>
       {body}
     </section>
@@ -149,7 +152,7 @@ function InitialAssessmentCard({ initial }: { initial: NonNullable<ModelReview['
   const { t } = useTranslation()
 
   return (
-    <article className="mt-4 rounded-xl border border-control p-4">
+    <article className="mt-4 rounded-xl border border-ai-line p-4">
       <h3 className="text-sm font-medium">{t('report.agent.initialAssessment')}</h3>
       <p className="mt-2 text-sm">{initial.assessment}</p>
       {initial.gaps && initial.gaps.length > 0 ? (
@@ -184,13 +187,13 @@ function OpinionCard({ item, hypothesis }: { item: ModelReviewItem; hypothesis?:
   const loose = item.cited_alert_ids.filter((id) => !shown.has(id))
 
   return (
-    <article className="rounded-xl border border-control p-4">
+    <article className="rounded-xl border border-ai-line p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
         <h3 className="text-sm font-medium">
           <span className="tabular-nums text-muted">{item.rank}.</span>{' '}
           {hypothesis?.statement ?? t('report.agent.unknownHypothesis')}
         </h3>
-        <Chip>{t(`report.agent.assessment.${item.assessment}`)}</Chip>
+        <Chip tone="ai">{t(`report.agent.assessment.${item.assessment}`)}</Chip>
       </div>
       <p className="mt-2 text-sm">{item.explanation}</p>
       <h4 className="mt-4 text-xs text-muted">{t('report.agent.cited', { count: item.cited_alert_ids.length })}</h4>
@@ -208,11 +211,11 @@ function SuggestedActionCard({ item }: { item: ModelSuggestedAction }) {
   const { t } = useTranslation()
 
   return (
-    <article className="rounded-xl border border-control p-4">
+    <article className="rounded-xl border border-ai-line p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
         <h4 className="text-sm font-bold">{item.action}</h4>
         <div className="flex flex-wrap items-center gap-1.5">
-          <Chip>{t(`report.agent.priority.${item.priority}`)}</Chip>
+          <Chip tone={priorityTone(item.priority)}>{t(`report.agent.priority.${item.priority}`)}</Chip>
           {item.requires_human_approval && <Chip>{t('report.agent.needsApproval')}</Chip>}
         </div>
       </div>
@@ -233,10 +236,10 @@ function CandidateHypothesisCard({ item }: { item: ModelCandidateHypothesis }) {
   const { t } = useTranslation()
 
   return (
-    <article className="rounded-xl border border-control p-4">
+    <article className="rounded-xl border border-ai-line p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
         <h4 className="text-sm font-medium">{item.statement}</h4>
-        <Chip>{t('report.agent.candidate')}</Chip>
+        <Chip tone="ai">{t('report.agent.candidate')}</Chip>
       </div>
       <p className="mt-2 text-sm">{item.rationale}</p>
       {item.cited_alert_ids && item.cited_alert_ids.length > 0 ? (

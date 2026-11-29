@@ -6,7 +6,7 @@ import { api, ApiError } from '../../../api/client'
 import type { ChatEvidenceItem, ChatMessage, Investigation } from '../../../api/types'
 import { useSession } from '../../../session/session'
 import { PrimaryButton, TextButton } from '../../../ui/buttons'
-import { AlertId, Empty } from '../report/parts'
+import { AlertId, Empty, PanelHeading } from '../report/parts'
 import { formatUtc } from '../report/format'
 import { describeRef, type RefGroup, refGroups, type RefInfo } from './evidence'
 import { chatKey, maxMessageLength } from './keys'
@@ -32,9 +32,11 @@ export function ChatTab({ investigation }: { investigation: Investigation }) {
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
       <section aria-labelledby="chat-title" className="rounded-2xl bg-surface p-5">
-        <h2 id="chat-title" className="text-base">
-          {t('chat.title')}
-        </h2>
+        <PanelHeading source="gemini">
+          <h2 id="chat-title" className="text-base">
+            {t('chat.title')}
+          </h2>
+        </PanelHeading>
         <p className="mt-1 text-sm text-muted">{t('chat.intro')}</p>
         <Thread
           caseId={caseId}
@@ -139,9 +141,9 @@ function Message({
   const mine = message.role === 'user'
 
   return (
-    <article className={`rounded-xl p-4 ${mine ? 'bg-ground' : 'border border-control'}`}>
+    <article className={`rounded-xl p-4 ${mine ? 'bg-ground' : 'border border-ai-line'}`}>
       <header className="flex flex-wrap items-baseline justify-between gap-x-4 text-xs text-muted">
-        <span className="font-medium text-aligo-blanco">
+        <span className={`font-medium ${mine ? 'text-aligo-blanco' : 'text-ai-ink'}`}>
           {mine ? (message.analyst_id ?? t('chat.you')) : t('chat.gemini')}
         </span>
         {message.created_at && <time dateTime={message.created_at}>{formatUtc(message.created_at)}</time>}

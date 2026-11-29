@@ -153,7 +153,12 @@ function CaseTable({
                 </Link>
                 <code className="mt-0.5 block truncate font-mono text-xs text-muted">{item.case_id}</code>
               </td>
-              <td className={`py-3 pr-4 ${closed ? 'text-muted' : ''}`}>{t(`cases.status.${item.status}`)}</td>
+              <td className={`py-3 pr-4 ${closed ? 'text-muted' : ''}`}>
+                <span className="inline-flex items-center gap-2">
+                  <span aria-hidden className={`size-2 rounded-full ${closed ? 'bg-control' : 'bg-rules-line'}`} />
+                  {t(`cases.status.${item.status}`)}
+                </span>
+              </td>
               <td className="py-3 pr-4">
                 <span className="inline-flex items-center gap-2">
                   {stage === 'pending' && !closed && <span aria-hidden className="size-1.5 rounded-full bg-state-warn" />}

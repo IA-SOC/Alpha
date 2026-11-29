@@ -233,6 +233,10 @@
       "medium": "Medium",
       "low": "Low"
     },
+    "source": {
+      "rules": "Rules engine",
+      "gemini": "Gemini"
+    },
     "summary": {
       "title": "What the agent found"
     },
