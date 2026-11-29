@@ -33,7 +33,11 @@ def missing_key_fields(support: list[dict], tactic: str) -> dict[str, list[str]]
     if IDENTITY_TACTICS.intersection(tactics(tactic)):
         required.append("user")
     return {
-        field: [alert["id"] for alert in support if not _has_key(alert, field)]
+        field: [
+            alert.get("id") or tr("soporte sin referencia", "unreferenced support")
+            for alert in support
+            if not _has_key(alert, field)
+        ]
         for field in required
         if any(not _has_key(alert, field) for alert in support)
     }

@@ -116,15 +116,18 @@ def ordinal_confidence(support: List[Dict[str, Any]], against: List[Dict[str, An
     elif count >= 2:
         level, basis = 2, tr(f"{count} señales coherentes; la corroboración independiente es insuficiente para confianza alta", f"{count} consistent signals; independent corroboration is insufficient for high confidence")
     elif support:
-        level, basis = 1, tr("una única alerta sostiene la hipótesis", "a single alert supports the hypothesis")
+        level, basis = 1, tr("una única observación distinta sostiene la hipótesis", "a single distinct observation supports the hypothesis")
     else:
         level, basis = 0, tr("no hay alertas que sostengan la hipótesis", "no alerts support the hypothesis")
 
-    reasons = []
+    facts = []
     if origin["unknown_observations"]:
-        reasons.append(tr(f"procedencia independiente desconocida o conflictiva en {origin['unknown_observations']} observación(es)", f"independent provenance unknown or conflicting for {origin['unknown_observations']} observation(s)"))
+        facts.append(tr(f"procedencia independiente desconocida o conflictiva en {origin['unknown_observations']} observación(es)", f"independent provenance unknown or conflicting for {origin['unknown_observations']} observation(s)"))
     if origin["copies"]:
-        reasons.append(tr(f"{origin['copies']} copia(s) no se cuentan como corroboración", f"{origin['copies']} copy/copies are not counted as corroboration"))
+        facts.append(tr(f"{origin['copies']} copia(s) no se cuentan como corroboración", f"{origin['copies']} copy/copies are not counted as corroboration"))
+    if facts:
+        basis += "; " + "; ".join(facts)
+    reasons = []
     if against:
         level -= 1
         reasons.append(tr(f"{len(against)} alerta(s) sugieren actividad legítima", f"{len(against)} alert(s) suggest legitimate activity"))

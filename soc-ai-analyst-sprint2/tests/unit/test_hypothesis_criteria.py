@@ -313,3 +313,20 @@ def test_native_entity_ids_are_not_reported_as_missing_names(field):
     for alert in raw:
         alert[field] = {"id": "explicit-native-identity"}
     assert confidence(raw)["confidence"] == "media"
+
+
+def test_provenance_facts_do_not_claim_a_deduction_when_known_support_is_sufficient():
+    raw = [ecs("a"), ecs("b"), ecs("c", "sensor-b"), ecs("unknown")]
+    raw[-1]["event"].pop("provider")
+    result = confidence(raw)
+    assert result["confidence"] == "alta"
+    assert "desconocida" in result["confidence_basis"]
+    assert "a la baja" not in result["confidence_basis"]
+
+
+def test_legacy_internal_call_without_alert_ids_reports_unreferenced_support():
+    result = ordinal_confidence(
+        [{"rule_name": "rule", "timestamp_problem": False}], [], False
+    )
+    assert result["confidence"] == "insuficiente"
+    assert "soporte sin referencia" in result["confidence_basis"]
