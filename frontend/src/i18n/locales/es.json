@@ -240,6 +240,21 @@
     "summary": {
       "title": "Qué encontró el agente"
     },
+    "audiences": {
+      "technical": "Hallazgos técnicos",
+      "management": "Resumen no técnico",
+      "brief": "Resumen",
+      "observations": "Observaciones",
+      "hypotheses": "Hipótesis",
+      "impact": "Impacto potencial",
+      "actions": "Acciones propuestas",
+      "limitations": "Limitaciones",
+      "review": "Revisión humana",
+      "sourcePaths": "Referencias del informe:",
+      "fullTechnical": "Consultar todos los hallazgos técnicos",
+      "noTechnicalFindings": "No se produjeron hallazgos técnicos.",
+      "none": "No se registraron datos."
+    },
     "agent": {
       "counts": "{{hypotheses}}, {{techniques}} y {{actions}}.",
       "hypotheses_one": "{{count}} hipótesis",
