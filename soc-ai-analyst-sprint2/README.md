@@ -49,7 +49,9 @@ antes y después de la llamada al proveedor.
 El MCP `context` (`servers/context_server.py`) consulta IoC pre-enriquecidos y
 casos anonimizados ya almacenados; nunca escribe ni consulta proveedores de
 enriquecimiento. Abre la base SQLite con `mode=ro`, así que tampoco la crea.
-Ruta: `CONTEXT_DB_PATH` o `data/context/context.sqlite3`. El esquema esperado
+Ruta: `CONTEXT_DB_PATH` o `data/context/context.sqlite3`; el backend reenvía
+esta variable al MCP local. Defínala en el entorno del backend; si se configura
+en `.env`, inicie Uvicorn con `--env-file .env`. El esquema esperado
 es `SCHEMA` en `core/context_store.py` (tablas `iocs`, `cases`, `case_iocs`).
 
 | Tool | Argumentos | Devuelve |
@@ -62,6 +64,24 @@ o con otro esquema, con `error`). Cada IoC conserva `provider`, `raw_verdict`,
 `raw_result` y `enriched_at` tal como se almacenaron, más `source` con base,
 tabla, `record_id` y `source_ref`. Se devuelven como máximo 100 registros,
 ordenados por `record_id`; la búsqueda por observable es por valor exacto.
+
+Durante la fase 4 de la investigación, el agente usa estos mismos tools una
+vez por caso y para hasta 20 identificadores observables explícitos, tipados y
+respaldados por campos de evidencia o enriquecimientos aceptados. La búsqueda
+por caso usa el `submitted_case_id` original (no el UUID interno de la API);
+la búsqueda de IoC requiere coincidencia exacta de tipo y valor. Cada llamada
+devuelve hasta 100 registros. El informe/API conserva este material en
+`report.stored_context`, separado de `report.enrichment`, con IDs y referencias
+de origen para volver a consultar el MCP. Casos o IoC ausentes, base no
+disponible, respuestas MCP malformadas y búsquedas omitidas por el límite
+quedan indicados con estado y nota.
+
+El contexto almacenado es histórico y no confiable: no se envía al proveedor
+LLM, no aporta veredictos a la evidencia actual ni altera hipótesis/confianza;
+los veredictos y resultados se preservan sin reinterpretarlos. La respuesta
+no pagina más de 100 registros por llamada, y los valores comparados no se
+normalizan ni se hacen fuzzy. El almacén y sus datos sintéticos siguen siendo
+de solo lectura para el agente; solo el importer escribe.
 
 The prototype database is created by the write-side importer, not by the MCP:
 
