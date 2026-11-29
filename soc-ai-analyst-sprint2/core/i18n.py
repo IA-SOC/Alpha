@@ -1,16 +1,39 @@
-"""Language of the text the agent generates itself (REPORT_LANGUAGE=en|es, default es).
+"""Language of the text the agent generates itself (en or es).
 
-Protocol values (confidence levels, statuses, roles) are not translated: the frontend does that.
-shortcut: one process-wide language; a per-request language is #187.
+The language of a run comes from the request that started it (`use_language`); without one,
+REPORT_LANGUAGE (default es) applies. It lives in a ContextVar, so runs that execute at the same
+time with different languages never see each other's. Protocol values (confidence levels,
+statuses, roles) are not translated: the frontend does that.
 """
 import os
+from contextlib import contextmanager
+from contextvars import ContextVar
+
+LANGUAGES = ("en", "es")
+_requested: ContextVar[str | None] = ContextVar("report_language", default=None)
+
+
+def default_language() -> str:
+    value = os.getenv("REPORT_LANGUAGE", "es").strip().lower()
+    return value if value in LANGUAGES else "es"
 
 
 def language() -> str:
-    value = os.getenv("REPORT_LANGUAGE", "es").strip().lower()
-    return value if value in ("en", "es") else "es"
+    return _requested.get() or default_language()
+
+
+@contextmanager
+def use_language(value: str | None):
+    """Generate in `value` (en or es) inside the block; None keeps the current language."""
+    if value is not None and value not in LANGUAGES:
+        raise ValueError(f"Unsupported language: {value!r}")
+    token = _requested.set(value or _requested.get())
+    try:
+        yield
+    finally:
+        _requested.reset(token)
 
 
 def tr(es: str, en: str) -> str:
-    """The Spanish text by default, the English one when REPORT_LANGUAGE=en."""
+    """The Spanish text by default, the English one when the language is en."""
     return en if language() == "en" else es
