@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -41,7 +41,25 @@ afterEach(() => vi.unstubAllGlobals())
 
 const tableLinks = () => within(screen.getByRole('table')).getAllByRole('link').map((link) => link.textContent)
 const rowFor = (name: string) => within(screen.getByRole('table')).getByRole('link', { name }).closest('tr')!
-const summaryCounts = () => screen.getAllByRole('definition').map((count) => count.textContent)
+const countsOf = (label: string) =>
+  within(screen.getByLabelText(label)).getAllByRole('definition').map((count) => count.textContent)
+const summaryCounts = () => countsOf('Case summary')
+const criticalCounts = () => countsOf('Critical alerts')
+
+// A stored case whose alerts carry the given Wazuh levels, shaped like GET /api/v1/cases/{id}.
+const storedWith = (item: CaseListItem, levels: number[]) =>
+  json(200, {
+    case_id: item.case_id,
+    submitted_case: {
+      ...sampleCase,
+      case_id: item.submitted_case_id,
+      alerts: levels.map((level, index) => ({
+        alert_id: `${item.submitted_case_id}-${index}`,
+        source_system: 'wazuh',
+        raw_alert: { rule: { level } },
+      })),
+    },
+  })
 const pageFilter = () => screen.getAllByRole('group', { name: 'Filter by status' }).at(-1)!
 
 describe('Cases dashboard', () => {
@@ -73,6 +91,54 @@ describe('Cases dashboard', () => {
 
     await screen.findByRole('table')
     expect(summaryCounts()).toEqual(['0', '0', '0'])
+  })
+
+  it('counts critical alerts handled in closed cases and open cases with a critical alert', async () => {
+    const elasticCritical = json(200, {
+      case_id: cases[1].case_id,
+      submitted_case: {
+        ...sampleCase,
+        alerts: [{ alert_id: 'e-1', source_system: 'elastic', raw_alert: { 'kibana.alert.severity': 'critical' } }],
+      },
+    })
+    fakeBackend({
+      'GET /api/v1/cases': json(200, cases),
+      // Open with a level 12 and a level 15: one open critical case, not two.
+      [`GET /api/v1/cases/${cases[0].case_id}`]: storedWith(cases[0], [12, 15, 3]),
+      [`GET /api/v1/cases/${cases[1].case_id}`]: elasticCritical,
+      // Closed with two critical alerts and one below the line: two handled.
+      [`GET /api/v1/cases/${cases[2].case_id}`]: storedWith(cases[2], [13, 14, 11]),
+    })
+    renderApp('/cases')
+
+    await screen.findByRole('table')
+    await waitFor(() => expect(criticalCounts()).toEqual(['2', '2']))
+    expect(screen.getByLabelText('Critical alerts')).toHaveClass('border-aligo-rojo-claro')
+    for (const figure of screen.getAllByText('2', { selector: 'dd' }).filter((dd) => dd.closest('[aria-label="Critical alerts"]')))
+      expect(figure).toHaveClass('text-aligo-rojo-claro')
+  })
+
+  it('prints zero critical counts when no alert is critical', async () => {
+    fakeBackend({
+      'GET /api/v1/cases': json(200, [cases[0], cases[2]]),
+      [`GET /api/v1/cases/${cases[0].case_id}`]: storedWith(cases[0], [8]),
+      [`GET /api/v1/cases/${cases[2].case_id}`]: storedWith(cases[2], [5]),
+    })
+    renderApp('/cases')
+
+    await waitFor(() => expect(criticalCounts()).toEqual(['0', '0']))
+  })
+
+  it('leaves the critical counts out and says why when a stored case cannot be read', async () => {
+    fakeBackend({
+      'GET /api/v1/cases': json(200, [cases[0], cases[2]]),
+      [`GET /api/v1/cases/${cases[0].case_id}`]: storedWith(cases[0], [12]),
+      [`GET /api/v1/cases/${cases[2].case_id}`]: json(500, { detail: 'boom' }),
+    })
+    renderApp('/cases')
+
+    await waitFor(() => expect(criticalCounts()).toEqual(['Not available', 'Not available']))
+    expect(screen.getByText(/could not be read/)).toBeInTheDocument()
   })
 
   it('opens a case from its ID', async () => {
@@ -262,12 +328,67 @@ describe('Case list sidebar', () => {
     renderApp(`/cases/${caseId}`)
 
     await user.click(await screen.findByRole('button', { name: 'Close case' }))
+    await user.click(screen.getByRole('button', { name: 'Yes, close it' }))
     expect(await screen.findByRole('button', { name: 'Reopen case' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Reopen case' }))
     expect(await screen.findByRole('button', { name: 'Close case' })).toBeInTheDocument()
     expect(backend.calls(`PATCH /api/v1/cases/${caseId}`)).toBe(2)
     // The stored report is still there: closing never touches the findings.
     expect(screen.getByText(sampleInvestigation.report.executive_summary)).toBeInTheDocument()
+  })
+})
+
+describe('Close case button', () => {
+  const caseId = sampleInvestigation.case_id
+  const mine: CaseListItem = { ...cases[0], case_id: caseId, submitted_case_id: sampleCase.case_id }
+  const route = {
+    'GET /api/v1/cases': json(200, [mine]),
+    [`GET /api/v1/cases/${caseId}`]: json(200, { case_id: caseId, submitted_case: sampleCase }),
+    [`GET /api/v1/cases/${caseId}/investigation`]: json(200, sampleInvestigation),
+  }
+
+  it('sits next to the case title with a high contrast outline', async () => {
+    fakeBackend(route)
+    renderApp(`/cases/${caseId}`)
+
+    const button = await screen.findByRole('button', { name: 'Close case' })
+    const title = screen.getByRole('heading', { level: 1, name: sampleCase.case_id })
+    expect(button).toBeVisible()
+    expect(button).toHaveClass('border-2', 'border-aligo-rojo-claro', 'font-bold')
+    // Same header row as the title, not buried under it.
+    expect(title.parentElement!.parentElement).toContainElement(button)
+  })
+
+  it('asks before closing and sends nothing when the analyst cancels', async () => {
+    const backend = fakeBackend({ ...route, [`PATCH /api/v1/cases/${caseId}`]: json(200, { ...mine, status: 'closed' }) })
+    const user = userEvent.setup()
+    renderApp(`/cases/${caseId}`)
+
+    await user.click(await screen.findByRole('button', { name: 'Close case' }))
+    const question = screen.getByRole('group', { name: /Close this case\?/ })
+    expect(within(question).getByRole('button', { name: 'Yes, close it' })).toHaveFocus()
+
+    await user.click(within(question).getByRole('button', { name: 'Cancel' }))
+    expect(screen.queryByRole('group', { name: /Close this case\?/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Close case' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Close case' }))
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('group', { name: /Close this case\?/ })).not.toBeInTheDocument()
+    expect(backend.calls(`PATCH /api/v1/cases/${caseId}`)).toBe(0)
+  })
+
+  it('closes after the analyst confirms', async () => {
+    const backend = fakeBackend({ ...route, [`PATCH /api/v1/cases/${caseId}`]: json(200, { ...mine, status: 'closed' }) })
+    const user = userEvent.setup()
+    renderApp(`/cases/${caseId}`)
+
+    await user.click(await screen.findByRole('button', { name: 'Close case' }))
+    await user.click(screen.getByRole('button', { name: 'Yes, close it' }))
+
+    expect(await screen.findByRole('button', { name: 'Reopen case' })).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: /Close this case\?/ })).not.toBeInTheDocument()
+    expect(backend.calls(`PATCH /api/v1/cases/${caseId}`)).toBe(1)
   })
 })
 

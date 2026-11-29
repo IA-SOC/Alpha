@@ -89,6 +89,15 @@
       "waiting": "Pendientes de revisión",
       "notRun": "Sin investigar"
     },
+    "critical": {
+      "label": "Alertas críticas",
+      "handled": "Alertas críticas atendidas",
+      "openCases": "Casos críticos abiertos",
+      "loading": "Contando",
+      "failed": "No disponible",
+      "rule": "Crítica según la fuente: Wazuh nivel 12 o más, o Elastic critical. Atendida quiere decir que el caso está cerrado.",
+      "failedBody": "No se pudieron leer algunos casos guardados, así que faltan los conteos de críticas."
+    },
     "filter": {
       "label": "Filtrar por estado",
       "all": "Todos",
@@ -120,7 +129,10 @@
       "reopen": "Reabrir",
       "closeCase": "Cerrar caso",
       "reopenCase": "Reabrir caso",
-      "failed": "No se actualizó el estado del caso. Inténtalo de nuevo."
+      "failed": "No se actualizó el estado del caso. Inténtalo de nuevo.",
+      "confirmClose": "¿Cerrar este caso? Sus hallazgos siguen guardados y puedes reabrirlo después.",
+      "confirmYes": "Sí, cerrarlo",
+      "cancel": "Cancelar"
     },
     "empty": {
       "title": "Aún no hay casos",
