@@ -44,6 +44,33 @@ La revisión no altera hipótesis, confianza, técnicas ni acciones; se añade c
 `model_review`. El MCP local `guard` reduce, sanea y valida los datos y citas
 antes y después de la llamada al proveedor.
 
+## Idioma por petición (#187, #213)
+
+El idioma del texto que genera el agente (resumen, hipótesis, limitaciones,
+secciones por audiencia, Markdown, instrucciones al modelo y respuestas del chat)
+se elige por petición con el parámetro de consulta opcional `language=en|es` en
+`POST /cases`, `POST /cases/{id}/investigate`, `POST /cases/{id}/instructions` y
+`POST /cases/{id}/messages`. El cuerpo del caso (entrada v1.0) no cambia. Un valor
+distinto de `en` o `es` devuelve 422.
+
+- **Sin parámetro:** un caso nuevo usa `REPORT_LANGUAGE` (por defecto `es`); una
+  reinvestigación, una instrucción o un mensaje usan el idioma del resultado
+  guardado, para no cambiar de idioma sin que se pida.
+- **Se guarda con el resultado:** el campo `language` de la investigación (y de
+  cada revisión) es el idioma en que se generó. Los datos anteriores no lo tienen y
+  se tratan como el valor por defecto del servidor.
+- **Leer, exportar y revisar no reescriben:** `GET .../investigation`, `.../report`,
+  `.../export`, `.../export/pdf` y `POST .../review` devuelven o regeneran las
+  secciones en el idioma guardado. Para cambiar el idioma de un informe hay que
+  reinvestigar con `language`, lo que crea una revisión nueva.
+- **Texto original intacto:** las palabras de las alertas, los ID y los valores de
+  protocolo (niveles de confianza, estados) no se traducen.
+- **Aislamiento:** el idioma vive en un `ContextVar` (`core/i18n.py`) y se pasa a
+  los servidores MCP de cada ejecución, de modo que dos peticiones simultáneas en
+  idiomas distintos no se mezclan. Los casos aceptados con `language` guardan el
+  idioma en su trabajo de análisis (`analysis_jobs.language`), también tras un
+  reinicio. El PDF usa etiquetas fijas en inglés.
+
 ## Contexto almacenado de solo lectura (US18)
 
 El MCP `context` (`servers/context_server.py`) consulta IoC pre-enriquecidos y

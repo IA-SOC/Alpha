@@ -5,6 +5,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 
+from app.api.language import LanguageQuery
 from app.schemas.case import (
     AcceptedCaseResponse,
     CaseListItem,
@@ -32,8 +33,9 @@ def get_case_service(request: Request) -> CaseService:
 def submit_case(
     case: IncidentCase,
     service: Annotated[CaseService, Depends(get_case_service)],
+    language: LanguageQuery = None,
 ) -> AcceptedCaseResponse:
-    accepted = service.accept(case)
+    accepted = service.accept(case, language)
     return AcceptedCaseResponse(
         case_id=accepted.case_id,
         submitted_case_id=accepted.submitted_case.case_id,
