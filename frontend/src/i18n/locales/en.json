@@ -89,6 +89,15 @@
       "waiting": "Waiting for review",
       "notRun": "Not investigated"
     },
+    "critical": {
+      "label": "Critical alerts",
+      "handled": "Critical alerts handled",
+      "openCases": "Open critical cases",
+      "loading": "Counting",
+      "failed": "Not available",
+      "rule": "Critical as the source labels it: Wazuh level 12 or higher, or Elastic critical. Handled means the case is closed.",
+      "failedBody": "Some stored cases could not be read, so the critical counts are left out."
+    },
     "filter": {
       "label": "Filter by status",
       "all": "All",
@@ -120,7 +129,12 @@
       "reopen": "Reopen",
       "closeCase": "Close case",
       "reopenCase": "Reopen case",
-      "failed": "The case status was not updated. Try again."
+      "failed": "The case status was not updated. Try again.",
+      "confirmClose": "Close this case? Its findings stay stored and you can reopen it later.",
+      "confirmYes": "Yes, close it",
+      "cancel": "Cancel",
+      "chat": "Chat",
+      "chatCase": "Open the chat"
     },
     "empty": {
       "title": "No cases yet",
@@ -138,6 +152,15 @@
       "search": "Search by case ID",
       "none": "No cases match.",
       "closedMark": "Closed"
+    },
+    "chat": {
+      "title": "Chat about {{id}}",
+      "loading": "Loading the case report",
+      "notInvestigated": "The chat opens once the agent has investigated this case.",
+      "openCase": "Open the case",
+      "failed": "Couldn’t load the case report, so the chat can’t open.",
+      "openFull": "Open in the case",
+      "close": "Close the chat"
     }
   },
   "case": {

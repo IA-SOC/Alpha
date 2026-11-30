@@ -25,3 +25,17 @@ export function originalSeverity(rawAlert: unknown): { field: string; value: str
   }
   return undefined
 }
+
+// Critical as the source system itself labels it: Wazuh levels 12 to 15 are its high importance
+// band, and Elastic names the label. A bare event.severity number has no fixed scale, so it never counts.
+const wazuhCriticalLevel = 12
+
+export function isCritical(rawAlert: unknown): boolean {
+  const severity = originalSeverity(rawAlert)
+  if (!severity) return false
+  if (severity.field.endsWith('rule.level')) {
+    const level = typeof severity.value === 'number' ? severity.value : Number(severity.value)
+    return Number.isFinite(level) && level >= wazuhCriticalLevel
+  }
+  return typeof severity.value === 'string' && severity.value.trim().toLowerCase() === 'critical'
+}
