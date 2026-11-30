@@ -115,4 +115,62 @@ describe('api client', () => {
     expect(new URL(request.url).pathname).toBe('/api/v1/cases/abc/review')
     expect(await request.json()).toEqual(decision)
   })
+
+  it('sends language=en on submitCase when the caller asks', async () => {
+    const fetch = respond(201, { case_id: 'id', submitted_case_id: 'X-1', status: 'accepted' })
+
+    await createApi(fetch).submitCase('{}', 'en')
+
+    expect(new URL((fetch.mock.calls[0][0] as Request).url).searchParams.get('language')).toBe('en')
+  })
+
+  it('sends language=es on submitCase when the caller asks', async () => {
+    const fetch = respond(201, { case_id: 'id', submitted_case_id: 'X-1', status: 'accepted' })
+
+    await createApi(fetch).submitCase('{}', 'es')
+
+    expect(new URL((fetch.mock.calls[0][0] as Request).url).searchParams.get('language')).toBe('es')
+  })
+
+  it('omits the language parameter on submitCase when not given', async () => {
+    const fetch = respond(201, { case_id: 'id', submitted_case_id: 'X-1', status: 'accepted' })
+
+    await createApi(fetch).submitCase('{}')
+
+    expect(new URL((fetch.mock.calls[0][0] as Request).url).searchParams.has('language')).toBe(false)
+  })
+
+  it('sends language=en on investigate when the caller asks', async () => {
+    const fetch = respond(200, sampleInvestigation)
+
+    await createApi(fetch).investigate('abc', undefined, true, 'en')
+
+    const url = new URL((fetch.mock.calls[0][0] as Request).url)
+    expect(url.searchParams.get('language')).toBe('en')
+    expect(url.searchParams.get('force')).toBe('true')
+  })
+
+  it('omits the language parameter on investigate when not given', async () => {
+    const fetch = respond(200, sampleInvestigation)
+
+    await createApi(fetch).investigate('abc')
+
+    expect(new URL((fetch.mock.calls[0][0] as Request).url).searchParams.has('language')).toBe(false)
+  })
+
+  it('sends language=es on sendMessage when the caller asks', async () => {
+    const fetch = respond(200, { case_id: 'abc', message: { role: 'assistant', content: 'ok', evidence_refs: [], created_at: '' } })
+
+    await createApi(fetch).sendMessage('abc', 'analyst', 'question', [], 'es')
+
+    expect(new URL((fetch.mock.calls[0][0] as Request).url).searchParams.get('language')).toBe('es')
+  })
+
+  it('omits the language parameter on sendMessage when not given', async () => {
+    const fetch = respond(200, { case_id: 'abc', message: { role: 'assistant', content: 'ok', evidence_refs: [], created_at: '' } })
+
+    await createApi(fetch).sendMessage('abc', 'analyst', 'question', [])
+
+    expect(new URL((fetch.mock.calls[0][0] as Request).url).searchParams.has('language')).toBe(false)
+  })
 })

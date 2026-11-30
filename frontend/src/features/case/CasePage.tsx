@@ -5,6 +5,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router'
 
 import { api, ApiError } from '../../api/client'
 import type { AnalysisStatus, Investigation, StoredCase } from '../../api/types'
+import { reportLanguage } from '../../i18n'
 import { PrimaryButton, TextButton, textActionClass } from '../../ui/buttons'
 import { casesKey, useCases, useSetCaseStatus } from '../cases/useCases'
 import { analysisKey, formatJobTime, isWorking, useAnalysisStatus } from './analysis'
@@ -38,7 +39,7 @@ function CasePage({ caseId }: { caseId: string }) {
   const runKey = ['investigate', caseId]
   const run = useMutation<Investigation, Error, boolean | void>({
     mutationKey: runKey,
-    mutationFn: (force) => withTimeLimit((signal) => api.investigate(caseId, signal, force === true)),
+    mutationFn: (force) => withTimeLimit((signal) => api.investigate(caseId, signal, force === true, reportLanguage())),
     onSuccess: (data) => {
       queryClient.setQueryData(['investigation', caseId], data)
       void queryClient.invalidateQueries({ queryKey: casesKey })
