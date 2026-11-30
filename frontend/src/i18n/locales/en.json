@@ -263,6 +263,21 @@
     "summary": {
       "title": "What the agent found"
     },
+    "audiences": {
+      "technical": "Technical findings",
+      "management": "Non-technical summary",
+      "brief": "Summary",
+      "observations": "Observations",
+      "hypotheses": "Hypotheses",
+      "impact": "Potential impact",
+      "actions": "Proposed actions",
+      "limitations": "Limitations",
+      "review": "Human review",
+      "sourcePaths": "Report references:",
+      "fullTechnical": "Read the full technical findings",
+      "noTechnicalFindings": "No technical findings were produced.",
+      "none": "None recorded."
+    },
     "agent": {
       "counts": "{{hypotheses}}, {{techniques}} and {{actions}}.",
       "hypotheses_one": "{{count}} hypothesis",
@@ -550,6 +565,8 @@
       "noUnknowns": "None listed."
     },
     "modelReviewUnavailable": "The rules-based report is available. Gemini’s second opinion could not be completed.",
+    "savedLanguageMismatch": "This saved report was generated in {{savedLanguage}}. Reading or exporting keeps it as saved.",
+    "rerunInLanguage": "Re-run in {{language}}",
     "exportPdf": "Export PDF",
     "modelReview": {
       "secondOpinion": "Second opinion: {{model}} · {{date}}",

@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import i18n from '../../i18n'
 import { sampleCase } from '../../test/fixtures'
 import { renderApp } from '../../test/render'
 
@@ -44,8 +45,9 @@ async function pasteAndSubmit(text: string) {
   return user
 }
 
-afterEach(() => {
+afterEach(async () => {
   vi.unstubAllGlobals()
+  await i18n.changeLanguage('en')
 })
 
 describe('New case', () => {
@@ -165,5 +167,20 @@ describe('New case', () => {
 
     expect(await screen.findByRole('heading', { name: 'The backend answered 422' })).toBeInTheDocument()
     expect(screen.getByText('It sent no details. The backend terminal log should say more.')).toBeInTheDocument()
+  })
+
+  it.each(['en', 'es'] as const)('sends language=%s when submitting a case', async (language) => {
+    await i18n.changeLanguage(language)
+    const fetch = backendAnswers(201, accepted)
+    const user = userEvent.setup()
+    renderApp('/cases/new')
+    await user.click(screen.getByLabelText(language === 'en' ? 'Case JSON' : 'JSON del caso'))
+    await user.paste(JSON.stringify(sampleCase))
+    await user.click(screen.getByRole('button', { name: language === 'en' ? 'Submit case' : 'Enviar caso' }))
+
+    await screen.findByRole('heading', { name: language === 'en' ? 'Case accepted' : 'Caso aceptado' })
+    const request = fetch.mock.calls[0][0] as Request
+    expect(new URL(request.url).searchParams.get('language')).toBe(language)
+    expect(await request.clone().json()).toEqual(sampleCase)
   })
 })

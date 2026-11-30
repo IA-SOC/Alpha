@@ -20,32 +20,29 @@ from tests.unit.test_correlation_engine import case_for, event
         "credentials",
         "private_key",
         "refresh-token",
+        "apiToken",
+        "api_token",
+        "clientToken",
+        "bearerToken",
+        "dbPassword",
     ],
 )
 def test_nested_restricted_fields_and_copies(field):
     original = {
         "alerts": [{field: "synthetic-secret-151"}],
+        "data": {field: "synthetic-secret-176", "confidence": "high"},
         "notes": "Copied synthetic-secret-151",
         "confidence": "low",
     }
     before = deepcopy(original)
     exported = redact_export(original)
     assert "synthetic-secret-151" not in json.dumps(exported)
+    assert "synthetic-secret-176" not in json.dumps(exported)
     assert exported["alerts"][0][field] == REDACTED
+    assert exported["data"][field] == REDACTED
+    assert exported["data"]["confidence"] == "high"
     assert exported["confidence"] == "low"
     assert original == before
-
-
-@pytest.mark.parametrize(
-    "field", ["apiToken", "api_token", "clientToken", "bearerToken", "dbPassword"]
-)
-def test_suffix_restricted_fields(field):
-    result = redact_export(
-        {"data": {field: "synthetic-secret-176"}, "confidence": "high"}
-    )
-    assert result["data"][field] == REDACTED
-    assert result["confidence"] == "high"
-    assert redact_export({"terminalSessionId": "safe"})["terminalSessionId"] == "safe"
 
 
 @pytest.mark.parametrize(
@@ -65,7 +62,8 @@ def test_prefixed_credential_names_in_free_text(text):
 
 def test_free_text_without_credentials_is_untouched():
     text = "Process cwd changed; token expired for the user"
-    assert redact_export({"msg": text}) == {"msg": text}
+    original = {"msg": text, "terminalSessionId": "safe"}
+    assert redact_export(original) == original
 
 
 def test_short_restricted_secret_does_not_corrupt_copied_text():

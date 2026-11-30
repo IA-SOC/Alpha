@@ -14,6 +14,7 @@ from app.services.finding_review import validate_finding_decisions
 from app.services.report_formatter import format_report
 from app.services.traceability import verify_traceability
 from app.storage.case_store import CaseStore
+from core import i18n
 
 
 class InvestigationService:
@@ -40,6 +41,7 @@ class InvestigationService:
             "case_id": str(case_id),
             "run_id": run_id,
             "revision": 1,
+            "language": i18n.language(),
             "status": "pending_review" if review == "pending" else review,
             "correlation": context["correlation"],
             "investigation_context": context,
@@ -57,6 +59,7 @@ class InvestigationService:
         force: bool = True,
         require_gemini: bool = False,
         queued_only: bool = False,
+        language: str | None = None,
     ) -> dict | None:
         async with self.locks.setdefault(str(case_id), asyncio.Lock()):
             if queued_only:
@@ -64,6 +67,8 @@ class InvestigationService:
                 if job is None or job["status"] != "queued":
                     return None
             saved = await asyncio.to_thread(self.store.get_investigation, case_id)
+            # A rerun keeps the saved report's language unless another one is requested.
+            language = language or (saved or {}).get("language")
             if not force:
                 status = await asyncio.to_thread(self.store.analysis_status, case_id)
                 if saved is not None and status:
@@ -89,11 +94,12 @@ class InvestigationService:
                 if guidance is not None:
                     adapted["analyst_guidance"] = deepcopy(guidance)
                 graph, run_id = build_graph(), str(uuid4())
-                state = await asyncio.wait_for(
-                    investigate(adapted, thread_id=run_id, app=graph),
-                    timeout=300,
-                )
-                result = self._result(case_id, run_id, state)
+                with i18n.use_language(language):
+                    state = await asyncio.wait_for(
+                        investigate(adapted, thread_id=run_id, app=graph),
+                        timeout=300,
+                    )
+                    result = self._result(case_id, run_id, state)
                 if saved is not None:
                     result["revision"] = int(saved.get("revision", 1)) + 1
                     result["instruction_history"] = saved.get("instruction_history", [])
@@ -123,13 +129,23 @@ class InvestigationService:
                 await asyncio.sleep(0.25)
                 continue
             try:
+                language = await asyncio.to_thread(self.store.job_language, case_id)
                 await self.run(
-                    case_id, force=False, require_gemini=True, queued_only=True
+                    case_id,
+                    force=False,
+                    require_gemini=True,
+                    queued_only=True,
+                    language=language,
                 )
             except Exception:
                 pass
 
-    async def instruct(self, case_id: UUID, instruction: AnalystInstruction) -> dict:
+    async def instruct(
+        self,
+        case_id: UUID,
+        instruction: AnalystInstruction,
+        language: str | None = None,
+    ) -> dict:
         async with self.locks.setdefault(str(case_id), asyncio.Lock()):
             saved = await asyncio.to_thread(self.store.get_investigation, case_id)
             if saved is None:
@@ -138,7 +154,9 @@ class InvestigationService:
             if instruction.revision != current_revision:
                 raise LookupError("The investigation revision has changed; reload")
             guidance = instruction.model_dump(exclude={"revision"})
-            result = await self._run_unlocked(case_id, guidance)
+            result = await self._run_unlocked(
+                case_id, guidance, language or saved.get("language")
+            )
             result["revision"] = current_revision + 1
             result["instruction_history"] = [
                 *saved.get("instruction_history", []),
@@ -157,15 +175,18 @@ class InvestigationService:
             )
             return result
 
-    async def _run_unlocked(self, case_id: UUID, guidance: dict) -> dict:
+    async def _run_unlocked(
+        self, case_id: UUID, guidance: dict, language: str | None = None
+    ) -> dict:
         adapted = await asyncio.to_thread(self.context, case_id)
         adapted["analyst_guidance"] = deepcopy(guidance)
         graph, run_id = build_graph(), str(uuid4())
-        state = await asyncio.wait_for(
-            investigate(adapted, thread_id=run_id, app=graph),
-            timeout=self.window_seconds,
-        )
-        result = self._result(case_id, run_id, state)
+        with i18n.use_language(language):
+            state = await asyncio.wait_for(
+                investigate(adapted, thread_id=run_id, app=graph),
+                timeout=self.window_seconds,
+            )
+            result = self._result(case_id, run_id, state)
         self.sessions[str(case_id)] = (graph, run_id)
         return result
 
@@ -180,9 +201,11 @@ class InvestigationService:
             snapshot = graph.get_state({"configurable": {"thread_id": run_id}})
             if snapshot.next != ("revision_humana",):
                 raise LookupError("The investigation is not awaiting review")
-            state = await submit_review(graph, run_id, decision.model_dump())
-            result = self._result(case_id, run_id, state)
             saved = await asyncio.to_thread(self.store.get_investigation, case_id)
+            # Reviewing never rewrites a saved report in another language.
+            with i18n.use_language((saved or {}).get("language")):
+                state = await submit_review(graph, run_id, decision.model_dump())
+                result = self._result(case_id, run_id, state)
             if saved is not None:
                 result["revision"] = int(saved.get("revision", 1))
                 result["instruction_history"] = saved.get("instruction_history", [])
@@ -211,8 +234,9 @@ class InvestigationService:
         result["status"] = decision.status
         result["revision"] = int(saved.get("revision", 1))
         result["instruction_history"] = saved.get("instruction_history", [])
-        result["report"]["audience_sections"] = format_report(result["report"])
-        result["report_markdown"] = render_markdown(result["report"])
+        with i18n.use_language(saved.get("language")):
+            result["report"]["audience_sections"] = format_report(result["report"])
+            result["report_markdown"] = render_markdown(result["report"])
         verify_traceability(result["investigation_context"], result["report"])
         result["audit_log"].append(
             {

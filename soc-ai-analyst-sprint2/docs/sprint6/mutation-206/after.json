@@ -1,0 +1,1470 @@
+{
+  "profile": "s6-206-stable-v1",
+  "cosmic_ray": "8.9.0",
+  "runtime": {
+    "app/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/api/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/api/errors.py": "10d2f4910730a8815770cdc0c787673f3a9d41bd2f1fd21b729ba0e379728374",
+    "app/api/routes/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/api/routes/cases.py": "cc175d072ff02e7674b9166f93c1d2e106f002ce7db3e20847a9121dd04b3815",
+    "app/api/routes/chat.py": "ae78cf22b61d3887d1db9f4f585e95a5a6a1152ba62371e6b7d4d1fbb5cff19e",
+    "app/api/routes/investigations.py": "21f4c33b3e46457c1ea7ad13f6a51ef9063c4fe40de5a3838a1a37222c4403fa",
+    "app/core/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/core/config.py": "0e83f43fdf600dc3cd9a7f374ec2f2d4e8603a889e3f2da171790a09dcc5affa",
+    "app/core/ids.py": "a3de87dabe1ad9e2a68503547da5593899eafdd8e148bc664245813263b99a67",
+    "app/main.py": "268affddc69103e7c2523c262c6179ac57f27a81e2d36a050bd94ddf02ca3ad6",
+    "app/schemas/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/schemas/case.py": "23c4fcae3b5d6ec1c6e33df9664a6b411078964d1a3c03c476563d3c49dde562",
+    "app/schemas/chat.py": "a9eac1e7a06f79dd56f72fb99b1f38f65de368b3e47569f8952039d483d8d972",
+    "app/schemas/errors.py": "fea9074ef5a252fc1935a37d93ae9a7c1cd5ac4fc5cb1274887195fb40fc8ed8",
+    "app/schemas/investigation.py": "75348dac9e7587dcba23c477ebae2aa9a857a49adbd472068df61332bdf1989c",
+    "app/services/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/services/agent_adapter.py": "f06843139cb6ce9e8ca2e0eb9e917220cc80951f2bd7cc770071288cb732214e",
+    "app/services/case_parser.py": "29b5489a1e87594034276741baeb4a0a6c0a2747069644585f5ed6cbb10dbf15",
+    "app/services/case_service.py": "cbecee27faef67d5097cb58cde7d6d7cc2e2728539beac03b7b3274b12bce84d",
+    "app/services/chat_service.py": "1f50953caba3ef10c2c55bd60250bce34d5c7ac08a7085f2d334cb0d5965987d",
+    "app/services/context_import.py": "c8a128bf5a4592ae92ce8e747a9c0a8d83b3b90e9a84be9e6912d58211d46458",
+    "app/services/correlation.py": "fc3b410b95d83d675447c272d48db800ff6f32f92ca783dfd84b09152688f7d1",
+    "app/services/evidence.py": "92d0b802b01767ee7b00a4f353f843b00bc3a19766207c2a6a7f2965a671da20",
+    "app/services/export_redaction.py": "f77bcf435cc129c348511dcb9837c7cd22369502ebb8dadb749e2f1253a47086",
+    "app/services/finding_review.py": "8c3dd52a4d1172a11a97293a6295309dfabe08861fb4c33bec45ee98821c0943",
+    "app/services/investigation_service.py": "0153f8e348ebb20c4af1d3bfd1384df085b67753ecfb3aa4675222c6bcdf6bbb",
+    "app/services/ioc_integration.py": "da3085442fc2f41c9356cea9f39636f35284928bab5fbab15284833f3607dee4",
+    "app/services/pdf_report.py": "570e85580765ee0a6ecac3e381d0d802c108bd8c4a8625a974d9e9b617539e34",
+    "app/services/report_formatter.py": "3f429c750e28ea2212d39db3e95dca6188e31ea8f73af51b0e6fbb19b70a466c",
+    "app/services/siem_samples.py": "9e02f5d102b1c4aa9fe66164698e1c0cbb5c9ec8976375c8e91a9b3bd2a8e09b",
+    "app/services/traceability.py": "4973fddfb2b4d4f7ed587bee06114def32f4f5bcb347a84707c72261ebfdee8f",
+    "app/services/wazuh_cases.py": "4ea4d5d4d13cedcc0669093308ad900800d699938009511df9efb6cf416ed9a2",
+    "app/services/wazuh_enrichment.py": "017769bb58b4c70bee07ed80032375ddef4d2b6ce9de8debe82015b16dc7e4fa",
+    "app/services/wazuh_import.py": "2120db0d83462b15b040590dace5a1ce16efaf5c95888d8348b119d8ebb4a4a8",
+    "app/storage/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/storage/case_store.py": "870715b09b6f1c40c3400c4476500e18c17dcc4a2873e4e2bbba1d5740c1a85a",
+    "agent/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "agent/follow_up.py": "76add2d3e7a7425ce815d9dd16bcd12e35566e24233faa00072d10f42e1e9b05",
+    "agent/graph.py": "6bb16dd6ff3d0b7d444cdeccfc29a6f6460cd900206c59164c590284f346939a",
+    "agent/investigation.py": "cc8dbb90fbb53e991cf1b2c1e48f1b38df271d917c04052aed9af2fe546139ed",
+    "agent/llm.py": "93dd3f9f35dad48a36278ccb44d729c0c748a733b2052971ff2d2964ea80bb53",
+    "agent/normalize.py": "0deabe5bc881c90dce407e2c1531ca891b04b7b89ddaf0a4d6085e2902ef52b6",
+    "agent/prompts/__init__.py": "7cbbc5c7298a8809ec9f86f0fe4af042b6bcf8fd7a49ab2413c389e8f16781eb",
+    "agent/prompts/soc_investigation_v1.json": "a536ba3ea411600c6281e31f0b704ec9e91d47b7d9464a9dec3bda8e3471ab5c",
+    "agent/render.py": "8a70e621f5db0b4aa1c5e37b3936b9bbb2e8fe3d1f75d686210b00b0b216c0b6",
+    "agent/run_synthetic.py": "bf4f567623ff0323107499e5045d8d24cbb6fa2ebf9e3b88d1c5ee58607cb86f",
+    "core/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "core/context_store.py": "1fb5739589d3bbfecb91496c488e12ec5b052c93689a33b83d08d61be0fd0d3d",
+    "core/i18n.py": "b970b4faefc1caa28c04944c65ae1d4dab6ae306fa91f0455edaf50acffb5f04",
+    "core/llm_guard.py": "ea7791d922a0bda10b4a374298022e99d22157ce2e6a643326d59d9f4fc28803",
+    "core/logic.py": "e0256f80a8589a90de2a522a5fe393b3af7a10b8331dd85135c196c66e21a8c6",
+    "core/report_contract.py": "d40693cd6e0fb0fdbd495b2190acc3e09fa5b2864cffff0845bf77a1c9dae844",
+    "orchestrator/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "orchestrator/client.py": "491577ba7986c6608c3700d607bc3125868f4ae8b8b93e70b3a945493c5b1976",
+    "servers/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "servers/context_server.py": "63b7abe9b89e8792ebba3423a5159a6c0198b0bd6304320043aa95f76e399b70",
+    "servers/guard_server.py": "1d0bd96c882d5c42661c78289af8a350906bc2e71f79911351e7b4e3ff179c67",
+    "servers/hypothesis_server.py": "c263609ee19e17ce1da1078b2f063577f7d4be2bf782ca4fb1d3823600b4a904",
+    "servers/mitre_server.py": "968d43aed2b5f1069c1d8e2178bbe301ae5a7558a79369aa6f43492caa641977",
+    "servers/report_server.py": "c6d34e4096f654c0ba9b3e9468646b863a580f3003c10b4bee456c3a04f55875",
+    "servers/timeline_server.py": "8b622e6e5a41b6e8bebbd7b9f7eec3e29ca16e718bcf66bc3325057223f8f90b",
+    "skills/soc-case-investigator/references/protocolo.md": "1ee7599af85da69bbe22dd9d756b114e16f351def1166ba8b93a2e4c291c6b12",
+    "skills/soc-case-investigator/references/report-schema.json": "a017fc1cf275558c3a43fb44fc62b31af57d50c5fc1a24658a60f7133ea3c51a",
+    "skills/soc-case-investigator/scripts/validate_report.py": "5c67918c2bf71a1a0102dcec493a89b0e8a0eb24816310fa9dd8380a15fcdc73",
+    "skills/soc-case-investigator/SKILL.md": "b1019e2f4027ff07c5d8bf0cf9b5de59e549896e14fcc76ef71655b826bffae4",
+    "skills/soc-case-investigator/templates/reporte.md": "e189a0173fb2a5df23620bb92048671dee5dcfe197114bcb014f6807bdcf1d96"
+  },
+  "harness": {
+    "scripts/mutation_check.py": "9919f6e8aed4f4b26812a4a47ace8ebb4f4430dba0673fc4b1a04a20df2a447f",
+    "scripts/mutation_pytest.py": "5cb1be4034881350741f79f1a9fb401fae939b706cbc24f91a690cab8e203f38",
+    "pyproject.toml": "e7e720339aaa736fef075e00e3d97e42593c2b71d23b15811e5b6be75ca62033"
+  },
+  "environment": {
+    "python": "3.12.2 (tags/v3.12.2:6abddd9, Feb  6 2024, 21:26:36) [MSC v.1937 64 bit (AMD64)]",
+    "platform": "win32"
+  },
+  "python": "3.12.2",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "revision": "fe4e1e995666cd8ea01f278324fe05ca5b288963",
+  "sources": {
+    "app/services/export_redaction.py": "f77bcf435cc129c348511dcb9837c7cd22369502ebb8dadb749e2f1253a47086",
+    "app/services/correlation.py": "fc3b410b95d83d675447c272d48db800ff6f32f92ca783dfd84b09152688f7d1"
+  },
+  "test_sources": {
+    "tests/security/test_export_redaction.py": "893abd3bcb518d770a4d05374db3b303ab8ee65829502a19afbc5cb55abaccd4",
+    "tests/unit/test_correlation_engine.py": "477a85e37451b39219803f90c2a961e15d8b47667f2f2f9622d9146a0a3ba5d8"
+  },
+  "baseline": {
+    "exit_code": 0,
+    "failures": 0,
+    "errors": 0,
+    "subtests": 0,
+    "collected": 49
+  },
+  "inventory": 308,
+  "per_module": 40,
+  "timeout_seconds": 20.0,
+  "selected": 80,
+  "counts": {
+    "killed": 60,
+    "survived": 20
+  },
+  "mutants": [
+    {
+      "id": "05efc858943070a6ae103c6747fb6fb70a9038b03ada3c915987ca530a410e7b",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/ReplaceOrWithAnd",
+      "occurrence": 0,
+      "start": [
+        63,
+        8
+      ],
+      "end": [
+        63,
+        10
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -60,7 +60,7 @@\n     parts = re.split(r\"[./]\", field)\n     return any(\n         normalized in _FIELDS\n-        or any(normalized.endswith(suffix) for suffix in _FIELD_SUFFIXES)\n+        and any(normalized.endswith(suffix) for suffix in _FIELD_SUFFIXES)\n         for part in parts\n         if (normalized := re.sub(r\"[^a-z0-9]\", \"\", part.lower()))\n     )"
+    },
+    {
+      "id": "0ecfae1460d567b07dc73f1e61495bbae2e6b178071be40ada9fd76f3c6a4932",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/ReplaceOrWithAnd",
+      "occurrence": 1,
+      "start": [
+        78,
+        37
+      ],
+      "end": [
+        78,
+        39
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -75,7 +75,7 @@\n             pointed = _restricted(str(value.get(\"pointer\", \"\")))\n             for key, item in value.items():\n                 collect(\n-                    item, restricted or _restricted(key) or (pointed and key == \"value\")\n+                    item, restricted and _restricted(key) or (pointed and key == \"value\")\n                 )\n         elif isinstance(value, list):\n             for item in value:"
+    },
+    {
+      "id": "16f985caa6fe3bac8d11f47b8c43f45cd9ccc327bd334decb6973e6106a8c72f",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/NumberReplacer",
+      "occurrence": 4,
+      "start": [
+        89,
+        49
+      ],
+      "end": [
+        89,
+        50
+      ],
+      "operator_args": {},
+      "status": "survived",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -86,7 +86,7 @@\n             for match in _ASSIGNMENT.finditer(value):\n                 secrets.add(match[2].strip(\"\\\"'\"))\n             for match in _AUTH.finditer(value):\n-                secrets.add(match[0].split(None, 1)[1])\n+                secrets.add(match[0].split(None, 2)[1])\n \n     collect(document)\n     secrets.discard(\"\")"
+    },
+    {
+      "id": "1bb06edab1eef1d0b89b39679eda8944e9d6e16af607568d2ca455a70ef7eae8",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/NumberReplacer",
+      "occurrence": 3,
+      "start": [
+        89,
+        34
+      ],
+      "end": [
+        89,
+        35
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -86,7 +86,7 @@\n             for match in _ASSIGNMENT.finditer(value):\n                 secrets.add(match[2].strip(\"\\\"'\"))\n             for match in _AUTH.finditer(value):\n-                secrets.add(match[0].split(None, 1)[1])\n+                secrets.add(match[ -1].split(None, 1)[1])\n \n     collect(document)\n     secrets.discard(\"\")"
+    },
+    {
+      "id": "1dce2479cbfa1df2b0db8a7e7c14ff280ae5867dae409cd5bceae51bc1bca09f",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/ReplaceBinaryOperator_Add_Pow",
+      "occurrence": 0,
+      "start": [
+        118,
+        59
+      ],
+      "end": [
+        118,
+        60
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -115,7 +115,7 @@\n             if secret_pattern is not None:\n                 value = secret_pattern.sub(lambda match: REDACTED, value)\n             value = _PRIVATE_KEY.sub(REDACTED, value)\n-            value = _ASSIGNMENT.sub(lambda match: match[1] + \"=\" + REDACTED, value)\n+            value = _ASSIGNMENT.sub(lambda match: match[1] ** \"=\" + REDACTED, value)\n             value = _AUTH.sub(lambda match: match[1] + \" \" + REDACTED, value)\n             value = _URL_AUTH.sub(lambda match: match[1] + REDACTED + \"@\", value)\n             return value"
+    },
+    {
+      "id": "2364e8ebfaa35d8aaefe4a46afcd622835b5a1fc8821510e6ff9ea12d6f8565f",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/ReplaceUnaryOperator_Delete_Not",
+      "occurrence": 0,
+      "start": [
+        83,
+        50
+      ],
+      "end": [
+        83,
+        53
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -80,7 +80,7 @@\n         elif isinstance(value, list):\n             for item in value:\n                 collect(item, restricted)\n-        elif restricted and value is not None and not isinstance(value, bool):\n+        elif restricted and value is not None and  isinstance(value, bool):\n             secrets.add(str(value))\n         elif isinstance(value, str):\n             for match in _ASSIGNMENT.finditer(value):"
+    },
+    {
+      "id": "23e4661316e93688980fb17eb7c2ea13c72f179fd55a0244429676f80efa0800",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/AddNot",
+      "occurrence": 4,
+      "start": [
+        112,
+        11
+      ],
+      "end": [
+        112,
+        34
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -109,7 +109,7 @@\n                 else clean(item)\n                 for key, item in value.items()\n             }\n-        if isinstance(value, list):\n+        if not isinstance(value, list):\n             return [clean(item) for item in value]\n         if isinstance(value, str):\n             if secret_pattern is not None:"
+    },
+    {
+      "id": "278594764feadb629c39bca72fc9ed546fca41d0ac60e90aef11a946874144bb",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/NumberReplacer",
+      "occurrence": 13,
+      "start": [
+        119,
+        50
+      ],
+      "end": [
+        119,
+        51
+      ],
+      "operator_args": {},
+      "status": "survived",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -116,7 +116,7 @@\n                 value = secret_pattern.sub(lambda match: REDACTED, value)\n             value = _PRIVATE_KEY.sub(REDACTED, value)\n             value = _ASSIGNMENT.sub(lambda match: match[1] + \"=\" + REDACTED, value)\n-            value = _AUTH.sub(lambda match: match[1] + \" \" + REDACTED, value)\n+            value = _AUTH.sub(lambda match: match[ 0] + \" \" + REDACTED, value)\n             value = _URL_AUTH.sub(lambda match: match[1] + REDACTED + \"@\", value)\n             return value\n         return value"
+    },
+    {
+      "id": "293d0fe5021d6221277432956975c60038419ce07d56239277e04ac7232fc26a",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/ReplaceComparisonOperator_Eq_LtE",
+      "occurrence": 1,
+      "start": [
+        108,
+        56
+      ],
+      "end": [
+        108,
+        58
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -105,7 +105,7 @@\n             pointed = _restricted(str(value.get(\"pointer\", \"\")))\n             return {\n                 key: REDACTED\n-                if _restricted(key) or (pointed and key == \"value\")\n+                if _restricted(key) or (pointed and key <= \"value\")\n                 else clean(item)\n                 for key, item in value.items()\n             }"
+    },
+    {
+      "id": "2ad25582aceef8f4cc85484260e0fe18523fa53e8d4fa7e94f8e45e8627c1b34",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/ReplaceComparisonOperator_GtE_NotEq",
+      "occurrence": 0,
+      "start": [
+        94,
+        59
+      ],
+      "end": [
+        94,
+        61
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -91,7 +91,7 @@\n     collect(document)\n     secrets.discard(\"\")\n     # shortcut: short secrets avoid global replacement because it corrupts text.\n-    secrets = {secret for secret in secrets if len(secret) >= 8}\n+    secrets = {secret for secret in secrets if len(secret) != 8}\n     secret_pattern = (\n         re.compile(\n             \"|\".join(re.escape(s) for s in sorted(secrets, key=len, reverse=True))"
+    },
+    {
+      "id": "2c9af702979e7115ee1b0ab10850d61408dd49091983ad497cf204ec9daa67a6",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/ReplaceBinaryOperator_Add_Sub",
+      "occurrence": 5,
+      "start": [
+        120,
+        68
+      ],
+      "end": [
+        120,
+        69
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -117,7 +117,7 @@\n             value = _PRIVATE_KEY.sub(REDACTED, value)\n             value = _ASSIGNMENT.sub(lambda match: match[1] + \"=\" + REDACTED, value)\n             value = _AUTH.sub(lambda match: match[1] + \" \" + REDACTED, value)\n-            value = _URL_AUTH.sub(lambda match: match[1] + REDACTED + \"@\", value)\n+            value = _URL_AUTH.sub(lambda match: match[1] + REDACTED - \"@\", value)\n             return value\n         return value\n "
+    },
+    {
+      "id": "302b9a564180e8c4c1a752b1f30157e992b816a3d595139921af201196771edd",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/ReplaceBinaryOperator_Add_RShift",
+      "occurrence": 0,
+      "start": [
+        118,
+        59
+      ],
+      "end": [
+        118,
+        60
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -115,7 +115,7 @@\n             if secret_pattern is not None:\n                 value = secret_pattern.sub(lambda match: REDACTED, value)\n             value = _PRIVATE_KEY.sub(REDACTED, value)\n-            value = _ASSIGNMENT.sub(lambda match: match[1] + \"=\" + REDACTED, value)\n+            value = _ASSIGNMENT.sub(lambda match: match[1] >> \"=\" + REDACTED, value)\n             value = _AUTH.sub(lambda match: match[1] + \" \" + REDACTED, value)\n             value = _URL_AUTH.sub(lambda match: match[1] + REDACTED + \"@\", value)\n             return value"
+    },
+    {
+      "id": "319a9f927bf15281ca60c78d56bac75606d75c965e8b5c304a76316fbd314571",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/ReplaceBinaryOperator_Add_Mod",
+      "occurrence": 3,
+      "start": [
+        119,
+        59
+      ],
+      "end": [
+        119,
+        60
+      ],
+      "operator_args": {},
+      "status": "survived",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -116,7 +116,7 @@\n                 value = secret_pattern.sub(lambda match: REDACTED, value)\n             value = _PRIVATE_KEY.sub(REDACTED, value)\n             value = _ASSIGNMENT.sub(lambda match: match[1] + \"=\" + REDACTED, value)\n-            value = _AUTH.sub(lambda match: match[1] + \" \" + REDACTED, value)\n+            value = _AUTH.sub(lambda match: match[1] + \" \" % REDACTED, value)\n             value = _URL_AUTH.sub(lambda match: match[1] + REDACTED + \"@\", value)\n             return value\n         return value"
+    },
+    {
+      "id": "340cb8deb3e297481dc71e8aa449c9ca53d6ce3ce7a1f90002bebdad71aa208b",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/ReplaceTrueWithFalse",
+      "occurrence": 0,
+      "start": [
+        97,
+        76
+      ],
+      "end": [
+        97,
+        80
+      ],
+      "operator_args": {},
+      "status": "survived",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -94,7 +94,7 @@\n     secrets = {secret for secret in secrets if len(secret) >= 8}\n     secret_pattern = (\n         re.compile(\n-            \"|\".join(re.escape(s) for s in sorted(secrets, key=len, reverse=True))\n+            \"|\".join(re.escape(s) for s in sorted(secrets, key=len, reverse=False))\n         )\n         if secrets\n         else None"
+    },
+    {
+      "id": "342cb1a97fd129d3dfaa674826ff3091187f349a8d32011b44bc98bec616760b",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/ReplaceAndWithOr",
+      "occurrence": 3,
+      "start": [
+        108,
+        48
+      ],
+      "end": [
+        108,
+        51
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -105,7 +105,7 @@\n             pointed = _restricted(str(value.get(\"pointer\", \"\")))\n             return {\n                 key: REDACTED\n-                if _restricted(key) or (pointed and key == \"value\")\n+                if _restricted(key) or (pointed or key == \"value\")\n                 else clean(item)\n                 for key, item in value.items()\n             }"
+    },
+    {
+      "id": "34dff8809e109ea8fad90bd127cdfd0f853853d4ecaa7d5f94e6249ec535352c",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/AddNot",
+      "occurrence": 3,
+      "start": [
+        108,
+        19
+      ],
+      "end": [
+        108,
+        67
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -105,7 +105,7 @@\n             pointed = _restricted(str(value.get(\"pointer\", \"\")))\n             return {\n                 key: REDACTED\n-                if _restricted(key) or (pointed and key == \"value\")\n+                if not _restricted(key) or (pointed and key == \"value\")\n                 else clean(item)\n                 for key, item in value.items()\n             }"
+    },
+    {
+      "id": "35b05b83e0982337b23f1b2f6217343930ad4511748acb5b3a08fdcd3db0adfe",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/NumberReplacer",
+      "occurrence": 14,
+      "start": [
+        120,
+        54
+      ],
+      "end": [
+        120,
+        55
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -117,7 +117,7 @@\n             value = _PRIVATE_KEY.sub(REDACTED, value)\n             value = _ASSIGNMENT.sub(lambda match: match[1] + \"=\" + REDACTED, value)\n             value = _AUTH.sub(lambda match: match[1] + \" \" + REDACTED, value)\n-            value = _URL_AUTH.sub(lambda match: match[1] + REDACTED + \"@\", value)\n+            value = _URL_AUTH.sub(lambda match: match[ 2] + REDACTED + \"@\", value)\n             return value\n         return value\n "
+    },
+    {
+      "id": "376b6bc0d15182d6b4438b96277c299abe9e935f94ba91aa84ff721a5d79f6e6",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/ReplaceBinaryOperator_Add_FloorDiv",
+      "occurrence": 3,
+      "start": [
+        119,
+        59
+      ],
+      "end": [
+        119,
+        60
+      ],
+      "operator_args": {},
+      "status": "survived",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -116,7 +116,7 @@\n                 value = secret_pattern.sub(lambda match: REDACTED, value)\n             value = _PRIVATE_KEY.sub(REDACTED, value)\n             value = _ASSIGNMENT.sub(lambda match: match[1] + \"=\" + REDACTED, value)\n-            value = _AUTH.sub(lambda match: match[1] + \" \" + REDACTED, value)\n+            value = _AUTH.sub(lambda match: match[1] + \" \" // REDACTED, value)\n             value = _URL_AUTH.sub(lambda match: match[1] + REDACTED + \"@\", value)\n             return value\n         return value"
+    },
+    {
+      "id": "38eaacb9cad9fda96d683deef3565b2c8159815f94b243e855d419ffc28fdf13",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/ReplaceBinaryOperator_Add_RShift",
+      "occurrence": 1,
+      "start": [
+        118,
+        65
+      ],
+      "end": [
+        118,
+        66
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -115,7 +115,7 @@\n             if secret_pattern is not None:\n                 value = secret_pattern.sub(lambda match: REDACTED, value)\n             value = _PRIVATE_KEY.sub(REDACTED, value)\n-            value = _ASSIGNMENT.sub(lambda match: match[1] + \"=\" + REDACTED, value)\n+            value = _ASSIGNMENT.sub(lambda match: match[1] + \"=\" >> REDACTED, value)\n             value = _AUTH.sub(lambda match: match[1] + \" \" + REDACTED, value)\n             value = _URL_AUTH.sub(lambda match: match[1] + REDACTED + \"@\", value)\n             return value"
+    },
+    {
+      "id": "397375815d8dbea077d8721bd55671e27902ab1393d84bc2a61528055708a06c",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/ReplaceBinaryOperator_Add_Sub",
+      "occurrence": 2,
+      "start": [
+        119,
+        53
+      ],
+      "end": [
+        119,
+        54
+      ],
+      "operator_args": {},
+      "status": "survived",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -116,7 +116,7 @@\n                 value = secret_pattern.sub(lambda match: REDACTED, value)\n             value = _PRIVATE_KEY.sub(REDACTED, value)\n             value = _ASSIGNMENT.sub(lambda match: match[1] + \"=\" + REDACTED, value)\n-            value = _AUTH.sub(lambda match: match[1] + \" \" + REDACTED, value)\n+            value = _AUTH.sub(lambda match: match[1] - \" \" + REDACTED, value)\n             value = _URL_AUTH.sub(lambda match: match[1] + REDACTED + \"@\", value)\n             return value\n         return value"
+    },
+    {
+      "id": "3f397c62a84efee9b756f0130f37d00f9f494b66567422697e282a8f0b8dcdd8",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/AddNot",
+      "occurrence": 0,
+      "start": [
+        74,
+        11
+      ],
+      "end": [
+        74,
+        34
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -71,7 +71,7 @@\n     secrets: set[str] = set()\n \n     def collect(value, restricted=False):\n-        if isinstance(value, dict):\n+        if not isinstance(value, dict):\n             pointed = _restricted(str(value.get(\"pointer\", \"\")))\n             for key, item in value.items():\n                 collect("
+    },
+    {
+      "id": "4101fe029579b3865e40cafb846893101fd08b38b3c1f64767dc654e12d6efe4",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/ReplaceComparisonOperator_GtE_Lt",
+      "occurrence": 0,
+      "start": [
+        94,
+        59
+      ],
+      "end": [
+        94,
+        61
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -91,7 +91,7 @@\n     collect(document)\n     secrets.discard(\"\")\n     # shortcut: short secrets avoid global replacement because it corrupts text.\n-    secrets = {secret for secret in secrets if len(secret) >= 8}\n+    secrets = {secret for secret in secrets if len(secret) < 8}\n     secret_pattern = (\n         re.compile(\n             \"|\".join(re.escape(s) for s in sorted(secrets, key=len, reverse=True))"
+    },
+    {
+      "id": "411260519d72fc3f215cd0d9f52e7ab55c12907e668a0c81bed05ac8ff05460c",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/ReplaceComparisonOperator_Eq_Is",
+      "occurrence": 1,
+      "start": [
+        108,
+        56
+      ],
+      "end": [
+        108,
+        58
+      ],
+      "operator_args": {},
+      "status": "survived",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -105,7 +105,7 @@\n             pointed = _restricted(str(value.get(\"pointer\", \"\")))\n             return {\n                 key: REDACTED\n-                if _restricted(key) or (pointed and key == \"value\")\n+                if _restricted(key) or (pointed and key is \"value\")\n                 else clean(item)\n                 for key, item in value.items()\n             }"
+    },
+    {
+      "id": "4580ef5f54dcbf20deaf793b11275e27d738cf81484b1b1ea2801ca2f01e8f2a",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/ReplaceAndWithOr",
+      "occurrence": 2,
+      "start": [
+        83,
+        46
+      ],
+      "end": [
+        83,
+        49
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -80,7 +80,7 @@\n         elif isinstance(value, list):\n             for item in value:\n                 collect(item, restricted)\n-        elif restricted and value is not None and not isinstance(value, bool):\n+        elif restricted and value is not None or not isinstance(value, bool):\n             secrets.add(str(value))\n         elif isinstance(value, str):\n             for match in _ASSIGNMENT.finditer(value):"
+    },
+    {
+      "id": "45f4cbb6e827831d05a82ac905994f039ad3a8189885f64b398e4afd8811a188",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/ReplaceBinaryOperator_Add_Pow",
+      "occurrence": 3,
+      "start": [
+        119,
+        59
+      ],
+      "end": [
+        119,
+        60
+      ],
+      "operator_args": {},
+      "status": "survived",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -116,7 +116,7 @@\n                 value = secret_pattern.sub(lambda match: REDACTED, value)\n             value = _PRIVATE_KEY.sub(REDACTED, value)\n             value = _ASSIGNMENT.sub(lambda match: match[1] + \"=\" + REDACTED, value)\n-            value = _AUTH.sub(lambda match: match[1] + \" \" + REDACTED, value)\n+            value = _AUTH.sub(lambda match: match[1] + \" \" ** REDACTED, value)\n             value = _URL_AUTH.sub(lambda match: match[1] + REDACTED + \"@\", value)\n             return value\n         return value"
+    },
+    {
+      "id": "468e6a2a09c906864e3bd54677911cf2ba21b0c477350d11d2be47eee401677f",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/ReplaceComparisonOperator_Eq_NotEq",
+      "occurrence": 1,
+      "start": [
+        108,
+        56
+      ],
+      "end": [
+        108,
+        58
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -105,7 +105,7 @@\n             pointed = _restricted(str(value.get(\"pointer\", \"\")))\n             return {\n                 key: REDACTED\n-                if _restricted(key) or (pointed and key == \"value\")\n+                if _restricted(key) or (pointed and key != \"value\")\n                 else clean(item)\n                 for key, item in value.items()\n             }"
+    },
+    {
+      "id": "4931802464e32e7ebad28db599574b82864cea8f63f5f427ccfba3ef5409e828",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/ZeroIterationForLoop",
+      "occurrence": 3,
+      "start": [
+        88,
+        25
+      ],
+      "end": [
+        88,
+        46
+      ],
+      "operator_args": {},
+      "status": "survived",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -85,7 +85,7 @@\n         elif isinstance(value, str):\n             for match in _ASSIGNMENT.finditer(value):\n                 secrets.add(match[2].strip(\"\\\"'\"))\n-            for match in _AUTH.finditer(value):\n+            for match in []:\n                 secrets.add(match[0].split(None, 1)[1])\n \n     collect(document)"
+    },
+    {
+      "id": "497df7fbd6bd59ceb82a843811ac1c0e95cd1e0aa0a77b5abc9381fd3adb3984",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/ReplaceComparisonOperator_Eq_NotEq",
+      "occurrence": 0,
+      "start": [
+        78,
+        77
+      ],
+      "end": [
+        78,
+        79
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -75,7 +75,7 @@\n             pointed = _restricted(str(value.get(\"pointer\", \"\")))\n             for key, item in value.items():\n                 collect(\n-                    item, restricted or _restricted(key) or (pointed and key == \"value\")\n+                    item, restricted or _restricted(key) or (pointed and key != \"value\")\n                 )\n         elif isinstance(value, list):\n             for item in value:"
+    },
+    {
+      "id": "4ca2aa36503231bcd99c31d64cfbd31e3b5a881686c776d8217ecccb0f04ad25",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/ReplaceBinaryOperator_Add_BitOr",
+      "occurrence": 1,
+      "start": [
+        118,
+        65
+      ],
+      "end": [
+        118,
+        66
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -115,7 +115,7 @@\n             if secret_pattern is not None:\n                 value = secret_pattern.sub(lambda match: REDACTED, value)\n             value = _PRIVATE_KEY.sub(REDACTED, value)\n-            value = _ASSIGNMENT.sub(lambda match: match[1] + \"=\" + REDACTED, value)\n+            value = _ASSIGNMENT.sub(lambda match: match[1] + \"=\" | REDACTED, value)\n             value = _AUTH.sub(lambda match: match[1] + \" \" + REDACTED, value)\n             value = _URL_AUTH.sub(lambda match: match[1] + REDACTED + \"@\", value)\n             return value"
+    },
+    {
+      "id": "51b01b5d42d9601b3b101c25a49629a68ed03e08607ffaeb16092145c52d3426",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/ReplaceBinaryOperator_Add_Mod",
+      "occurrence": 0,
+      "start": [
+        118,
+        59
+      ],
+      "end": [
+        118,
+        60
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -115,7 +115,7 @@\n             if secret_pattern is not None:\n                 value = secret_pattern.sub(lambda match: REDACTED, value)\n             value = _PRIVATE_KEY.sub(REDACTED, value)\n-            value = _ASSIGNMENT.sub(lambda match: match[1] + \"=\" + REDACTED, value)\n+            value = _ASSIGNMENT.sub(lambda match: match[1] % \"=\" + REDACTED, value)\n             value = _AUTH.sub(lambda match: match[1] + \" \" + REDACTED, value)\n             value = _URL_AUTH.sub(lambda match: match[1] + REDACTED + \"@\", value)\n             return value"
+    },
+    {
+      "id": "5285de75e53bb107b7e5ebbdd01258c21b4b3eb8186617971430ca701f0bb910",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/ReplaceBinaryOperator_Add_LShift",
+      "occurrence": 4,
+      "start": [
+        120,
+        57
+      ],
+      "end": [
+        120,
+        58
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -117,7 +117,7 @@\n             value = _PRIVATE_KEY.sub(REDACTED, value)\n             value = _ASSIGNMENT.sub(lambda match: match[1] + \"=\" + REDACTED, value)\n             value = _AUTH.sub(lambda match: match[1] + \" \" + REDACTED, value)\n-            value = _URL_AUTH.sub(lambda match: match[1] + REDACTED + \"@\", value)\n+            value = _URL_AUTH.sub(lambda match: match[1] << REDACTED + \"@\", value)\n             return value\n         return value\n "
+    },
+    {
+      "id": "5297bfb31aca25e5e317707e1c392212fc86c19ad5a7f07faf039f2da711355e",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/ReplaceBinaryOperator_Add_Mul",
+      "occurrence": 1,
+      "start": [
+        118,
+        65
+      ],
+      "end": [
+        118,
+        66
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -115,7 +115,7 @@\n             if secret_pattern is not None:\n                 value = secret_pattern.sub(lambda match: REDACTED, value)\n             value = _PRIVATE_KEY.sub(REDACTED, value)\n-            value = _ASSIGNMENT.sub(lambda match: match[1] + \"=\" + REDACTED, value)\n+            value = _ASSIGNMENT.sub(lambda match: match[1] + \"=\" * REDACTED, value)\n             value = _AUTH.sub(lambda match: match[1] + \" \" + REDACTED, value)\n             value = _URL_AUTH.sub(lambda match: match[1] + REDACTED + \"@\", value)\n             return value"
+    },
+    {
+      "id": "5551edeef5866ebb031a5f1cb6070df1a785871cc37f4a32eb454965c8bad335",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/ReplaceBinaryOperator_Add_BitAnd",
+      "occurrence": 3,
+      "start": [
+        119,
+        59
+      ],
+      "end": [
+        119,
+        60
+      ],
+      "operator_args": {},
+      "status": "survived",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -116,7 +116,7 @@\n                 value = secret_pattern.sub(lambda match: REDACTED, value)\n             value = _PRIVATE_KEY.sub(REDACTED, value)\n             value = _ASSIGNMENT.sub(lambda match: match[1] + \"=\" + REDACTED, value)\n-            value = _AUTH.sub(lambda match: match[1] + \" \" + REDACTED, value)\n+            value = _AUTH.sub(lambda match: match[1] + \" \" & REDACTED, value)\n             value = _URL_AUTH.sub(lambda match: match[1] + REDACTED + \"@\", value)\n             return value\n         return value"
+    },
+    {
+      "id": "57210a140bf68b46a6258054771b8ee8e5baa9b2a01bb45094f44663daa4177e",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/ReplaceComparisonOperator_IsNot_Is",
+      "occurrence": 0,
+      "start": [
+        83,
+        34
+      ],
+      "end": [
+        83,
+        40
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -80,7 +80,7 @@\n         elif isinstance(value, list):\n             for item in value:\n                 collect(item, restricted)\n-        elif restricted and value is not None and not isinstance(value, bool):\n+        elif restricted and value is None and not isinstance(value, bool):\n             secrets.add(str(value))\n         elif isinstance(value, str):\n             for match in _ASSIGNMENT.finditer(value):"
+    },
+    {
+      "id": "57f45b9b3d6d8e9373fc6bbc582733afd5fee7b48e579bbd7948f074d3e9ef2e",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/ReplaceBinaryOperator_Add_RShift",
+      "occurrence": 3,
+      "start": [
+        119,
+        59
+      ],
+      "end": [
+        119,
+        60
+      ],
+      "operator_args": {},
+      "status": "survived",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -116,7 +116,7 @@\n                 value = secret_pattern.sub(lambda match: REDACTED, value)\n             value = _PRIVATE_KEY.sub(REDACTED, value)\n             value = _ASSIGNMENT.sub(lambda match: match[1] + \"=\" + REDACTED, value)\n-            value = _AUTH.sub(lambda match: match[1] + \" \" + REDACTED, value)\n+            value = _AUTH.sub(lambda match: match[1] + \" \" >> REDACTED, value)\n             value = _URL_AUTH.sub(lambda match: match[1] + REDACTED + \"@\", value)\n             return value\n         return value"
+    },
+    {
+      "id": "590ee19b64b84c2baa82b5e513542e7454ab90a8371ec77639181328f5373fc6",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/ReplaceBinaryOperator_Add_FloorDiv",
+      "occurrence": 1,
+      "start": [
+        118,
+        65
+      ],
+      "end": [
+        118,
+        66
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -115,7 +115,7 @@\n             if secret_pattern is not None:\n                 value = secret_pattern.sub(lambda match: REDACTED, value)\n             value = _PRIVATE_KEY.sub(REDACTED, value)\n-            value = _ASSIGNMENT.sub(lambda match: match[1] + \"=\" + REDACTED, value)\n+            value = _ASSIGNMENT.sub(lambda match: match[1] + \"=\" // REDACTED, value)\n             value = _AUTH.sub(lambda match: match[1] + \" \" + REDACTED, value)\n             value = _URL_AUTH.sub(lambda match: match[1] + REDACTED + \"@\", value)\n             return value"
+    },
+    {
+      "id": "5bfa15ace8bfe7eeb1fe257727912298d9b25764383f676e4415afedadc6f2cb",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/ReplaceBinaryOperator_Add_BitXor",
+      "occurrence": 1,
+      "start": [
+        118,
+        65
+      ],
+      "end": [
+        118,
+        66
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -115,7 +115,7 @@\n             if secret_pattern is not None:\n                 value = secret_pattern.sub(lambda match: REDACTED, value)\n             value = _PRIVATE_KEY.sub(REDACTED, value)\n-            value = _ASSIGNMENT.sub(lambda match: match[1] + \"=\" + REDACTED, value)\n+            value = _ASSIGNMENT.sub(lambda match: match[1] + \"=\" ^ REDACTED, value)\n             value = _AUTH.sub(lambda match: match[1] + \" \" + REDACTED, value)\n             value = _URL_AUTH.sub(lambda match: match[1] + REDACTED + \"@\", value)\n             return value"
+    },
+    {
+      "id": "5ccd60060eb63772de9887cb3eabd59b9d235c486206d7308502c80c1b8eddcb",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/ReplaceBinaryOperator_Add_Pow",
+      "occurrence": 4,
+      "start": [
+        120,
+        57
+      ],
+      "end": [
+        120,
+        58
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -117,7 +117,7 @@\n             value = _PRIVATE_KEY.sub(REDACTED, value)\n             value = _ASSIGNMENT.sub(lambda match: match[1] + \"=\" + REDACTED, value)\n             value = _AUTH.sub(lambda match: match[1] + \" \" + REDACTED, value)\n-            value = _URL_AUTH.sub(lambda match: match[1] + REDACTED + \"@\", value)\n+            value = _URL_AUTH.sub(lambda match: match[1] ** REDACTED + \"@\", value)\n             return value\n         return value\n "
+    },
+    {
+      "id": "5e3a63accf6e559a55ddd229e34bcf7760554ae56ed0e8c8445d50aa4d469451",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/ReplaceComparisonOperator_Eq_Gt",
+      "occurrence": 1,
+      "start": [
+        108,
+        56
+      ],
+      "end": [
+        108,
+        58
+      ],
+      "operator_args": {},
+      "status": "survived",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -105,7 +105,7 @@\n             pointed = _restricted(str(value.get(\"pointer\", \"\")))\n             return {\n                 key: REDACTED\n-                if _restricted(key) or (pointed and key == \"value\")\n+                if _restricted(key) or (pointed and key > \"value\")\n                 else clean(item)\n                 for key, item in value.items()\n             }"
+    },
+    {
+      "id": "5f1ef32ae9f8586d381dbed4f5561ca5f3fe9feb06f222878a3c19d55ad0e759",
+      "module": "app/services/export_redaction.py",
+      "operator": "core/ReplaceBinaryOperator_Add_Mul",
+      "occurrence": 0,
+      "start": [
+        118,
+        59
+      ],
+      "end": [
+        118,
+        60
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\export_redaction.py\n+++ b/app\\services\\export_redaction.py\n@@ -115,7 +115,7 @@\n             if secret_pattern is not None:\n                 value = secret_pattern.sub(lambda match: REDACTED, value)\n             value = _PRIVATE_KEY.sub(REDACTED, value)\n-            value = _ASSIGNMENT.sub(lambda match: match[1] + \"=\" + REDACTED, value)\n+            value = _ASSIGNMENT.sub(lambda match: match[1] * \"=\" + REDACTED, value)\n             value = _AUTH.sub(lambda match: match[1] + \" \" + REDACTED, value)\n             value = _URL_AUTH.sub(lambda match: match[1] + REDACTED + \"@\", value)\n             return value"
+    },
+    {
+      "id": "007af76a21f084e88499979c276282f3f2d9e1231124b2162f60c366e8741134",
+      "module": "app/services/correlation.py",
+      "operator": "core/ReplaceComparisonOperator_Eq_IsNot",
+      "occurrence": 3,
+      "start": [
+        167,
+        65
+      ],
+      "end": [
+        167,
+        67
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -164,7 +164,7 @@\n         alerts=dispositions,\n         related_groups=groups,\n         noise_alert_ids=[\n-            a.alert_id for a in dispositions if a.classification == \"unrelated\"\n+            a.alert_id for a in dispositions if a.classification is not \"unrelated\"\n         ],\n         limitations=[\n             \"Related means shared observed entities, \""
+    },
+    {
+      "id": "0115513e509ff5a2e341afffaea15180652edbae4d82731c7a51230577f9aad2",
+      "module": "app/services/correlation.py",
+      "operator": "core/ReplaceBinaryOperator_Add_BitAnd",
+      "occurrence": 2,
+      "start": [
+        70,
+        20
+      ],
+      "end": [
+        70,
+        21
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -67,7 +67,7 @@\n                     f\"Events are {delta:g} seconds apart; window {window_seconds}s\"\n                     if delta is not None\n                     else \"Comparable timezone-aware event times are unavailable. \"\n-                    + \"; \".join(left.warnings + right.warnings)\n+                    & \"; \".join(left.warnings + right.warnings)\n                 ),\n                 fields=time_fields,\n             )"
+    },
+    {
+      "id": "013d7cb554c02084dec62011428b0e14a6204196a628d6d66b51b9d44b2a1b26",
+      "module": "app/services/correlation.py",
+      "operator": "core/ReplaceBinaryOperator_BitAnd_Mod",
+      "occurrence": 0,
+      "start": [
+        27,
+        52
+      ],
+      "end": [
+        27,
+        53
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -24,7 +24,7 @@\n         evidence, shared_families, comparable_families = [], set(), set()\n         left_attrs = [a for a in left.attributes if a.family in CORRELATION_FAMILIES]\n         right_attrs = [a for a in right.attributes if a.family in CORRELATION_FAMILIES]\n-        common_kinds = {a.kind for a in left_attrs} & {a.kind for a in right_attrs}\n+        common_kinds = {a.kind for a in left_attrs} % {a.kind for a in right_attrs}\n         for kind in sorted(common_kinds):\n             la = [a for a in left_attrs if a.kind == kind]\n             ra = [a for a in right_attrs if a.kind == kind]"
+    },
+    {
+      "id": "01e785e6bd99c53d4137b3b95950fb7b9af32dd29b2721897c2167866300bb9f",
+      "module": "app/services/correlation.py",
+      "operator": "core/ReplaceComparisonOperator_IsNot_Is",
+      "occurrence": 0,
+      "start": [
+        60,
+        36
+      ],
+      "end": [
+        60,
+        42
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -57,7 +57,7 @@\n         time_fields = [\n             e.timestamp_evidence\n             for e in (left, right)\n-            if e.timestamp_evidence is not None\n+            if e.timestamp_evidence is None\n         ]\n         evidence.append(\n             RelationshipEvidence("
+    },
+    {
+      "id": "01f012622cb67b65cd0ca9bfe43b4b00c17ea1aeeda27def53161ccf11e571ea",
+      "module": "app/services/correlation.py",
+      "operator": "core/ReplaceBinaryOperator_BitAnd_Sub",
+      "occurrence": 1,
+      "start": [
+        33,
+        43
+      ],
+      "end": [
+        33,
+        44
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -30,7 +30,7 @@\n             ra = [a for a in right_attrs if a.kind == kind]\n             family = la[0].family\n             comparable_families.add(family)\n-            shared = {a.value for a in la} & {a.value for a in ra}\n+            shared = {a.value for a in la} - {a.value for a in ra}\n             if shared:\n                 shared_families.add(family)\n                 fields = [a.evidence for a in la + ra if a.value in shared]"
+    },
+    {
+      "id": "021ed8939b36a28c94ce88a2755eec7c412350ff29ca288c699e9fb9225c7029",
+      "module": "app/services/correlation.py",
+      "operator": "core/ReplaceBinaryOperator_Add_Mul",
+      "occurrence": 0,
+      "start": [
+        36,
+        49
+      ],
+      "end": [
+        36,
+        50
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -33,7 +33,7 @@\n             shared = {a.value for a in la} & {a.value for a in ra}\n             if shared:\n                 shared_families.add(family)\n-                fields = [a.evidence for a in la + ra if a.value in shared]\n+                fields = [a.evidence for a in la * ra if a.value in shared]\n                 observation = f\"Shared {kind}: {', '.join(sorted(shared))}\"\n             else:\n                 fields = [a.evidence for a in la + ra]"
+    },
+    {
+      "id": "02273b9159d5959ef5f90c3c7e1eee7ec12e8a045c79f4d6d48c9b5790e494ac",
+      "module": "app/services/correlation.py",
+      "operator": "core/ReplaceBinaryOperator_BitAnd_BitOr",
+      "occurrence": 1,
+      "start": [
+        33,
+        43
+      ],
+      "end": [
+        33,
+        44
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -30,7 +30,7 @@\n             ra = [a for a in right_attrs if a.kind == kind]\n             family = la[0].family\n             comparable_families.add(family)\n-            shared = {a.value for a in la} & {a.value for a in ra}\n+            shared = {a.value for a in la} | {a.value for a in ra}\n             if shared:\n                 shared_families.add(family)\n                 fields = [a.evidence for a in la + ra if a.value in shared]"
+    },
+    {
+      "id": "02f3414fd4b928340461d10abfc7871ef910c54b0b4aeabf7697a30ab10ab7e2",
+      "module": "app/services/correlation.py",
+      "operator": "core/ReplaceBinaryOperator_Sub_LShift",
+      "occurrence": 0,
+      "start": [
+        54,
+        20
+      ],
+      "end": [
+        54,
+        21
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -51,7 +51,7 @@\n             delta = abs(\n                 (\n                     datetime.fromisoformat(left.timestamp_utc)\n-                    - datetime.fromisoformat(right.timestamp_utc)\n+                    << datetime.fromisoformat(right.timestamp_utc)\n                 ).total_seconds()\n             )\n         time_fields = ["
+    },
+    {
+      "id": "03af19b9d26863a79ce0c706391b039bdb1b36a681bb41effa78cd74a6ec3947",
+      "module": "app/services/correlation.py",
+      "operator": "core/ReplaceBinaryOperator_Add_BitOr",
+      "occurrence": 2,
+      "start": [
+        70,
+        20
+      ],
+      "end": [
+        70,
+        21
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -67,7 +67,7 @@\n                     f\"Events are {delta:g} seconds apart; window {window_seconds}s\"\n                     if delta is not None\n                     else \"Comparable timezone-aware event times are unavailable. \"\n-                    + \"; \".join(left.warnings + right.warnings)\n+                    | \"; \".join(left.warnings + right.warnings)\n                 ),\n                 fields=time_fields,\n             )"
+    },
+    {
+      "id": "07b3797be1883924d6f3adb17d387d1cc409b4f59e9d952ebece406202e5936e",
+      "module": "app/services/correlation.py",
+      "operator": "core/NumberReplacer",
+      "occurrence": 6,
+      "start": [
+        23,
+        72
+      ],
+      "end": [
+        23,
+        73
+      ],
+      "operator_args": {},
+      "status": "survived",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -20,7 +20,7 @@\n     if window_seconds <= 0:\n         raise ValueError(\"Correlation window must be positive\")\n     relationships = []\n-    for pair_index, (left, right) in enumerate(combinations(events, 2), 1):\n+    for pair_index, (left, right) in enumerate(combinations(events, 2), 2):\n         evidence, shared_families, comparable_families = [], set(), set()\n         left_attrs = [a for a in left.attributes if a.family in CORRELATION_FAMILIES]\n         right_attrs = [a for a in right.attributes if a.family in CORRELATION_FAMILIES]"
+    },
+    {
+      "id": "10b35d3f788daa2fa9b900a7caea3cd6ea553e24f4ae521d25231ff33c41f828",
+      "module": "app/services/correlation.py",
+      "operator": "core/ReplaceBinaryOperator_Sub_Add",
+      "occurrence": 0,
+      "start": [
+        54,
+        20
+      ],
+      "end": [
+        54,
+        21
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -51,7 +51,7 @@\n             delta = abs(\n                 (\n                     datetime.fromisoformat(left.timestamp_utc)\n-                    - datetime.fromisoformat(right.timestamp_utc)\n+                    + datetime.fromisoformat(right.timestamp_utc)\n                 ).total_seconds()\n             )\n         time_fields = ["
+    },
+    {
+      "id": "1103b3c35440827bc4c487afb690d4cb65943d045cd683969c93c4d6a8a8dc59",
+      "module": "app/services/correlation.py",
+      "operator": "core/ReplaceComparisonOperator_LtE_Eq",
+      "occurrence": 0,
+      "start": [
+        20,
+        22
+      ],
+      "end": [
+        20,
+        24
+      ],
+      "operator_args": {},
+      "status": "survived",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -17,7 +17,7 @@\n def correlate(\n     events: list[EventEvidence], window_seconds: int = 300\n ) -> CorrelationResult:\n-    if window_seconds <= 0:\n+    if window_seconds == 0:\n         raise ValueError(\"Correlation window must be positive\")\n     relationships = []\n     for pair_index, (left, right) in enumerate(combinations(events, 2), 1):"
+    },
+    {
+      "id": "113aefe1e61bccf1f25b221a0f28ea06c1b156da686c27a0f95e60e8ce47642d",
+      "module": "app/services/correlation.py",
+      "operator": "core/AddNot",
+      "occurrence": 1,
+      "start": [
+        34,
+        15
+      ],
+      "end": [
+        34,
+        21
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -31,7 +31,7 @@\n             family = la[0].family\n             comparable_families.add(family)\n             shared = {a.value for a in la} & {a.value for a in ra}\n-            if shared:\n+            if not shared:\n                 shared_families.add(family)\n                 fields = [a.evidence for a in la + ra if a.value in shared]\n                 observation = f\"Shared {kind}: {', '.join(sorted(shared))}\""
+    },
+    {
+      "id": "11765b2a52befd758a390b785648b7735c143c98075c5b9b422b21aac66d4e3c",
+      "module": "app/services/correlation.py",
+      "operator": "core/ReplaceComparisonOperator_Eq_NotEq",
+      "occurrence": 2,
+      "start": [
+        121,
+        30
+      ],
+      "end": [
+        121,
+        32
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -118,7 +118,7 @@\n     dispositions = []\n     adjacency = {event.alert_id: set() for event in events}\n     for rel in relationships:\n-        if rel.classification == \"related\":\n+        if rel.classification != \"related\":\n             a, b = rel.alert_ids\n             adjacency[a].add(b)\n             adjacency[b].add(a)"
+    },
+    {
+      "id": "18292c4c400225a24932481d6d15bb68768cebbe80ab19cb17f32c2b06befcf8",
+      "module": "app/services/correlation.py",
+      "operator": "core/ReplaceComparisonOperator_LtE_Is",
+      "occurrence": 0,
+      "start": [
+        78,
+        69
+      ],
+      "end": [
+        78,
+        71
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -75,7 +75,7 @@\n         # Two independent entity families and reliable close event times are\n         # required. IP alone (NAT, proxies), user alone, hashes and time alone\n         # do not prove that the same activity is being observed.\n-        if len(shared_families) >= 2 and delta is not None and delta <= window_seconds:\n+        if len(shared_families) >= 2 and delta is not None and delta is window_seconds:\n             classification, rule = \"related\", \"R1\"\n             explanation = \"At least two entity families match within the time window\"\n         elif shared_families:"
+    },
+    {
+      "id": "19323a03bd32a375e6d7262305c410bc931b0096d9350bd9a9caad05ea6d74eb",
+      "module": "app/services/correlation.py",
+      "operator": "core/ReplaceBinaryOperator_Add_Sub",
+      "occurrence": 2,
+      "start": [
+        70,
+        20
+      ],
+      "end": [
+        70,
+        21
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -67,7 +67,7 @@\n                     f\"Events are {delta:g} seconds apart; window {window_seconds}s\"\n                     if delta is not None\n                     else \"Comparable timezone-aware event times are unavailable. \"\n-                    + \"; \".join(left.warnings + right.warnings)\n+                    - \"; \".join(left.warnings + right.warnings)\n                 ),\n                 fields=time_fields,\n             )"
+    },
+    {
+      "id": "1dcf94f6b4685627ab625f07270fb7a402ba64ec3c9f8138154d6cde4d4d4ea6",
+      "module": "app/services/correlation.py",
+      "operator": "core/ReplaceBinaryOperator_BitAnd_Pow",
+      "occurrence": 0,
+      "start": [
+        27,
+        52
+      ],
+      "end": [
+        27,
+        53
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -24,7 +24,7 @@\n         evidence, shared_families, comparable_families = [], set(), set()\n         left_attrs = [a for a in left.attributes if a.family in CORRELATION_FAMILIES]\n         right_attrs = [a for a in right.attributes if a.family in CORRELATION_FAMILIES]\n-        common_kinds = {a.kind for a in left_attrs} & {a.kind for a in right_attrs}\n+        common_kinds = {a.kind for a in left_attrs} ** {a.kind for a in right_attrs}\n         for kind in sorted(common_kinds):\n             la = [a for a in left_attrs if a.kind == kind]\n             ra = [a for a in right_attrs if a.kind == kind]"
+    },
+    {
+      "id": "1e72100e7cf30e58da5d78e9a8244195a3bd62bf147032f1cd41e429bdb07641",
+      "module": "app/services/correlation.py",
+      "operator": "core/ReplaceComparisonOperator_Eq_Is",
+      "occurrence": 0,
+      "start": [
+        29,
+        50
+      ],
+      "end": [
+        29,
+        52
+      ],
+      "operator_args": {},
+      "status": "survived",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -26,7 +26,7 @@\n         right_attrs = [a for a in right.attributes if a.family in CORRELATION_FAMILIES]\n         common_kinds = {a.kind for a in left_attrs} & {a.kind for a in right_attrs}\n         for kind in sorted(common_kinds):\n-            la = [a for a in left_attrs if a.kind == kind]\n+            la = [a for a in left_attrs if a.kind is kind]\n             ra = [a for a in right_attrs if a.kind == kind]\n             family = la[0].family\n             comparable_families.add(family)"
+    },
+    {
+      "id": "1f4264441b6acc48897fe74ebbaa7f3ecc1bf7c5c4e5bd57525ef433788637e2",
+      "module": "app/services/correlation.py",
+      "operator": "core/ReplaceBinaryOperator_Sub_Pow",
+      "occurrence": 1,
+      "start": [
+        159,
+        51
+      ],
+      "end": [
+        159,
+        52
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -156,7 +156,7 @@\n                 continue\n             visited.add(current)\n             component.append(current)\n-            stack.extend(sorted(adjacency[current] - visited, reverse=True))\n+            stack.extend(sorted(adjacency[current] ** visited, reverse=True))\n         groups.append(sorted(component))\n     return CorrelationResult(\n         window_seconds=window_seconds,"
+    },
+    {
+      "id": "202965067d24871c16a63a4a47bf3a9cd6917c47b0f6cb77a3ee9a85a690507f",
+      "module": "app/services/correlation.py",
+      "operator": "core/ReplaceComparisonOperator_LtE_GtE",
+      "occurrence": 1,
+      "start": [
+        78,
+        69
+      ],
+      "end": [
+        78,
+        71
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -75,7 +75,7 @@\n         # Two independent entity families and reliable close event times are\n         # required. IP alone (NAT, proxies), user alone, hashes and time alone\n         # do not prove that the same activity is being observed.\n-        if len(shared_families) >= 2 and delta is not None and delta <= window_seconds:\n+        if len(shared_families) >= 2 and delta is not None and delta >= window_seconds:\n             classification, rule = \"related\", \"R1\"\n             explanation = \"At least two entity families match within the time window\"\n         elif shared_families:"
+    },
+    {
+      "id": "21a9f46b3b1541b8f2b775036646c7fec37067022c829ba79558eaa9c315662d",
+      "module": "app/services/correlation.py",
+      "operator": "core/ReplaceBinaryOperator_Add_Mul",
+      "occurrence": 2,
+      "start": [
+        70,
+        20
+      ],
+      "end": [
+        70,
+        21
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -67,7 +67,7 @@\n                     f\"Events are {delta:g} seconds apart; window {window_seconds}s\"\n                     if delta is not None\n                     else \"Comparable timezone-aware event times are unavailable. \"\n-                    + \"; \".join(left.warnings + right.warnings)\n+                    * \"; \".join(left.warnings + right.warnings)\n                 ),\n                 fields=time_fields,\n             )"
+    },
+    {
+      "id": "220efb371e43320cff46e79e135d04642d1e8095ceef0c21bccfa9e2fd79437f",
+      "module": "app/services/correlation.py",
+      "operator": "core/ReplaceComparisonOperator_GtE_Lt",
+      "occurrence": 0,
+      "start": [
+        78,
+        32
+      ],
+      "end": [
+        78,
+        34
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -75,7 +75,7 @@\n         # Two independent entity families and reliable close event times are\n         # required. IP alone (NAT, proxies), user alone, hashes and time alone\n         # do not prove that the same activity is being observed.\n-        if len(shared_families) >= 2 and delta is not None and delta <= window_seconds:\n+        if len(shared_families) < 2 and delta is not None and delta <= window_seconds:\n             classification, rule = \"related\", \"R1\"\n             explanation = \"At least two entity families match within the time window\"\n         elif shared_families:"
+    },
+    {
+      "id": "26847f7b77813fd9952da50e360a6aa80843de302086f6c5c398d15f79a55e7c",
+      "module": "app/services/correlation.py",
+      "operator": "core/ReplaceComparisonOperator_GtE_Gt",
+      "occurrence": 1,
+      "start": [
+        87,
+        38
+      ],
+      "end": [
+        87,
+        40
+      ],
+      "operator_args": {},
+      "status": "survived",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -84,7 +84,7 @@\n                 \"Shared attributes exist, but independent corroboration or reliable \"\n                 \"temporal proximity is insufficient\"\n             )\n-        elif len(comparable_families) >= 2:\n+        elif len(comparable_families) > 2:\n             classification, rule = \"unrelated\", \"R3\"\n             explanation = (\n                 \"No shared values across at least two comparable entity families; \""
+    },
+    {
+      "id": "26af4a0a2ebd8b90d192edad0d9a2893a2a0e642c1bcef545ee73e7a1fc5b58b",
+      "module": "app/services/correlation.py",
+      "operator": "core/AddNot",
+      "occurrence": 4,
+      "start": [
+        65,
+        41
+      ],
+      "end": [
+        65,
+        58
+      ],
+      "operator_args": {},
+      "status": "survived",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -62,7 +62,7 @@\n         evidence.append(\n             RelationshipEvidence(\n                 kind=\"time\",\n-                assessment=\"temporal\" if delta is not None else \"missing\",\n+                assessment=\"temporal\" if not delta is not None else \"missing\",\n                 observation=(\n                     f\"Events are {delta:g} seconds apart; window {window_seconds}s\"\n                     if delta is not None"
+    },
+    {
+      "id": "2867e90239b3e98b5648e11c0c5ce0b66cc021f2dad1057675fe4a72b9f65f91",
+      "module": "app/services/correlation.py",
+      "operator": "core/ReplaceBinaryOperator_Add_FloorDiv",
+      "occurrence": 1,
+      "start": [
+        39,
+        49
+      ],
+      "end": [
+        39,
+        50
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -36,7 +36,7 @@\n                 fields = [a.evidence for a in la + ra if a.value in shared]\n                 observation = f\"Shared {kind}: {', '.join(sorted(shared))}\"\n             else:\n-                fields = [a.evidence for a in la + ra]\n+                fields = [a.evidence for a in la // ra]\n                 observation = f\"No shared value among the available {kind} fields\"\n             evidence.append(\n                 RelationshipEvidence("
+    },
+    {
+      "id": "294d39ec941f0f12ab47fd1d60e3be4d58dd14e1e9238adc113acd0e21f95c1c",
+      "module": "app/services/correlation.py",
+      "operator": "core/ZeroIterationForLoop",
+      "occurrence": 2,
+      "start": [
+        120,
+        15
+      ],
+      "end": [
+        120,
+        28
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -117,7 +117,7 @@\n \n     dispositions = []\n     adjacency = {event.alert_id: set() for event in events}\n-    for rel in relationships:\n+    for rel in []:\n         if rel.classification == \"related\":\n             a, b = rel.alert_ids\n             adjacency[a].add(b)"
+    },
+    {
+      "id": "2a02f5a14b9e73371b2f07b28905bb8430394e718b3cb3a66ca7c52454ef37a1",
+      "module": "app/services/correlation.py",
+      "operator": "core/ReplaceComparisonOperator_IsNot_Is",
+      "occurrence": 1,
+      "start": [
+        65,
+        47
+      ],
+      "end": [
+        65,
+        53
+      ],
+      "operator_args": {},
+      "status": "survived",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -62,7 +62,7 @@\n         evidence.append(\n             RelationshipEvidence(\n                 kind=\"time\",\n-                assessment=\"temporal\" if delta is not None else \"missing\",\n+                assessment=\"temporal\" if delta is None else \"missing\",\n                 observation=(\n                     f\"Events are {delta:g} seconds apart; window {window_seconds}s\"\n                     if delta is not None"
+    },
+    {
+      "id": "2c353e9ce762842b3af7f4ce60d078ae5ca2e03c3ce892799ffc6941a7880931",
+      "module": "app/services/correlation.py",
+      "operator": "core/ReplaceBinaryOperator_BitAnd_Mul",
+      "occurrence": 1,
+      "start": [
+        33,
+        43
+      ],
+      "end": [
+        33,
+        44
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -30,7 +30,7 @@\n             ra = [a for a in right_attrs if a.kind == kind]\n             family = la[0].family\n             comparable_families.add(family)\n-            shared = {a.value for a in la} & {a.value for a in ra}\n+            shared = {a.value for a in la} * {a.value for a in ra}\n             if shared:\n                 shared_families.add(family)\n                 fields = [a.evidence for a in la + ra if a.value in shared]"
+    },
+    {
+      "id": "2c6781a99fb8fe606f535fcc865f6d57a059307537fd0c60c588569440640cb2",
+      "module": "app/services/correlation.py",
+      "operator": "core/ReplaceUnaryOperator_Delete_Not",
+      "occurrence": 1,
+      "start": [
+        150,
+        34
+      ],
+      "end": [
+        150,
+        37
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -147,7 +147,7 @@\n         )\n     groups, visited = [], set()\n     for alert_id in adjacency:\n-        if alert_id in visited or not adjacency[alert_id]:\n+        if alert_id in visited or  adjacency[alert_id]:\n             continue\n         stack, component = [alert_id], []\n         while stack:"
+    },
+    {
+      "id": "2ca8ee2ac1238bfd252527c530721a1c49909285f7ad690a9f1baee0b484955e",
+      "module": "app/services/correlation.py",
+      "operator": "core/ReplaceBinaryOperator_Add_BitXor",
+      "occurrence": 1,
+      "start": [
+        39,
+        49
+      ],
+      "end": [
+        39,
+        50
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -36,7 +36,7 @@\n                 fields = [a.evidence for a in la + ra if a.value in shared]\n                 observation = f\"Shared {kind}: {', '.join(sorted(shared))}\"\n             else:\n-                fields = [a.evidence for a in la + ra]\n+                fields = [a.evidence for a in la ^ ra]\n                 observation = f\"No shared value among the available {kind} fields\"\n             evidence.append(\n                 RelationshipEvidence("
+    },
+    {
+      "id": "2cf2e90be20deae4a651986c42501828283b9cada38a634562b3f66de20f4776",
+      "module": "app/services/correlation.py",
+      "operator": "core/ReplaceBinaryOperator_Add_Div",
+      "occurrence": 0,
+      "start": [
+        36,
+        49
+      ],
+      "end": [
+        36,
+        50
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -33,7 +33,7 @@\n             shared = {a.value for a in la} & {a.value for a in ra}\n             if shared:\n                 shared_families.add(family)\n-                fields = [a.evidence for a in la + ra if a.value in shared]\n+                fields = [a.evidence for a in la / ra if a.value in shared]\n                 observation = f\"Shared {kind}: {', '.join(sorted(shared))}\"\n             else:\n                 fields = [a.evidence for a in la + ra]"
+    },
+    {
+      "id": "2d56b0095b8f18fc1b9160cb4c14031d090ca0d983377cbb6dfc735344530cdb",
+      "module": "app/services/correlation.py",
+      "operator": "core/ReplaceBinaryOperator_Sub_LShift",
+      "occurrence": 1,
+      "start": [
+        159,
+        51
+      ],
+      "end": [
+        159,
+        52
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -156,7 +156,7 @@\n                 continue\n             visited.add(current)\n             component.append(current)\n-            stack.extend(sorted(adjacency[current] - visited, reverse=True))\n+            stack.extend(sorted(adjacency[current] << visited, reverse=True))\n         groups.append(sorted(component))\n     return CorrelationResult(\n         window_seconds=window_seconds,"
+    },
+    {
+      "id": "2e2039b395de7b3bdc7fd651a8ba04e1abb35563419ff40cdb1e37d78b82a170",
+      "module": "app/services/correlation.py",
+      "operator": "core/ReplaceBinaryOperator_BitAnd_Div",
+      "occurrence": 1,
+      "start": [
+        33,
+        43
+      ],
+      "end": [
+        33,
+        44
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -30,7 +30,7 @@\n             ra = [a for a in right_attrs if a.kind == kind]\n             family = la[0].family\n             comparable_families.add(family)\n-            shared = {a.value for a in la} & {a.value for a in ra}\n+            shared = {a.value for a in la} / {a.value for a in ra}\n             if shared:\n                 shared_families.add(family)\n                 fields = [a.evidence for a in la + ra if a.value in shared]"
+    },
+    {
+      "id": "308f91ef09fc0ccb2e3461cb2fc3c0c802f6ea27c83599d06c428d36f0df75b3",
+      "module": "app/services/correlation.py",
+      "operator": "core/ReplaceBinaryOperator_Add_RShift",
+      "occurrence": 2,
+      "start": [
+        70,
+        20
+      ],
+      "end": [
+        70,
+        21
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -67,7 +67,7 @@\n                     f\"Events are {delta:g} seconds apart; window {window_seconds}s\"\n                     if delta is not None\n                     else \"Comparable timezone-aware event times are unavailable. \"\n-                    + \"; \".join(left.warnings + right.warnings)\n+                    >> \"; \".join(left.warnings + right.warnings)\n                 ),\n                 fields=time_fields,\n             )"
+    },
+    {
+      "id": "32a74f84abb7065adddd9d4874968bb6769edac0c15e5556130db28fcc5b3565",
+      "module": "app/services/correlation.py",
+      "operator": "core/ReplaceUnaryOperator_Delete_Not",
+      "occurrence": 0,
+      "start": [
+        130,
+        13
+      ],
+      "end": [
+        130,
+        16
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -127,7 +127,7 @@\n         kinds = {r.classification for r in linked}\n         if \"related\" in kinds:\n             classification, reason = \"related\", \"At least one related pair exists\"\n-        elif not linked or \"uncertain\" in kinds:\n+        elif  linked or \"uncertain\" in kinds:\n             classification, reason = (\n                 \"uncertain\",\n                 \"No related pair; evidence remains uncertain\","
+    },
+    {
+      "id": "34ddcb281d3946a2c6c4d0d652266ab80fabd444920b34b2851d57f81ece25b4",
+      "module": "app/services/correlation.py",
+      "operator": "core/ReplaceBinaryOperator_BitAnd_LShift",
+      "occurrence": 1,
+      "start": [
+        33,
+        43
+      ],
+      "end": [
+        33,
+        44
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -30,7 +30,7 @@\n             ra = [a for a in right_attrs if a.kind == kind]\n             family = la[0].family\n             comparable_families.add(family)\n-            shared = {a.value for a in la} & {a.value for a in ra}\n+            shared = {a.value for a in la} << {a.value for a in ra}\n             if shared:\n                 shared_families.add(family)\n                 fields = [a.evidence for a in la + ra if a.value in shared]"
+    },
+    {
+      "id": "363ea29f568b4665ddd8e386e13dc64a4b5be61af827cecba647cc5e4e96efdb",
+      "module": "app/services/correlation.py",
+      "operator": "core/ZeroIterationForLoop",
+      "occurrence": 3,
+      "start": [
+        125,
+        17
+      ],
+      "end": [
+        125,
+        23
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -122,7 +122,7 @@\n             a, b = rel.alert_ids\n             adjacency[a].add(b)\n             adjacency[b].add(a)\n-    for event in events:\n+    for event in []:\n         linked = [r for r in relationships if event.alert_id in r.alert_ids]\n         kinds = {r.classification for r in linked}\n         if \"related\" in kinds:"
+    },
+    {
+      "id": "36587ad633ad6e31540f315350cdbdb934944d74aaf721fdfd20c42e90eaa9fc",
+      "module": "app/services/correlation.py",
+      "operator": "core/ReplaceComparisonOperator_Eq_GtE",
+      "occurrence": 3,
+      "start": [
+        167,
+        65
+      ],
+      "end": [
+        167,
+        67
+      ],
+      "operator_args": {},
+      "status": "survived",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -164,7 +164,7 @@\n         alerts=dispositions,\n         related_groups=groups,\n         noise_alert_ids=[\n-            a.alert_id for a in dispositions if a.classification == \"unrelated\"\n+            a.alert_id for a in dispositions if a.classification >= \"unrelated\"\n         ],\n         limitations=[\n             \"Related means shared observed entities, \""
+    },
+    {
+      "id": "381555c2f6c0cf3b422807691a74c06b23d9c53223ffac98cfc4d66562da5842",
+      "module": "app/services/correlation.py",
+      "operator": "core/ReplaceTrueWithFalse",
+      "occurrence": 0,
+      "start": [
+        159,
+        70
+      ],
+      "end": [
+        159,
+        74
+      ],
+      "operator_args": {},
+      "status": "survived",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -156,7 +156,7 @@\n                 continue\n             visited.add(current)\n             component.append(current)\n-            stack.extend(sorted(adjacency[current] - visited, reverse=True))\n+            stack.extend(sorted(adjacency[current] - visited, reverse=False))\n         groups.append(sorted(component))\n     return CorrelationResult(\n         window_seconds=window_seconds,"
+    },
+    {
+      "id": "3a2eca97688f0a7e8fd53238323289681cfa461eecaaec3253eb62cf12435c7b",
+      "module": "app/services/correlation.py",
+      "operator": "core/ReplaceBinaryOperator_BitAnd_Add",
+      "occurrence": 1,
+      "start": [
+        33,
+        43
+      ],
+      "end": [
+        33,
+        44
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/app\\services\\correlation.py\n+++ b/app\\services\\correlation.py\n@@ -30,7 +30,7 @@\n             ra = [a for a in right_attrs if a.kind == kind]\n             family = la[0].family\n             comparable_families.add(family)\n-            shared = {a.value for a in la} & {a.value for a in ra}\n+            shared = {a.value for a in la} + {a.value for a in ra}\n             if shared:\n                 shared_families.add(family)\n                 fields = [a.evidence for a in la + ra if a.value in shared]"
+    }
+  ]
+}

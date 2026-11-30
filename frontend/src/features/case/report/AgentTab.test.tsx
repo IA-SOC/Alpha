@@ -2,7 +2,12 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { AnalysisStatus, Investigation, ModelReview } from '../../../api/types'
+import type {
+  AnalysisStatus,
+  Investigation,
+  ModelReview,
+  ReportAudienceSections,
+} from '../../../api/types'
 import { type Answer, fakeBackend, json, pending } from '../../../test/backend'
 import { sampleCase, sampleInvestigation } from '../../../test/fixtures'
 import { renderApp } from '../../../test/render'
@@ -42,6 +47,33 @@ function withReview(review: ModelReview | undefined, change?: (copy: Investigati
   return copy
 }
 
+function withAudienceSections(): Investigation {
+  const copy = structuredClone(sampleInvestigation)
+  const claim = (text: string, ...report_paths: string[]) => ({ text, report_paths })
+  const audienceSections: ReportAudienceSections = {
+    formatter_version: '1.0',
+    language: 'en',
+    technical: {
+      title: 'Technical findings',
+      findings: [claim('Technical hypothesis cites two alert records.', '/hypotheses/0')],
+      data: {},
+      report_paths: ['/hypotheses'],
+    },
+    non_technical: {
+      title: 'Non-technical summary',
+      brief: [claim('Management summary: review the suspicious activity.')],
+      observations: [claim('Four alerts were processed.')],
+      hypotheses: [claim('One hypothesis remains unconfirmed.')],
+      potential_impact: [claim('Potential impact is still being assessed.')],
+      proposed_actions: [claim('No action has been executed.')],
+      limitations: [claim('The report does not verify its conclusions.')],
+      review: claim('Human review is pending.', '/review'),
+    },
+  }
+  copy.report.audience_sections = audienceSections
+  return copy
+}
+
 function open(investigation: Answer | (() => Answer), analysis: Answer | (() => Answer) = status('completed'), extra = {}) {
   const backend = fakeBackend({
     [`GET ${base}`]: stored,
@@ -58,6 +90,25 @@ afterEach(() => {
 })
 
 describe('Agent analysis tab', () => {
+  it('shows backend technical findings and the non-technical summary', async () => {
+    const user = userEvent.setup()
+    const { router } = open(json(200, withAudienceSections()))
+
+    const technical = await screen.findByRole('heading', { name: 'Technical findings' })
+    const technicalPanel = technical.closest('section')!
+    expect(within(technicalPanel).getByText('Technical hypothesis cites two alert records.')).toBeInTheDocument()
+    expect(within(technicalPanel).getByText('/hypotheses/0')).toBeInTheDocument()
+
+    const management = screen.getByRole('heading', { name: 'Non-technical summary' })
+    const managementPanel = management.closest('section')!
+    expect(within(managementPanel).getByText('Management summary: review the suspicious activity.')).toBeInTheDocument()
+    expect(within(managementPanel).getByText('Potential impact is still being assessed.')).toBeInTheDocument()
+    expect(within(managementPanel).getByText('No action has been executed.')).toBeInTheDocument()
+
+    await user.click(within(technicalPanel).getByRole('link', { name: 'Read the full technical findings' }))
+    expect(router.state.location.search).toBe('?tab=summary')
+  })
+
   it('opens first, with the summary, Gemini’s remark and the evidence it cited', async () => {
     open(json(200, withReview(okReview)))
 

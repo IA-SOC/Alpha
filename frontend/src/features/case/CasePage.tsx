@@ -5,12 +5,12 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router'
 
 import { api, ApiError } from '../../api/client'
 import type { AnalysisStatus, Investigation, StoredCase } from '../../api/types'
+import { reportLanguage } from '../../i18n'
 import { OutlineButton, PrimaryButton, TextButton, textActionClass } from '../../ui/buttons'
 import { casesKey, useCases, useSetCaseStatus } from '../cases/useCases'
 import { analysisKey, formatJobTime, isWorking, useAnalysisStatus } from './analysis'
 import { ReportView } from './report/ReportView'
 import { backendLimitSeconds, formatElapsed, RunTimeout, withTimeLimit } from './runLimit'
-
 const isMissing = (error: Error | null) => error instanceof ApiError && (error.status === 404 || error.status === 422)
 
 // A 4xx is an answer, not a hiccup: retrying a missing report only delays the Investigate button.
@@ -38,7 +38,7 @@ function CasePage({ caseId }: { caseId: string }) {
   const runKey = ['investigate', caseId]
   const run = useMutation<Investigation, Error, boolean | void>({
     mutationKey: runKey,
-    mutationFn: (force) => withTimeLimit((signal) => api.investigate(caseId, signal, force === true)),
+    mutationFn: (force) => withTimeLimit((signal) => api.investigate(caseId, signal, force === true, reportLanguage())),
     onSuccess: (data) => {
       queryClient.setQueryData(['investigation', caseId], data)
       void queryClient.invalidateQueries({ queryKey: casesKey })

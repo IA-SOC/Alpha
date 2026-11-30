@@ -24,6 +24,8 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from core.i18n import language  # noqa: E402
 SERVERS = {
     "mitre": ROOT / "servers" / "mitre_server.py",
     "timeline": ROOT / "servers" / "timeline_server.py",
@@ -33,7 +35,7 @@ SERVERS = {
     "context": ROOT / "servers" / "context_server.py",
 }
 # MCP subprocesses get a minimal environment; forward only non-secret settings they need.
-FORWARDED_ENV = ("CONTEXT_DB_PATH", "REPORT_LANGUAGE")
+FORWARDED_ENV = ("CONTEXT_DB_PATH",)
 
 
 class McpToolClient:
@@ -41,7 +43,9 @@ class McpToolClient:
 
     def __init__(self, script_path: Path):
         env = {key: os.environ[key] for key in FORWARDED_ENV if key in os.environ}
-        self.params = StdioServerParameters(command=sys.executable, args=[str(script_path)], env=env or None)
+        # The language of the run that spawns the server, not the process-wide setting.
+        env["REPORT_LANGUAGE"] = language()
+        self.params = StdioServerParameters(command=sys.executable, args=[str(script_path)], env=env)
 
     async def call(self, stack: AsyncExitStack, tool_name: str, arguments: dict):
         read, write = await stack.enter_async_context(stdio_client(self.params))
