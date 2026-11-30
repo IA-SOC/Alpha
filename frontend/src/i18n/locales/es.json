@@ -132,7 +132,9 @@
       "failed": "No se actualizó el estado del caso. Inténtalo de nuevo.",
       "confirmClose": "¿Cerrar este caso? Sus hallazgos siguen guardados y puedes reabrirlo después.",
       "confirmYes": "Sí, cerrarlo",
-      "cancel": "Cancelar"
+      "cancel": "Cancelar",
+      "chat": "Chat",
+      "chatCase": "Abrir el chat"
     },
     "empty": {
       "title": "Aún no hay casos",
@@ -150,6 +152,15 @@
       "search": "Buscar por ID de caso",
       "none": "Ningún caso coincide.",
       "closedMark": "Cerrado"
+    },
+    "chat": {
+      "title": "Chat sobre {{id}}",
+      "loading": "Cargando el informe del caso",
+      "notInvestigated": "El chat se abre cuando el agente haya investigado este caso.",
+      "openCase": "Abrir el caso",
+      "failed": "No se pudo cargar el informe del caso, así que el chat no se abre.",
+      "openFull": "Abrir en el caso",
+      "close": "Cerrar el chat"
     }
   },
   "case": {
