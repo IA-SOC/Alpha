@@ -72,6 +72,19 @@ describe('Case chat', () => {
     expect(within(answered).getByRole('button', { name: 'Inspect Alert wazuh-auth-002' })).toBeInTheDocument()
   })
 
+  it('marks Gemini’s answers in purple and leaves the analyst’s questions plain', async () => {
+    open(history(question, reply))
+
+    const thread = await screen.findByRole('list', { name: 'Conversation' })
+    const [asked, answered] = within(thread).getAllByRole('article')
+    expect(answered).toHaveClass('border-ai-line')
+    expect(within(answered).getByText('Gemini')).toHaveClass('text-ai-ink')
+    expect(asked).not.toHaveClass('border-ai-line')
+    expect(within(asked).getByText('Test Analyst')).not.toHaveClass('text-ai-ink')
+    const chat = screen.getByRole('region', { name: 'Ask Gemini about this case' })
+    expect(within(chat).getAllByText('Gemini')[0]).toHaveClass('bg-ai')
+  })
+
   it('opens what Gemini cited, with a way to the alert on the Evidence tab', async () => {
     const user = userEvent.setup()
     open(history(question, reply))
