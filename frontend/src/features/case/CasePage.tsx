@@ -5,12 +5,12 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router'
 
 import { api, ApiError } from '../../api/client'
 import type { AnalysisStatus, Investigation, StoredCase } from '../../api/types'
-import { PrimaryButton, TextButton, textActionClass } from '../../ui/buttons'
+import { reportLanguage } from '../../i18n'
+import { OutlineButton, PrimaryButton, TextButton, textActionClass } from '../../ui/buttons'
 import { casesKey, useCases, useSetCaseStatus } from '../cases/useCases'
 import { analysisKey, formatJobTime, isWorking, useAnalysisStatus } from './analysis'
 import { ReportView } from './report/ReportView'
 import { backendLimitSeconds, formatElapsed, RunTimeout, withTimeLimit } from './runLimit'
-
 const isMissing = (error: Error | null) => error instanceof ApiError && (error.status === 404 || error.status === 422)
 
 // A 4xx is an answer, not a hiccup: retrying a missing report only delays the Investigate button.
@@ -38,7 +38,7 @@ function CasePage({ caseId }: { caseId: string }) {
   const runKey = ['investigate', caseId]
   const run = useMutation<Investigation, Error, boolean | void>({
     mutationKey: runKey,
-    mutationFn: (force) => withTimeLimit((signal) => api.investigate(caseId, signal, force === true)),
+    mutationFn: (force) => withTimeLimit((signal) => api.investigate(caseId, signal, force === true, reportLanguage())),
     onSuccess: (data) => {
       queryClient.setQueryData(['investigation', caseId], data)
       void queryClient.invalidateQueries({ queryKey: casesKey })
@@ -115,36 +115,73 @@ function CaseHeader({ caseId, stored }: { caseId: string; stored?: StoredCase })
   const submitted = stored?.submitted_case
 
   return (
-    <div className="mb-6">
-      <h1 className="text-2xl break-all">{submitted?.case_id ?? t('case.title')}</h1>
-      {submitted?.title && <p className="mt-1 text-[15px] text-muted">{submitted.title}</p>}
-      <p className="mt-1 text-xs text-muted">
-        {t('case.applicationId')} <code className="font-mono text-[13px] break-all text-aligo-blanco">{caseId}</code>
-      </p>
-      <CaseStatusRow caseId={caseId} />
+    <div className="mb-6 flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+      <div className="min-w-0">
+        <h1 className="text-2xl break-all">{submitted?.case_id ?? t('case.title')}</h1>
+        {submitted?.title && <p className="mt-1 text-[15px] text-muted">{submitted.title}</p>}
+        <p className="mt-1 text-xs text-muted">
+          {t('case.applicationId')} <code className="font-mono text-[13px] break-all text-aligo-blanco">{caseId}</code>
+        </p>
+      </div>
+      <CaseStatusControl caseId={caseId} />
     </div>
   )
 }
 
-// Whether the case is open or closed, with the one action that flips it. It reads the shared case
-// list, which also tells the sidebar. Closing never touches the stored findings.
-function CaseStatusRow({ caseId }: { caseId: string }) {
+// Whether the case is open or closed, with the one action that flips it, right next to the title.
+// It reads the shared case list, which also tells the sidebar. Closing asks once and never
+// touches the stored findings; reopening needs no question.
+function CaseStatusControl({ caseId }: { caseId: string }) {
   const { t } = useTranslation()
   const cases = useCases()
   const change = useSetCaseStatus()
+  const [confirming, setConfirming] = useState(false)
+  const confirmRef = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (confirming) confirmRef.current?.focus()
+  }, [confirming])
   const item = cases.data?.find((entry) => entry.case_id === caseId)
   if (!item) return null
   const closed = item.status === 'closed'
 
+  const close = () =>
+    change.mutate({ caseId, status: 'closed' }, { onSettled: () => setConfirming(false) })
+
   return (
-    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-      <span className={closed ? 'text-muted' : ''}>{t(`cases.status.${item.status}`)}</span>
-      <TextButton
-        onClick={() => change.mutate({ caseId, status: closed ? 'open' : 'closed' })}
-        disabled={change.isPending}
-      >
-        {t(closed ? 'cases.actions.reopenCase' : 'cases.actions.closeCase')}
-      </TextButton>
+    <div className="flex flex-col items-start gap-2 text-sm sm:items-end">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <span className="inline-flex items-center gap-2">
+          <span aria-hidden className={`size-2 rounded-full ${closed ? 'bg-control' : 'bg-rules-line'}`} />
+          <span className={closed ? 'text-muted' : ''}>{t(`cases.status.${item.status}`)}</span>
+        </span>
+        {closed ? (
+          <TextButton onClick={() => change.mutate({ caseId, status: 'open' })} disabled={change.isPending}>
+            {t('cases.actions.reopenCase')}
+          </TextButton>
+        ) : (
+          !confirming && (
+            <OutlineButton onClick={() => setConfirming(true)} disabled={change.isPending}>
+              {t('cases.actions.closeCase')}
+            </OutlineButton>
+          )
+        )}
+      </div>
+      {confirming && !closed && (
+        <div
+          role="group"
+          aria-labelledby="close-confirm"
+          onKeyDown={(event) => event.key === 'Escape' && setConfirming(false)}
+          className="max-w-sm rounded-xl border-2 border-aligo-rojo-claro p-3"
+        >
+          <p id="close-confirm">{t('cases.actions.confirmClose')}</p>
+          <div className="mt-3 flex items-center gap-4">
+            <PrimaryButton ref={confirmRef} onClick={close} disabled={change.isPending}>
+              {t('cases.actions.confirmYes')}
+            </PrimaryButton>
+            <TextButton onClick={() => setConfirming(false)}>{t('cases.actions.cancel')}</TextButton>
+          </div>
+        </div>
+      )}
       {change.isError && (
         <span role="alert" className="border-l-4 border-state-error pl-2">
           {t('cases.actions.failed')}

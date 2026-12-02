@@ -1,6 +1,7 @@
 import createClient from 'openapi-fetch'
 
 import type { paths } from './generated/intake'
+import type { Language } from '../i18n'
 import type { AcceptedCase, AnalysisStatus, AnalystInstruction, CaseListItem, ChatEvidence, ChatHistory, ChatReply, CaseStatus, IncidentCase, Investigation, ReviewDecision, StoredCase, ValidationIssue } from './types'
 
 // status 0 means the request never got an answer, usually because the backend is down.
@@ -51,12 +52,13 @@ export function createApi(fetchImpl: typeof fetch = (...args) => globalThis.fetc
   return {
     // Sends the analyst's text exactly as written. Re-serializing it would round integers above
     // 2^53 and drop duplicate keys inside raw_alert. The backend is the validator.
-    submitCase: (json: string) =>
+    submitCase: (json: string, language?: Language) =>
       unwrap<AcceptedCase>(
         client.POST('/api/v1/cases', {
           body: json as unknown as IncidentCase,
           bodySerializer: (body) => body as unknown as string,
           headers: { 'Content-Type': 'application/json' },
+          params: { query: { language } },
         }),
       ),
 
@@ -73,8 +75,8 @@ export function createApi(fetchImpl: typeof fetch = (...args) => globalThis.fetc
     getCase: (caseId: string) =>
       unwrap(client.GET('/api/v1/cases/{case_id}', byId(caseId))) as Promise<StoredCase>,
 
-    investigate: (caseId: string, signal?: AbortSignal, force = false) =>
-      unwrap(client.POST('/api/v1/cases/{case_id}/investigate', { params: { path: { case_id: caseId }, query: { force } }, signal })) as Promise<Investigation>,
+    investigate: (caseId: string, signal?: AbortSignal, force = false, language?: Language) =>
+      unwrap(client.POST('/api/v1/cases/{case_id}/investigate', { params: { path: { case_id: caseId }, query: { force, language } }, signal })) as Promise<Investigation>,
 
     getInvestigation: (caseId: string) =>
       unwrap(client.GET('/api/v1/cases/{case_id}/investigation', byId(caseId))) as Promise<Investigation>,
@@ -89,10 +91,10 @@ export function createApi(fetchImpl: typeof fetch = (...args) => globalThis.fetc
       unwrap(client.GET('/api/v1/cases/{case_id}/chat-evidence', byId(caseId))) as Promise<ChatEvidence>,
 
     // The backend checks that the header and the body name the same analyst.
-    sendMessage: (caseId: string, analyst: string, message: string, evidenceRefs: string[]) =>
+    sendMessage: (caseId: string, analyst: string, message: string, evidenceRefs: string[], language?: Language) =>
       unwrap(
         client.POST('/api/v1/cases/{case_id}/messages', {
-          params: { path: { case_id: caseId }, header: { 'X-Analyst-Id': analyst } },
+          params: { path: { case_id: caseId }, query: { language }, header: { 'X-Analyst-Id': analyst } },
           body: { analyst_id: analyst, message, evidence_refs: evidenceRefs },
         }),
       ) as Promise<ChatReply>,

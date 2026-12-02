@@ -119,6 +119,13 @@ class MockProvider:
         return output, {"input_tokens": 0, "output_tokens": 0}
 
 
+def _reply_instruction(context: Dict[str, Any]) -> str:
+    """The chat answers in the requested language; without one, in the analyst's own."""
+    names = {"en": "English", "es": "Spanish"}
+    language = names.get(context.get("reply_language"))
+    return f"Reply in {language}." if language else "Reply in the analyst's language."
+
+
 class GeminiProvider:
     name = "gemini"
 
@@ -279,7 +286,7 @@ class GeminiProvider:
                         "Distinguish observations from hypotheses and describe uncertainty. "
                         "Cite only keys in evidence. Do not invent evidence, attack IDs, "
                         "or facts. If evidence is insufficient say so. Never close cases "
-                        "or claim to execute response actions. Reply in the analyst's language."
+                        "or claim to execute response actions. " + _reply_instruction(context)
                     ),
                 },
             )

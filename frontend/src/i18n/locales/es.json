@@ -89,6 +89,15 @@
       "waiting": "Pendientes de revisión",
       "notRun": "Sin investigar"
     },
+    "critical": {
+      "label": "Alertas críticas",
+      "handled": "Alertas críticas atendidas",
+      "openCases": "Casos críticos abiertos",
+      "loading": "Contando",
+      "failed": "No disponible",
+      "rule": "Crítica según la fuente: Wazuh nivel 12 o más, o Elastic critical. Atendida quiere decir que el caso está cerrado.",
+      "failedBody": "No se pudieron leer algunos casos guardados, así que faltan los conteos de críticas."
+    },
     "filter": {
       "label": "Filtrar por estado",
       "all": "Todos",
@@ -120,7 +129,12 @@
       "reopen": "Reabrir",
       "closeCase": "Cerrar caso",
       "reopenCase": "Reabrir caso",
-      "failed": "No se actualizó el estado del caso. Inténtalo de nuevo."
+      "failed": "No se actualizó el estado del caso. Inténtalo de nuevo.",
+      "confirmClose": "¿Cerrar este caso? Sus hallazgos siguen guardados y puedes reabrirlo después.",
+      "confirmYes": "Sí, cerrarlo",
+      "cancel": "Cancelar",
+      "chat": "Chat",
+      "chatCase": "Abrir el chat"
     },
     "empty": {
       "title": "Aún no hay casos",
@@ -138,6 +152,15 @@
       "search": "Buscar por ID de caso",
       "none": "Ningún caso coincide.",
       "closedMark": "Cerrado"
+    },
+    "chat": {
+      "title": "Chat sobre {{id}}",
+      "loading": "Cargando el informe del caso",
+      "notInvestigated": "El chat se abre cuando el agente haya investigado este caso.",
+      "openCase": "Abrir el caso",
+      "failed": "No se pudo cargar el informe del caso, así que el chat no se abre.",
+      "openFull": "Abrir en el caso",
+      "close": "Cerrar el chat"
     }
   },
   "case": {
@@ -240,6 +263,21 @@
     },
     "summary": {
       "title": "Qué encontró el agente"
+    },
+    "audiences": {
+      "technical": "Hallazgos técnicos",
+      "management": "Resumen no técnico",
+      "brief": "Resumen",
+      "observations": "Observaciones",
+      "hypotheses": "Hipótesis",
+      "impact": "Impacto potencial",
+      "actions": "Acciones propuestas",
+      "limitations": "Limitaciones",
+      "review": "Revisión humana",
+      "sourcePaths": "Referencias del informe:",
+      "fullTechnical": "Consultar todos los hallazgos técnicos",
+      "noTechnicalFindings": "No se produjeron hallazgos técnicos.",
+      "none": "No se registraron datos."
     },
     "agent": {
       "counts": "{{hypotheses}}, {{techniques}} y {{actions}}.",
@@ -528,6 +566,8 @@
       "noUnknowns": "Nada indicado."
     },
     "modelReviewUnavailable": "El informe de reglas está disponible. No se pudo completar la segunda opinión de Gemini.",
+    "savedLanguageMismatch": "Este informe guardado se generó en {{savedLanguage}}. Al leerlo o exportarlo se mantiene tal como se guardó.",
+    "rerunInLanguage": "Volver a ejecutar en {{language}}",
     "exportPdf": "Exportar PDF",
     "modelReview": {
       "secondOpinion": "Segunda opinión: {{model}} · {{date}}",

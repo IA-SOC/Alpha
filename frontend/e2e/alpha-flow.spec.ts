@@ -80,11 +80,12 @@ test('submit, investigate, read and review a case', async ({ page }) => {
   // The header strip of report facts, whose last fact is the review status.
   await expect(page.locator('dl').first()).toContainText('Validated')
 
-  // The case is in the sidebar, closes from its header and shows as closed on the dashboard.
+  // The case is in the sidebar, closes from its header after one confirmation and shows as closed on the dashboard.
   const caseId = demo.case_id as string
   const sidebar = page.getByRole('navigation', { name: 'Cases' })
   await expect(sidebar.getByRole('link', { name: new RegExp(caseId) })).toHaveAttribute('aria-current', 'page')
   await page.getByRole('button', { name: 'Close case' }).click()
+  await page.getByRole('button', { name: 'Yes, close it' }).click()
   await expect(page.getByRole('button', { name: 'Reopen case' })).toBeVisible()
   await sidebar.getByRole('link', { name: 'Cases', exact: true }).click()
   const row = page.getByRole('row', { name: new RegExp(caseId) })

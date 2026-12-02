@@ -7,6 +7,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 
+from app.api.language import LanguageQuery
 from app.schemas.investigation import (
     AnalystInstruction,
     InvestigationRevisionResponse,
@@ -47,12 +48,20 @@ def read_context(case_id: UUID, service: Service):
 
 
 @router.post("/{case_id}/investigate")
-async def investigate_case(case_id: UUID, service: Service, force: bool = False):
+async def investigate_case(
+    case_id: UUID,
+    service: Service,
+    force: bool = False,
+    language: LanguageQuery = None,
+):
     if service.store.get_by_id(case_id) is None:
         raise HTTPException(404, "Case not found")
     try:
         return await service.run(
-            case_id, force=force, require_gemini=service.require_gemini
+            case_id,
+            force=force,
+            require_gemini=service.require_gemini,
+            language=language,
         )
     except TimeoutError as exc:
         raise HTTPException(
@@ -103,13 +112,14 @@ async def submit_instruction(
     instruction: AnalystInstruction,
     service: Service,
     analyst_header: Annotated[str, Header(alias="X-Analyst-Id")],
+    language: LanguageQuery = None,
 ):
     if service.store.get_by_id(case_id) is None:
         raise HTTPException(404, "Case not found")
     if analyst_header != instruction.analyst_id:
         raise HTTPException(403, "X-Analyst-Id does not match analyst_id")
     try:
-        result = await service.instruct(case_id, instruction)
+        result = await service.instruct(case_id, instruction, language)
         return {key: value for key, value in result.items() if key != "_graph"}
     except LookupError as exc:
         raise HTTPException(409, str(exc)) from exc
