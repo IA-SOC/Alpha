@@ -35,8 +35,9 @@ function withEvidenceAgainst(): Investigation {
   return copy
 }
 
-afterEach(() => {
+afterEach(async () => {
   vi.unstubAllGlobals()
+  await i18n.changeLanguage('en')
 })
 
 describe('Case report', () => {
@@ -236,4 +237,31 @@ it('offers the server PDF report for the current case, named after it', async ()
   const link = await screen.findByRole('link', { name: 'Export PDF' })
   expect(link).toHaveAttribute('href', `/api/v1/cases/${caseId}/export/pdf`)
   expect(link).toHaveAttribute('download', `investigation-${caseId}.pdf`)
+})
+
+it('shows a notice and explicit rerun action when the saved report language differs from the UI language', async () => {
+  await i18n.changeLanguage('en')
+  const backend = fakeBackend({
+    [`GET /api/v1/cases/${caseId}`]: json(200, { case_id: caseId, submitted_case: sampleCase }),
+    [`GET /api/v1/cases/${caseId}/investigation`]: json(200, { ...sampleInvestigation, language: 'es' }),
+    [`POST /api/v1/cases/${caseId}/investigate`]: json(200, { ...sampleInvestigation, language: 'en' }),
+  })
+  const user = userEvent.setup()
+  renderApp(`/cases/${caseId}`)
+
+  expect(await screen.findByText(/This saved report was generated in Español/)).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Re-run in English' }))
+
+  expect(await screen.findByText(sampleInvestigation.report.executive_summary)).toBeInTheDocument()
+  const url = backend.requestUrl(`POST /api/v1/cases/${caseId}/investigate`)
+  expect(url?.searchParams.get('language')).toBe('en')
+  expect(url?.searchParams.get('force')).toBe('true')
+})
+
+it('does not show the saved-language mismatch notice when the report language matches the UI', async () => {
+  await i18n.changeLanguage('es')
+  openReport({ ...sampleInvestigation, language: 'es' })
+
+  await screen.findByText(report.executive_summary)
+  expect(screen.queryByRole('button', { name: /Volver a ejecutar en/ })).not.toBeInTheDocument()
 })

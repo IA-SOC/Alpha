@@ -119,6 +119,13 @@ class MockProvider:
         return output, {"input_tokens": 0, "output_tokens": 0}
 
 
+def _reply_instruction(context: Dict[str, Any]) -> str:
+    """The chat answers in the requested language; without one, in the analyst's own."""
+    names = {"en": "English", "es": "Spanish"}
+    language = names.get(context.get("reply_language"))
+    return f"Reply in {language}." if language else "Reply in the analyst's language."
+
+
 class GeminiProvider:
     name = "gemini"
 
@@ -182,12 +189,17 @@ class GeminiProvider:
         deadline = time.monotonic() + review_timeout_seconds()
         models = self._models()
         for index, model in enumerate(models):
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError("Gemini total timeout exceeded")
+            # Each model gets an equal share of what is left, fixed when it starts, so a hung model still
+            # leaves time for the fallbacks. Its retries reuse what is left of that share: repeated slow
+            # failures cannot spend the time of the models after it.
+            share_end = time.monotonic() + remaining / (len(models) - index)
             for attempt in range(retries + 1):
-                remaining = deadline - time.monotonic()
-                if remaining <= 0:
-                    raise TimeoutError("Gemini total timeout exceeded")
-                # Share the budget so a hung model still leaves time for the fallbacks.
-                budget = remaining / (len(models) - index)
+                budget = share_end - time.monotonic()
+                if budget <= 0:
+                    break
                 config["http_options"] = {"timeout": max(1, round(budget * 1000))}
                 started = time.perf_counter()
                 try:
@@ -207,9 +219,11 @@ class GeminiProvider:
                     if not self._retryable(exc):
                         raise
                     last_error = exc
-                    # An empty/invalid answer repeats at temperature 0: skip to the next model.
-                    if attempt < retries and not isinstance(exc, InvalidModelResponse):
-                        self.sleep(min(2 ** attempt, 2, max(0, deadline - time.monotonic())))
+                    # An empty/invalid answer repeats at temperature 0, and a 504 means the model could not
+                    # answer in time: retrying either would only spend the share, so go to the next model.
+                    repeats = not isinstance(exc, InvalidModelResponse) and self.last_attempts[-1]["outcome"] != "http_504"
+                    if attempt < retries and repeats:
+                        self.sleep(min(2 ** attempt, 2, max(0, share_end - time.monotonic())))
                         continue
                     break
                 self.last_attempts.append({
@@ -279,7 +293,7 @@ class GeminiProvider:
                         "Distinguish observations from hypotheses and describe uncertainty. "
                         "Cite only keys in evidence. Do not invent evidence, attack IDs, "
                         "or facts. If evidence is insufficient say so. Never close cases "
-                        "or claim to execute response actions. Reply in the analyst's language."
+                        "or claim to execute response actions. " + _reply_instruction(context)
                     ),
                 },
             )

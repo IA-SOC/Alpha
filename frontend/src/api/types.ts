@@ -1,3 +1,4 @@
+import type { Language } from '../i18n'
 import type { CorrelationResult } from './generated/correlation'
 import type { components } from './generated/intake'
 import type { SOCInvestigationReport } from './generated/report'
@@ -11,7 +12,36 @@ export type ReviewDecision = Schemas['ReviewDecision']
 export type CaseListItem = Schemas['CaseListItem']
 export type CaseStatus = Schemas['CaseStatusUpdate']['status']
 
-export type Report = SOCInvestigationReport & { model_review?: ModelReview | null }
+export interface ReportClaim {
+  text: string
+  report_paths: string[]
+}
+
+export interface ReportAudienceSections {
+  formatter_version: string
+  language: string
+  technical: {
+    title: string
+    findings: ReportClaim[]
+    data: Record<string, unknown>
+    report_paths: string[]
+  }
+  non_technical: {
+    title: string
+    brief: ReportClaim[]
+    observations: ReportClaim[]
+    hypotheses: ReportClaim[]
+    potential_impact: ReportClaim[]
+    proposed_actions: ReportClaim[]
+    limitations: ReportClaim[]
+    review: ReportClaim
+  }
+}
+
+export type Report = SOCInvestigationReport & {
+  model_review?: ModelReview | null
+  audience_sections?: ReportAudienceSections
+}
 export type Hypothesis = Report['hypotheses'][number]
 export type AttackTechnique = Report['attack_mapping'][number]
 export type TimelineEntry = Report['timeline'][number]
@@ -29,6 +59,7 @@ export interface StoredCase {
 export interface Investigation {
   case_id: string
   run_id: string
+  language?: Language | null
   status: 'pending_review' | 'validated' | 'corrected' | 'rejected'
   correlation: Correlation
   investigation_context: Record<string, unknown>

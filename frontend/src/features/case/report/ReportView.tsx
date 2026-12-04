@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 
 import type { AnalysisStatus, Investigation, ModelReview, Report } from '../../../api/types'
+import { reportLanguage } from '../../../i18n'
+import { TextButton } from '../../../ui/buttons'
 import { type Tab, Tabs } from '../../../ui/Tabs'
 import { ChatTab } from '../chat/ChatTab'
 import { AgentTab } from './AgentTab'
@@ -31,6 +33,9 @@ export function ReportView({ investigation, caseState, analysis, onRerun }: Repo
   const { report } = investigation
   const modelReview = report.model_review
   const modelStatus = modelReview?.status
+  const activeLanguage = reportLanguage()
+  const savedLanguage = investigation.language
+  const languageMismatch = Boolean(savedLanguage && savedLanguage !== activeLanguage)
   // The agent's own tab opens first, since that is what the automatic run produced.
   const selected = params.get('tab') ?? 'agent'
 
@@ -53,6 +58,14 @@ export function ReportView({ investigation, caseState, analysis, onRerun }: Repo
           <p role="status" className="border-l-4 border-state-warn bg-surface px-4 py-3 text-sm">
             {t('report.modelReviewUnavailable')}
           </p>
+        )}
+        {languageMismatch && savedLanguage && (
+          <div role="status" className="flex flex-wrap items-center justify-between gap-3 border-l-4 border-state-warn bg-surface px-4 py-3 text-sm">
+            <p>{t('report.savedLanguageMismatch', { savedLanguage: t(`language.${savedLanguage}`) })}</p>
+            <TextButton onClick={onRerun}>
+              {t('report.rerunInLanguage', { language: t(`language.${activeLanguage}`) })}
+            </TextButton>
+          </div>
         )}
         {modelStatus === 'ok' && modelReview && <ModelReviewDetails modelReview={modelReview} />}
         <Facts report={report} />

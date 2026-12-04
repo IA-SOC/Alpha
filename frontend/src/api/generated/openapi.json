@@ -63,6 +63,28 @@
             }
           },
           {
+            "name": "language",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "en",
+                    "es"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Language of the generated text (en or es). Omitted: the language of the stored investigation, or the server default for a new one.",
+              "title": "Language"
+            },
+            "description": "Language of the generated text (en or es). Omitted: the language of the stored investigation, or the server default for a new one."
+          },
+          {
             "name": "X-Analyst-Id",
             "in": "header",
             "required": true,
@@ -146,44 +168,45 @@
       }
     },
     "/api/v1/cases": {
-      "get": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "List stored cases",
-        "operationId": "list_cases_api_v1_cases_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/CaseListItem"
-                  },
-                  "type": "array",
-                  "title": "Response List Cases Api V1 Cases Get"
-                }
-              }
-            }
-          }
-        }
-      },
       "post": {
         "tags": [
           "cases"
         ],
         "summary": "Validate and accept an incident case",
         "operationId": "submit_case_api_v1_cases_post",
+        "parameters": [
+          {
+            "name": "language",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "en",
+                    "es"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Language of the generated text (en or es). Omitted: the language of the stored investigation, or the server default for a new one.",
+              "title": "Language"
+            },
+            "description": "Language of the generated text (en or es). Omitted: the language of the stored investigation, or the server default for a new one."
+          }
+        ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/IncidentCase"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "201": {
@@ -197,21 +220,44 @@
             }
           },
           "409": {
-            "description": "Conflict",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Conflict"
           },
           "422": {
-            "description": "Unprocessable Content",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "List stored cases",
+        "operationId": "list_cases_api_v1_cases_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CaseListItem"
+                  },
+                  "title": "Response List Cases Api V1 Cases Get"
                 }
               }
             }
@@ -389,6 +435,28 @@
               "default": false,
               "title": "Force"
             }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "en",
+                    "es"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Language of the generated text (en or es). Omitted: the language of the stored investigation, or the server default for a new one.",
+              "title": "Language"
+            },
+            "description": "Language of the generated text (en or es). Omitted: the language of the stored investigation, or the server default for a new one."
           }
         ],
         "responses": {
@@ -559,6 +627,28 @@
               "format": "uuid",
               "title": "Case Id"
             }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "en",
+                    "es"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Language of the generated text (en or es). Omitted: the language of the stored investigation, or the server default for a new one.",
+              "title": "Language"
+            },
+            "description": "Language of the generated text (en or es). Omitted: the language of the stored investigation, or the server default for a new one."
           },
           {
             "name": "X-Analyst-Id",
