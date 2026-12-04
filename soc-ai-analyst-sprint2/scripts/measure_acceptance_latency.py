@@ -7,7 +7,7 @@ Starts one backend process (uvicorn, one worker) with an isolated SQLite databas
 deterministic synthetic case with up to 50 alerts, and times POST /cases until the report can be
 read. Offline runs have no Gemini key, so the model review is reported as unavailable and only
 the deterministic engine is timed. A live run needs GEMINI_API_KEY in the environment and makes
-one review per run (up to one call per configured model; no client data is sent). Offline and
+one review per run (up to 1 + GEMINI_RETRY_ATTEMPTS calls per configured model; no client data is sent). Offline and
 live numbers must never be mixed: the output says which one it is. The target from the original
 requirements is 5 minutes for up to 50 alerts.
 """
@@ -93,6 +93,24 @@ def summarise(values):
     return {"min": min(values), "median": statistics.median(values), "max": max(values)}
 
 
+def report_is_valid(result):
+    """The run only counts when the saved investigation really carries a report."""
+    report = result.get("report") if isinstance(result, dict) else None
+    return isinstance(report, dict) and bool(report.get("executive_summary"))
+
+
+def live_models(env):
+    models = [env.get("GEMINI_MODEL", "gemini-3.6-flash"), *(
+        m.strip() for m in env.get("GEMINI_FALLBACK_MODELS", "gemini-3.5-flash").split(",") if m.strip())]
+    return list(dict.fromkeys(models))
+
+
+def max_live_calls(env, runs):
+    """Upper bound of Gemini requests: every model may be tried 1 + GEMINI_RETRY_ATTEMPTS times."""
+    retries = int(env.get("GEMINI_RETRY_ATTEMPTS", "2"))
+    return runs * len(live_models(env)) * (retries + 1)
+
+
 def measure_once(base, alert_count, run_index, limit_seconds):
     case = build_case(alert_count, name=f"LATENCY-{alert_count}-{run_index}-{int(time.time())}")
     started = time.perf_counter()
@@ -109,12 +127,13 @@ def measure_once(base, alert_count, run_index, limit_seconds):
         time.sleep(0.1)
     status, result = call("GET", f"{base}/api/v1/cases/{case_id}/investigation")
     finished = time.perf_counter()
-    ok = job.get("status") == "completed" and status == 200
+    ok = job.get("status") == "completed" and status == 200 and report_is_valid(result)
     review = ((result or {}).get("report", {}).get("model_review") or {}) if ok else {}
     phases = {entry["node"]: entry["duration_ms"] for entry in (result or {}).get("audit_log", [])} if ok else {}
     return {
         "run": run_index,
         "analysis_status": job.get("status"),
+        "report_retrieved": ok,
         "admission_ms": round((admitted - started) * 1000),
         "acceptance_to_report_ms": round((finished - started) * 1000),
         "model_review": review.get("status", "not present"),
@@ -142,10 +161,11 @@ def main():
         if not os.environ.get("GEMINI_API_KEY"):
             sys.exit("--live needs GEMINI_API_KEY in the environment")
         env["LLM_PROVIDER"] = "gemini"
-        models = [env.get("GEMINI_MODEL", "gemini-3.6-flash")] + [
-            m for m in env.get("GEMINI_FALLBACK_MODELS", "gemini-3.5-flash").split(",") if m]
-        print(f"Live budget: {runs} run(s) x up to {len(models)} model call(s) "
-              f"(about 11k-14.5k tokens per answered call): {models}", file=sys.stderr)
+        models = live_models(env)
+        print(f"Live budget: {runs} run(s), at most {max_live_calls(env, runs)} Gemini request(s) "
+              f"({len(models)} model(s) x {int(env.get('GEMINI_RETRY_ATTEMPTS', '2')) + 1} attempts each "
+              f"if every attempt fails fast); about 11k-14.5k tokens per answered call: {models}",
+              file=sys.stderr)
     else:
         env.pop("GEMINI_API_KEY", None)
         env["LLM_PROVIDER"] = "none"
@@ -175,7 +195,7 @@ def main():
                 server.wait(timeout=10)
             except subprocess.TimeoutExpired:
                 server.kill()
-    good = [r for r in results if r["analysis_status"] == "completed"]
+    good = [r for r in results if r["report_retrieved"]]
     seconds = [r["acceptance_to_report_ms"] / 1000 for r in good]
     report = {
         "mode": "live (Gemini included)" if args.live else "offline (Gemini excluded)",

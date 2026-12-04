@@ -41,3 +41,38 @@ def test_more_than_fifty_alerts_or_none_is_refused(harness, count):
 
 def test_the_summary_reports_min_median_and_max(harness):
     assert harness.summarise([6.2, 6.1, 9.0]) == {"min": 6.1, "median": 6.2, "max": 9.0}
+
+
+def _fake_call(report_status, report_body):
+    def call(method, url, body=None, timeout=60):
+        if method == "POST":
+            return 201, {"case_id": "X"}
+        if url.endswith("/analysis-status"):
+            return 200, {"status": "completed"}
+        return report_status, report_body
+    return call
+
+
+def test_an_unreadable_report_is_not_a_completed_run(harness, monkeypatch):
+    monkeypatch.setattr(harness, "call", _fake_call(503, "unavailable"))
+    run = harness.measure_once("http://x", 1, 1, 5)
+    assert run["analysis_status"] == "completed"
+    assert run["report_retrieved"] is False
+
+
+def test_a_run_counts_only_when_the_report_has_a_summary(harness, monkeypatch):
+    good = {"report": {"executive_summary": "ok"}}
+    monkeypatch.setattr(harness, "call", _fake_call(200, good))
+    assert harness.measure_once("http://x", 1, 1, 5)["report_retrieved"] is True
+    monkeypatch.setattr(harness, "call", _fake_call(200, {"report": {}}))
+    assert harness.measure_once("http://x", 1, 1, 5)["report_retrieved"] is False
+
+
+@pytest.mark.parametrize("env, runs, calls", [
+    ({}, 1, 6),  # 2 default models x (1 + 2 retries)
+    ({"GEMINI_RETRY_ATTEMPTS": "0"}, 1, 2),
+    ({"GEMINI_FALLBACK_MODELS": "gemini-3.6-flash"}, 2, 6),  # same as primary
+    ({"GEMINI_FALLBACK_MODELS": "a, b"}, 1, 9),
+])
+def test_the_live_budget_counts_every_model_and_retry(harness, env, runs, calls):
+    assert harness.max_live_calls(env, runs) == calls

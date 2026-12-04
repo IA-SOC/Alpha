@@ -64,8 +64,13 @@ analysis.
   models) and the analysis by a 300 s cap; the worst case with a timed-out model is therefore close
   to that cap, which is why the live number matters.
 - A live run is `--live` (needs `GEMINI_API_KEY` in the environment). It prints its budget first:
-  runs x up to one call per configured model, about 11k to 14.5k tokens per answered call. Use one
-  run per configuration and do not use client alerts.
+  runs x models x (1 + `GEMINI_RETRY_ATTEMPTS`) requests at most, because a model that fails fast
+  (HTTP 503) is retried. With the two default models and the default two retries one run may send up to
+  6 requests (a 504 or an invalid answer moves on without repeating the model). An answered call is about
+  11k to 14.5k tokens. Use one run per configuration and do not use client alerts.
+- A run only counts when the analysis completed **and** the saved report was read back with an executive
+  summary (`report_retrieved` in the JSON). A completed analysis whose report cannot be read is listed
+  in `runs` but excluded from the median and from `within_target`.
 
 ## Remaining defects and bottlenecks (not changed here)
 
