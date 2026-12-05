@@ -38,6 +38,10 @@ SERVERS = {
 FORWARDED_ENV = ("CONTEXT_DB_PATH",)
 
 
+class MalformedMcpResponse(ValueError):
+    """The MCP tool did not return valid structured or JSON content."""
+
+
 class McpToolClient:
     """Envoltorio delgado: abre una sesión MCP contra un server y llama una tool."""
 
@@ -47,10 +51,15 @@ class McpToolClient:
         env["REPORT_LANGUAGE"] = language()
         self.params = StdioServerParameters(command=sys.executable, args=[str(script_path)], env=env)
 
-    async def call(self, stack: AsyncExitStack, tool_name: str, arguments: dict):
+    async def open(self, stack: AsyncExitStack) -> ClientSession:
         read, write = await stack.enter_async_context(stdio_client(self.params))
         session = await stack.enter_async_context(ClientSession(read, write))
         await session.initialize()
+        return session
+
+    async def call_session(
+        self, session: ClientSession, tool_name: str, arguments: dict
+    ):
         result = await session.call_tool(tool_name, arguments)
         if result.is_error:
             error_text = "; ".join(c.text for c in result.content if hasattr(c, "text"))
@@ -64,8 +73,16 @@ class McpToolClient:
             return structured["result"]
         if structured is not None:
             return structured
-        # Fallback: un solo bloque de texto con el JSON completo.
-        return json.loads(result.content[0].text)
+        if not result.content or not hasattr(result.content[0], "text"):
+            raise MalformedMcpResponse("MCP tool returned no JSON text")
+        try:
+            return json.loads(result.content[0].text)
+        except (json.JSONDecodeError, TypeError) as exc:
+            raise MalformedMcpResponse("MCP tool returned invalid JSON") from exc
+
+    async def call(self, stack: AsyncExitStack, tool_name: str, arguments: dict):
+        session = await self.open(stack)
+        return await self.call_session(session, tool_name, arguments)
 
 
 async def investigate(case: dict) -> dict:

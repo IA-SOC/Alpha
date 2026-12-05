@@ -49,6 +49,7 @@ The synthetic cases and provider doubles work without a Gemini key.
 | [`test_configuration.py`](../tests/integration/test_configuration.py) | US1 / R1 | Disagreement between configured intake limits, validation and OpenAPI. |
 | [`test_context_import.py`](../tests/integration/test_context_import.py) | US18 | Partial writes or source metadata lost between import and MCP retrieval. |
 | [`test_context_store.py`](../tests/integration/test_context_store.py) | US18 | Write access, fabricated context or unreadable SQLite treated as an empty result. |
+| [`test_stored_context.py`](../tests/integration/test_stored_context.py) | US18 wiring follow-up | Stored MCP records reach the real API investigation with provenance; unavailable, missing and malformed responses remain explicit and do not alter original enrichment. |
 | [`test_contract.py`](../tests/integration/test_contract.py) | US1 / R1 | Divergence between the shipped input examples, JSON Schema and API behavior. |
 | [`test_enrichment.py`](../tests/integration/test_enrichment.py) | US3 / R3 | Rejecting cases without enrichment or changing supplied provider payloads. |
 | [`test_follow_up.py`](../tests/integration/test_follow_up.py) | US20, US6 / R6 | Analyst feedback mutating prior reports or unrelated hypotheses. |
