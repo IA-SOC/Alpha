@@ -306,7 +306,14 @@
       "candidatesNote": "Sin confirmar. Gemini las propone a partir de alertas que las reglas no pudieron mapear.",
       "candidate": "Candidata",
       "noReview": "Esta ejecución no pidió segunda opinión a Gemini.",
-      "reason": "Motivo:",
+      "technicalDetail": "Detalle técnico",
+      "failure": {
+        "notConfigured": "Gemini no está configurado en este servidor, así que solo corrieron las reglas.",
+        "timeout": "Gemini no respondió a tiempo.",
+        "busy": "Gemini está saturado ahora mismo. Volver a lanzar la investigación más tarde suele funcionar.",
+        "unreadable": "Gemini respondió, pero su respuesta no se pudo leer.",
+        "other": "Gemini dio un error."
+      },
       "nothingToAssess": "Las reglas no plantearon hipótesis, así que Gemini no tenía nada que evaluar.",
       "noItems": "Gemini no dio ninguna valoración respaldada por la evidencia del caso.",
       "rejected_one": "Se descartó {{count}} respuesta de Gemini porque citaba evidencia fuera de su hipótesis o no seguía el formato esperado.",
