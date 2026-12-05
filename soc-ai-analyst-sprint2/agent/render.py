@@ -2,7 +2,7 @@
 from typing import Any, Dict, List
 
 from app.services.report_formatter import _safe, render_audience_markdown
-from core.i18n import tr
+from core.i18n import confidence_word, tr
 
 
 def _model_review_markdown(report: Dict[str, Any]) -> str:
@@ -85,7 +85,7 @@ def render_markdown(report: Dict[str, Any]) -> str:
         lines.append(tr("_Sin hipótesis sostenidas por los datos._", "_No hypotheses supported by the data._"))
     for h in report["hypotheses"]:
         lines += [
-            tr(f"### {h['rank']}. {h['statement']} — confianza: {h['confidence']}", f"### {h['rank']}. {h['statement']} — confidence: {h['confidence']}"),
+            tr(f"### {h['rank']}. {h['statement']} — confianza: {h['confidence']}", f"### {h['rank']}. {h['statement']} — confidence: {confidence_word(h['confidence'])}"),
             tr(f"- Base de confianza: {h['confidence_basis']}", f"- Confidence basis: {h['confidence_basis']}"),
             tr(f"- Evidencia a favor: {_ids([e['alert_id'] for e in h['evidence_for']])}", f"- Supporting evidence: {_ids([e['alert_id'] for e in h['evidence_for']])}"),
             tr(f"- Evidencia en contra: {_ids([e['alert_id'] for e in h['evidence_against']])}", f"- Contradictory evidence: {_ids([e['alert_id'] for e in h['evidence_against']])}"),

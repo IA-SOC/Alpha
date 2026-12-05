@@ -14,7 +14,7 @@ from copy import deepcopy
 from typing import Any, Dict, List
 
 from core.logic import ACTIONS_BY_TACTIC, TACTIC_ORDER
-from core.i18n import tr
+from core.i18n import confidence_word, tr
 
 LEVELS = ["insuficiente", "baja", "media", "alta"]
 
@@ -387,13 +387,13 @@ def build_actions(hypotheses: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
                     if evidence_id not in existing["evidence_ids"]:
                         existing["evidence_ids"].append(evidence_id)
                 ranks = ", ".join(map(str, existing["hypothesis_ranks"]))
-                confidences = ", ".join(confidence_by_rank[rank] for rank in existing["hypothesis_ranks"])
+                confidences = ", ".join(confidence_word(confidence_by_rank[rank]) for rank in existing["hypothesis_ranks"])
                 existing["rationale"] = tr(f"Derivada de las hipótesis {ranks} (confianza {confidences}).", f"Derived from hypotheses {ranks} (confidence {confidences}).")
                 continue
             entry = {
                 "priority": priority,
                 "action": action,
-                "rationale": tr(f"Derivada de la hipótesis {hypothesis['rank']} (confianza {hypothesis['confidence']}).", f"Derived from hypothesis {hypothesis['rank']} (confidence {hypothesis['confidence']})."),
+                "rationale": tr(f"Derivada de la hipótesis {hypothesis['rank']} (confianza {hypothesis['confidence']}).", f"Derived from hypothesis {hypothesis['rank']} (confidence {confidence_word(hypothesis['confidence'])})."),
                 "evidence_ids": list(evidence_ids),  # own copy: merges must not leak into sibling actions
                 "requires_human_approval": True,
                 "hypothesis_ranks": [hypothesis["rank"]],
@@ -412,7 +412,7 @@ def build_limitations(case: Dict[str, Any], input_summary: Dict[str, Any]) -> Li
         tr("El validador de la skill comprueba estructura y referencias, no la veracidad de las inferencias.", "The skill validator checks structure and references, not the truth of inferences."),
     ]
     if case.get("synthetic"):
-        limitations.append(tr("Caso sintético: la confianza se limita a 'media' como máximo.", "Synthetic case: confidence is capped at 'media'."))
+        limitations.append(tr("Caso sintético: la confianza se limita a 'media' como máximo.", "Synthetic case: confidence is capped at 'medium'."))
     limitations += input_summary["warnings"]
     if input_summary["untrusted_instruction_fields"]:
         limitations.append(
@@ -438,5 +438,5 @@ def executive_summary(case: Dict[str, Any], chain: Dict[str, Any], hypotheses: L
     top = hypotheses[0]
     return tr(
         f"Caso {case.get('case_id')}: {processed} alertas procesadas. {chain['summary']} Hipótesis principal: {top['statement']} Confianza {top['confidence']}. Ningún compromiso se da por confirmado hasta la revisión del analista.",
-        f"Case {case.get('case_id')}: {processed} alerts processed. {chain['summary']} Primary hypothesis: {top['statement']} Confidence {top['confidence']}. No compromise is considered confirmed until analyst review.",
+        f"Case {case.get('case_id')}: {processed} alerts processed. {chain['summary']} Primary hypothesis: {top['statement']} Confidence {confidence_word(top['confidence'])}. No compromise is considered confirmed until analyst review.",
     )
