@@ -250,6 +250,9 @@ def test_internal_deadline_beats_outer_wait_for(monkeypatch):
     import time
 
     monkeypatch.setenv("LLM_TIMEOUT_SECONDS", "1")
+    # A real 1 s deadline is under Gemini's minimum;
+    # this test is only about the outer wait_for.
+    monkeypatch.setattr(llm, "MIN_ATTEMPT_SECONDS", 0)
 
     def generate(model, contents, config):
         time.sleep(config["http_options"]["timeout"] / 1000)
@@ -437,3 +440,73 @@ def test_exhausted_models_report_every_attempt_and_never_a_success(monkeypatch):
     assert result["fallback_used"] is False
     assert "items" not in result and "initial_assessment" not in result
     assert key not in str(result)
+
+
+# --- #240: Gemini rejects any request whose deadline is under 10 s ---
+def test_a_retry_with_under_ten_seconds_left_is_skipped(monkeypatch):
+    from google.genai.errors import ServerError
+
+    now = _fake_clock(monkeypatch, seconds="30")
+    timeouts = []
+
+    def generate(model, contents, config):
+        timeouts.append(config["http_options"]["timeout"])
+        now[0] += 11.5  # each 503 takes 11.5 s, so 7 s are left for a third try
+        raise ServerError(503, {})
+
+    client = _client(monkeypatch, generate)
+    provider = _provider(model="primary", retry_attempts=2)
+    with pytest.raises(TimeoutError, match="10 s") as caught:
+        provider.review({"hypotheses": []})
+    assert timeouts == [30000, 18500]
+    assert client.models.generate_content.call_count == 2
+    assert [a["outcome"] for a in provider.last_attempts] == ["http_503", "http_503"]
+    assert isinstance(caught.value.__cause__, ServerError)
+
+
+def test_a_short_share_still_gets_one_valid_attempt(monkeypatch):
+    now = _fake_clock(monkeypatch, seconds="24")
+    timeouts = []
+
+    def generate(model, contents, config):
+        timeouts.append(config["http_options"]["timeout"])
+        if model == "primary":
+            now[0] += timeouts[-1] / 1000
+            raise httpx.ReadTimeout("hung")
+        return _response()
+
+    _client(monkeypatch, generate)
+    provider = _provider(
+        model="primary", fallback_models=["second", "third"], retry_attempts=0)
+    provider.review({"hypotheses": []})
+    # 24 s over 3 models would be 8 s each, under Gemini's minimum:
+    # each one gets 10 s instead.
+    assert timeouts == [10000, 10000]
+    assert provider.last_model == "second"
+
+
+def test_the_review_says_time_ran_out(monkeypatch):
+    from google.genai.errors import ServerError
+
+    now = _fake_clock(monkeypatch, seconds="30")
+
+    def generate(model, contents, config):
+        now[0] += 11.5
+        raise ServerError(503, {})
+
+    _client(monkeypatch, generate)
+    provider = _provider(model="primary", retry_attempts=2)
+    monkeypatch.setattr(llm, "get_provider", lambda: provider)
+    result = asyncio.run(llm.build_model_review([], [], _guard_call))
+    assert result["status"] == "error"
+    assert result["error"].startswith("TimeoutError")
+    assert "INVALID_ARGUMENT" not in result["error"]
+
+
+def test_a_total_deadline_under_ten_seconds_sends_nothing(monkeypatch):
+    _fake_clock(monkeypatch, seconds="6")
+    client = _client(monkeypatch, [_response()])
+    provider = _provider(model="primary", retry_attempts=2)
+    with pytest.raises(TimeoutError, match="10 s"):
+        provider.review({"hypotheses": []})
+    assert client.models.generate_content.call_count == 0
