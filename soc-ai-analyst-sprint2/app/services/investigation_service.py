@@ -234,10 +234,12 @@ class InvestigationService:
         result["status"] = decision.status
         result["revision"] = int(saved.get("revision", 1))
         result["instruction_history"] = saved.get("instruction_history", [])
+        # The traceability check rebuilds the audience sections, so it has to run in
+        # the saved language too or an English report never matches (#239).
         with i18n.use_language(saved.get("language")):
             result["report"]["audience_sections"] = format_report(result["report"])
             result["report_markdown"] = render_markdown(result["report"])
-        verify_traceability(result["investigation_context"], result["report"])
+            verify_traceability(result["investigation_context"], result["report"])
         result["audit_log"].append(
             {
                 "phase": 6,
