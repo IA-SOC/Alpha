@@ -2,7 +2,7 @@ import createClient from 'openapi-fetch'
 
 import type { paths } from './generated/intake'
 import type { Language } from '../i18n'
-import type { AcceptedCase, AnalysisStatus, CaseListItem, ChatEvidence, ChatHistory, ChatReply, CaseStatus, IncidentCase, Investigation, ReviewDecision, StoredCase, ValidationIssue } from './types'
+import type { AcceptedCase, AnalysisStatus, AnalystInstruction, CaseListItem, ChatEvidence, ChatHistory, ChatReply, CaseStatus, IncidentCase, Investigation, ReviewDecision, StoredCase, ValidationIssue } from './types'
 
 // status 0 means the request never got an answer, usually because the backend is down.
 export class ApiError extends Error {
@@ -101,6 +101,17 @@ export function createApi(fetchImpl: typeof fetch = (...args) => globalThis.fetc
 
     review: (caseId: string, decision: ReviewDecision) =>
       unwrap(client.POST('/api/v1/cases/{case_id}/review', { ...byId(caseId), body: decision })) as Promise<Investigation>,
+
+    submitInstruction: (caseId: string, instruction: AnalystInstruction) =>
+      unwrap(
+        client.POST('/api/v1/cases/{case_id}/instructions', {
+          params: {
+            path: { case_id: caseId },
+            header: { 'X-Analyst-Id': instruction.analyst_id },
+          },
+          body: instruction,
+        }),
+      ) as Promise<Investigation>,
   }
 }
 
