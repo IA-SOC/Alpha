@@ -113,11 +113,11 @@ def _decode_case(
         "status": "malformed_response",
         "error": "Invalid lookup_case response",
     }
-    if not isinstance(response, dict) or response.get("status") not in {
-        "ok",
-        "not_found",
-        "unavailable",
-    }:
+    if (
+        not isinstance(response, dict)
+        or not isinstance(response.get("status"), str)
+        or response["status"] not in {"ok", "not_found", "unavailable"}
+    ):
         return malformed, []
     status = response["status"]
     if status == "unavailable":
@@ -151,10 +151,11 @@ def _decode_case(
 def _decode_iocs(
     response: Any, observable: dict[str, str]
 ) -> tuple[str, list[dict[str, Any]], str | None]:
-    if not isinstance(response, dict) or response.get("status") not in {
-        "ok",
-        "unavailable",
-    }:
+    if (
+        not isinstance(response, dict)
+        or not isinstance(response.get("status"), str)
+        or response["status"] not in {"ok", "unavailable"}
+    ):
         return "malformed_response", [], "Invalid lookup_iocs response"
     if response["status"] == "unavailable":
         if not isinstance(response.get("error"), str):

@@ -76,6 +76,12 @@ de origen para volver a consultar el MCP. Casos o IoC ausentes, base no
 disponible, respuestas MCP malformadas y búsquedas omitidas por el límite
 quedan indicados con estado y nota.
 
+La API aporta `submitted_case_id` e `investigation_context` mediante su
+adaptador. Una ejecución directa como
+`python agent/graph.py data/synthetic/phishing_ecs.json` no agrega esos campos:
+si el JSON tampoco los incluye, no se realizan búsquedas de contexto y el caso
+queda con `case_lookup.status: not_requested`.
+
 El contexto almacenado es histórico y no confiable: no se envía al proveedor
 LLM, no aporta veredictos a la evidencia actual ni altera hipótesis/confianza;
 los veredictos y resultados se preservan sin reinterpretarlos. La respuesta

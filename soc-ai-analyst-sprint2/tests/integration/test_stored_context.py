@@ -3,6 +3,7 @@ import json
 import sqlite3
 from contextlib import closing
 
+import pytest
 from fastapi.testclient import TestClient
 
 from agent.stored_context import retrieve_stored_context
@@ -203,4 +204,46 @@ def test_malformed_mcp_responses_are_reported_not_used():
     assert result["status"] == "malformed_response"
     assert result["case_lookup"]["status"] == "malformed_response"
     assert result["observable_lookups"][0]["status"] == "malformed_response"
+    assert result["iocs"] == []
+
+
+@pytest.mark.parametrize("invalid_status", [[], {}])
+@pytest.mark.parametrize("malformed_tool", ["lookup_case", "lookup_iocs"])
+def test_unhashable_mcp_status_is_reported_as_malformed(
+    malformed_tool, invalid_status
+):
+    async def malformed_status(server, tool, arguments):
+        if tool == malformed_tool:
+            return {"status": invalid_status}
+        if tool == "lookup_case":
+            return {"status": "not_found", "case": None, "iocs": []}
+        return {"status": "ok", "iocs": []}
+
+    case = {
+        "submitted_case_id": "case-1",
+        "investigation_context": {
+            "events": [
+                {
+                    "attributes": [
+                        {
+                            "kind": "ip",
+                            "evidence": {
+                                "alert_id": "alert-1",
+                                "path": "/alerts/0/raw_alert/source/ip",
+                                "value": "192.0.2.1",
+                            },
+                        }
+                    ]
+                }
+            ]
+        },
+    }
+
+    result = asyncio.run(retrieve_stored_context(case, malformed_status))
+
+    if malformed_tool == "lookup_case":
+        assert result["case_lookup"]["status"] == "malformed_response"
+    else:
+        assert result["observable_lookups"][0]["status"] == "malformed_response"
+    assert result["status"] == "malformed_response"
     assert result["iocs"] == []
