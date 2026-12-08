@@ -6,7 +6,7 @@ jsonschema==4.26.0
 
 mcp==2.3.0
 langgraph==1.2.24
-google-genai==3.6.1
+google-genai==3.7.0
 reportlab==5.1.2
 # Transitive (fastapi, mcp). 1.46.0 made get_logger() keyword-only and fastapi 0.162.5 still calls it
 # positionally, so every app start fails. Drop this pin once fastapi supports 1.46.
