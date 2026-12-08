@@ -503,6 +503,43 @@ def test_the_review_says_time_ran_out(monkeypatch):
     assert "INVALID_ARGUMENT" not in result["error"]
 
 
+@pytest.mark.parametrize(("seconds", "fallbacks", "expected"), [
+    ("90", ["second"], 45000),
+    ("20", ["second"], 10000),
+    ("24", ["second", "third"], 10000),
+])
+def test_a_ticking_clock_never_skips_the_primary(
+        monkeypatch, seconds, fallbacks, expected):
+    import time
+
+    # A real clock moves between reads. This one moves 0.1 ms on every read, so a
+    # share of exactly 10 s would look a hair short if the first attempt read the
+    # clock again.
+    monkeypatch.setenv("LLM_TIMEOUT_SECONDS", seconds)
+    now = [0.0]
+
+    def monotonic():
+        now[0] += 0.0001
+        return now[0]
+
+    monkeypatch.setattr(llm, "time", SimpleNamespace(
+        monotonic=monotonic, perf_counter=time.perf_counter,
+    ))
+    calls = []
+
+    def generate(model, contents, config):
+        calls.append((model, config["http_options"]["timeout"]))
+        return _response()
+
+    _client(monkeypatch, generate)
+    provider = _provider(model="primary", fallback_models=fallbacks, retry_attempts=2)
+    provider.review({"hypotheses": []})
+    assert calls == [("primary", expected)]
+    assert provider.last_model == "primary"
+    attempts = [(a["model"], a["outcome"]) for a in provider.last_attempts]
+    assert attempts == [("primary", "ok")]
+
+
 def test_a_total_deadline_under_ten_seconds_sends_nothing(monkeypatch):
     _fake_clock(monkeypatch, seconds="6")
     client = _client(monkeypatch, [_response()])

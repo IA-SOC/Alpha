@@ -194,7 +194,8 @@ class GeminiProvider:
         models = self._models()
         out_of_time = False
         for index, model in enumerate(models):
-            remaining = deadline - time.monotonic()
+            now = time.monotonic()
+            remaining = deadline - now
             if remaining <= 0:
                 raise TimeoutError("Gemini total timeout exceeded")
             if remaining < MIN_ATTEMPT_SECONDS:
@@ -204,12 +205,15 @@ class GeminiProvider:
             # Each model gets an equal share of what is left, fixed when it starts, so a hung model still
             # leaves time for the fallbacks. Its retries reuse what is left of that share: repeated slow
             # failures cannot spend the time of the models after it. A share is never under Gemini's
-            # minimum, so every model that starts can send at least one valid request.
+            # minimum, so every model that starts can send at least one valid request. The share never goes
+            # past the overall deadline, because it is at most what is left.
             share = max(remaining / (len(models) - index), MIN_ATTEMPT_SECONDS)
-            share_end = time.monotonic() + share
+            share_end = now + share
             out_of_time = False
             for attempt in range(retries + 1):
-                budget = share_end - time.monotonic()
+                # The first attempt gets the whole share as fixed above. Reading the clock again would take
+                # a hair off a share of exactly 10 s and skip the model without sending anything.
+                budget = share if attempt == 0 else share_end - time.monotonic()
                 if budget < MIN_ATTEMPT_SECONDS:
                     # Too little left for a request Gemini would accept: skip it rather than get a 400.
                     out_of_time = attempt > 0
