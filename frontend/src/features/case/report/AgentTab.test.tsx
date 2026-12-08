@@ -178,10 +178,37 @@ describe('Agent analysis tab', () => {
     open(json(200, withReview({ status: 'unavailable', provider: 'gemini', error: 'GEMINI_API_KEY es obligatoria para Gemini' })))
 
     expect(await screen.findByText(/Gemini’s second opinion could not be completed/)).toBeInTheDocument()
-    expect(screen.getByText('GEMINI_API_KEY es obligatoria para Gemini')).toBeInTheDocument()
+    expect(screen.getByText('Gemini is not set up on this server, so only the rules ran.')).toBeInTheDocument()
+    // The raw provider error is one click away, not in the default view.
+    expect(screen.getByText('GEMINI_API_KEY es obligatoria para Gemini')).not.toBeVisible()
     expect(screen.getByText(sampleInvestigation.report.executive_summary)).toBeInTheDocument()
     // The banner is for the other tabs; here the tab already says it.
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('turns a raw Gemini failure into a short reason and keeps the detail one click away', async () => {
+    const error = "ClientError: 400 INVALID_ARGUMENT. {'error': {'code': 400, 'message': 'Manually set deadline 6s is too short'}}"
+    open(
+      json(
+        200,
+        withReview({
+          status: 'error',
+          provider: 'gemini',
+          error,
+          attempts: [
+            { model: 'gemini-3.8-flash', outcome: 'http_503' },
+            { model: 'gemini-3.8-flash', outcome: 'http_400' },
+          ],
+        }),
+      ),
+    )
+
+    expect(await screen.findByText('Gemini did not answer in time.')).toBeInTheDocument()
+    const detail = screen.getByText(error)
+    expect(detail).not.toBeVisible()
+    await userEvent.click(screen.getByText('Technical detail'))
+    expect(detail).toBeVisible()
+    expect(screen.getByText(sampleInvestigation.report.executive_summary)).toBeInTheDocument()
   })
 
   it('says when the rules raised nothing for Gemini to assess', async () => {
