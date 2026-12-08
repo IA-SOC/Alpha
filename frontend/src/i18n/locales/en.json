@@ -306,7 +306,14 @@
       "candidatesNote": "Not confirmed. Gemini proposes these from alerts the rules could not map.",
       "candidate": "Candidate",
       "noReview": "This run did not ask Gemini for a second opinion.",
-      "reason": "Reason:",
+      "technicalDetail": "Technical detail",
+      "failure": {
+        "notConfigured": "Gemini is not set up on this server, so only the rules ran.",
+        "timeout": "Gemini did not answer in time.",
+        "busy": "Gemini is busy right now. Running the investigation again later usually works.",
+        "unreadable": "Gemini answered, but its answer could not be read.",
+        "other": "Gemini ran into an error."
+      },
       "nothingToAssess": "The rules raised no hypotheses, so Gemini had nothing to assess.",
       "noItems": "Gemini gave no assessment backed by the case evidence.",
       "rejected_one": "{{count}} answer from Gemini was dropped because it cited evidence outside its hypothesis or broke the expected format.",
