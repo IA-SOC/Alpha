@@ -23,6 +23,7 @@ from app.storage.case_store import CaseStore
 from core import i18n
 from tests.helpers import CASES_URL, investigate, tagged
 from tests.integration.test_language_graph import _contains_spanish, _free_text
+from tests.regression.test_finding_review_and_json_export import decision_for
 from tests.unit.test_correlation_engine import case_for, event
 
 REPORT_FIELDS = ("executive_summary", "recommended_actions", "limitations", "timeline")
@@ -117,6 +118,22 @@ def test_an_english_report_names_confidence_levels_in_english(client):
         assert not SPANISH_LEVELS.search(text), text
     level = i18n._CONFIDENCE_EN[report["hypotheses"][0]["confidence"]]
     assert f"Confidence {level}." in report["executive_summary"]
+
+
+@pytest.mark.parametrize("language", ["en", "es"])
+def test_a_per_finding_review_saves_in_the_report_language(client, language):
+    # #239: the review of an English report failed with 422 because the
+    # traceability check rebuilt the audience sections in the server default.
+    case_id = accept(client, tagged("a", ["brute_force"]))
+    saved = run(client, case_id, language)
+    decision = decision_for(saved)
+    assert decision["findings"]
+    reviewed = client.post(f"{CASES_URL}/{case_id}/review", json=decision)
+    assert reviewed.status_code == 200, reviewed.text
+    body = reviewed.json()
+    assert body["language"] == language
+    assert body["report"]["review"]["status"] == "corrected"
+    assert is_spanish(body) == (language == "es")
 
 
 def test_a_rerun_keeps_the_saved_language_unless_another_is_requested(client):

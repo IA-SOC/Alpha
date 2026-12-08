@@ -15,6 +15,7 @@ import type {
 import { textActionClass } from '../../../ui/buttons'
 import { formatJobTime, isWorking } from '../analysis'
 import { asEvidence } from './extras'
+import { modelReviewFailure } from './modelReviewFailure'
 import { AlertIds, Chip, Empty, EvidenceList, Panel, PanelHeading, TextList } from './parts'
 import { priorityTone } from './tone'
 
@@ -127,10 +128,12 @@ function SecondOpinion({ review, hypotheses }: { review?: ModelReview; hypothese
     body = (
       <div className="mt-3 border-l-4 border-state-warn pl-4">
         <p className="text-sm">{t('report.modelReviewUnavailable')}</p>
+        <p className="mt-1 text-sm">{t(`report.agent.failure.${modelReviewFailure(review)}`)}</p>
         {review.error && (
-          <p className="mt-1 text-sm text-muted">
-            {t('report.agent.reason')} <code className="font-mono text-[13px] break-all">{review.error}</code>
-          </p>
+          <details className="mt-2 text-sm text-muted">
+            <summary className="cursor-pointer">{t('report.agent.technicalDetail')}</summary>
+            <code className="mt-1 block font-mono text-[13px] break-all">{review.error}</code>
+          </details>
         )}
       </div>
     )
