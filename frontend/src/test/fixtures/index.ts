@@ -1,4 +1,4 @@
-// Real outputs of `python demo/verify_local.py` in soc-ai-analyst-sprint2, frozen on 26 Oct 2026.
+// Real outputs of `python demo/verify_local.py` in backend, frozen on 26 Oct 2026.
 // Refresh them by running that demo again and copying demo/output/investigation.json and
 // demo/output/submitted_case.json here.
 import type { IncidentCase, Investigation } from '../../api/types'

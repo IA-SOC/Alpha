@@ -79,7 +79,7 @@ pending explicit adjudication.
 
 ## Reproduce
 
-From `soc-ai-analyst-sprint2/` in a clean checkout and development virtual
+From `backend/` in a clean checkout and development virtual
 environment, replay the historical before/after revisions as follows:
 
 ```powershell

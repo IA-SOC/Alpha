@@ -9,7 +9,7 @@ updated: 2026-10-11
 The backend is the **entry point and the coordinator** of the system. It receives cases over HTTP, validates them against the official contract, assigns an identifier and stores them. On request, it correlates the alerts, links IoC, runs the agent in the same process, verifies the output and saves it. It also resumes the agent with the analyst's decision.
 
 > [!info] Where the code is
-> `soc-ai-analyst-sprint2/app/`. Technical detail in `docs/SPRINT2_IMPLEMENTATION.md`; test results in `docs/VERIFICATION.md`.
+> `backend/app/`. Technical detail in `docs/SPRINT2_IMPLEMENTATION.md`; test results in `docs/VERIFICATION.md`.
 
 ## What it does and does not do
 
@@ -114,7 +114,7 @@ The correlation window (300 s) is a constructor parameter of `InvestigationServi
 ## Start it
 
 ```powershell
-cd "C:\Users\Caliche\Documents\UTP\Implentde prueba\SOC_AI_Analyst_Sprint2_Integrated\soc-ai-analyst-sprint2"
+cd "C:\Users\Caliche\Documents\UTP\Implentde prueba\SOC_AI_Analyst_Sprint2_Integrated\backend"
 .venv\Scripts\Activate.ps1
 python -m pytest -q                     # 184 tests
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
