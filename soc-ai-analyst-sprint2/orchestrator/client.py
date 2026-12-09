@@ -4,7 +4,8 @@ Orquestador (MCP Host/Client).
 Recibe un caso, levanta los 4 MCP servers de la capa de negocio como
 subprocesos (transporte stdio), y encadena las llamadas:
 
-    map_to_mitre → build_case_timeline → generate_attack_hypothesis → build_incident_report
+    map_to_mitre → build_case_timeline → generate_attack_hypothesis
+        → build_incident_report
 
 Este es el único componente que conoce el orden del pipeline. Cada server
 es independiente y no sabe nada de los demás — así se puede reemplazar,
@@ -13,12 +14,13 @@ testear o escalar cada uno por separado.
 Uso:
     python orchestrator/client.py data/sample_case_bruteforce.json
 """
+
 import asyncio
 import json
 import os
 import sys
-from pathlib import Path
 from contextlib import AsyncExitStack
+from pathlib import Path
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
@@ -26,6 +28,7 @@ from mcp.client.stdio import stdio_client
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from core.i18n import language  # noqa: E402
+
 SERVERS = {
     "mitre": ROOT / "servers" / "mitre_server.py",
     "timeline": ROOT / "servers" / "timeline_server.py",
@@ -34,7 +37,8 @@ SERVERS = {
     "guard": ROOT / "servers" / "guard_server.py",
     "context": ROOT / "servers" / "context_server.py",
 }
-# MCP subprocesses get a minimal environment; forward only non-secret settings they need.
+# MCP subprocesses get a minimal environment; forward only non-secret settings they
+# need.
 FORWARDED_ENV = ("CONTEXT_DB_PATH",)
 
 
@@ -45,7 +49,9 @@ class McpToolClient:
         env = {key: os.environ[key] for key in FORWARDED_ENV if key in os.environ}
         # The language of the run that spawns the server, not the process-wide setting.
         env["REPORT_LANGUAGE"] = language()
-        self.params = StdioServerParameters(command=sys.executable, args=[str(script_path)], env=env)
+        self.params = StdioServerParameters(
+            command=sys.executable, args=[str(script_path)], env=env
+        )
 
     async def call(self, stack: AsyncExitStack, tool_name: str, arguments: dict):
         read, write = await stack.enter_async_context(stdio_client(self.params))
@@ -79,14 +85,16 @@ async def investigate(case: dict) -> dict:
             stack, "map_to_mitre", {"alerts": case["alerts"]}
         )
         timeline = await timeline_client.call(
-            stack, "build_case_timeline",
+            stack,
+            "build_case_timeline",
             {"alerts": case["alerts"], "mitre_mappings": mitre_mappings},
         )
         hypothesis = await hypothesis_client.call(
             stack, "generate_attack_hypothesis", {"mitre_mappings": mitre_mappings}
         )
         report = await report_client.call(
-            stack, "build_incident_report",
+            stack,
+            "build_incident_report",
             {"case": case, "timeline": timeline, "hypothesis": hypothesis},
         )
         return report
@@ -99,7 +107,11 @@ def load_case(path: str) -> dict:
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    case_path = sys.argv[1] if len(sys.argv) > 1 else str(ROOT / "data" / "sample_case_bruteforce.json")
+    case_path = (
+        sys.argv[1]
+        if len(sys.argv) > 1
+        else str(ROOT / "data" / "sample_case_bruteforce.json")
+    )
     case = load_case(case_path)
     result = asyncio.run(investigate(case))
     print(json.dumps(result, indent=2, ensure_ascii=False))
