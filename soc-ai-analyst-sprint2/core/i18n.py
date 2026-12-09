@@ -37,3 +37,12 @@ def use_language(value: str | None):
 def tr(es: str, en: str) -> str:
     """The Spanish text by default, the English one when the language is en."""
     return en if language() == "en" else es
+
+
+# Confidence levels stay in Spanish as protocol values; only the words inside generated text change.
+_CONFIDENCE_EN = {"alta": "high", "media": "medium", "baja": "low", "insuficiente": "insufficient"}
+
+
+def confidence_word(level: str) -> str:
+    """How a confidence level reads inside text in the current language (#243)."""
+    return _CONFIDENCE_EN.get(level, level) if language() == "en" else level

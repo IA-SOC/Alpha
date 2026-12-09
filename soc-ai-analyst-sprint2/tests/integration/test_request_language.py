@@ -7,6 +7,7 @@ unchanged.
 
 import asyncio
 import json
+import re
 import sqlite3
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -96,6 +97,27 @@ def test_reopening_exporting_and_reviewing_never_rewrite_a_saved_report(client):
     assert reviewed.json()["language"] == "en"
     assert not is_spanish(reviewed.json())
     assert client.get(f"{CASES_URL}/{case_id}/investigation").json()["language"] == "en"
+
+
+SPANISH_LEVELS = re.compile(r"\b(alta|media|baja|insuficiente)\b", re.IGNORECASE)
+
+
+def test_an_english_report_names_confidence_levels_in_english(client):
+    # #243: the summary and the action rationales said "Confidence media".
+    result = run(client, accept(client, tagged("a", ["brute_force"])), "en")
+    report = result["report"]
+    # Indented code blocks hold the raw JSON, where the level is a
+    # protocol value and stays as is.
+    lines = result["report_markdown"].splitlines()
+    prose = "\n".join(line for line in lines if not line.startswith("    "))
+    texts = [report["executive_summary"], prose]
+    texts += [action["rationale"] for action in report["recommended_actions"]]
+    texts += report["limitations"]
+    assert report["recommended_actions"]
+    for text in texts:
+        assert not SPANISH_LEVELS.search(text), text
+    level = i18n._CONFIDENCE_EN[report["hypotheses"][0]["confidence"]]
+    assert f"Confidence {level}." in report["executive_summary"]
 
 
 @pytest.mark.parametrize("language", ["en", "es"])
