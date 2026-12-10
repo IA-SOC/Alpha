@@ -1,4 +1,5 @@
 """Reporte legible según skills/soc-case-investigator/templates/reporte.md."""
+import json
 from typing import Any, Dict, List
 
 from app.services.report_formatter import _safe, render_audience_markdown
@@ -41,6 +42,51 @@ def _follow_up_markdown(report: Dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _stored_context_markdown(report: Dict[str, Any]) -> str:
+    context = report.get("stored_context")
+    if not context:
+        return ""
+    lines = [
+        "",
+        "## Stored read-only context",
+        "",
+        f"- Status: {_safe(context['status'])}.",
+        f"- {_safe(context['note'])}",
+        "- Historical reference only; provider results do not establish compromise "
+        "or change hypothesis confidence.",
+    ]
+    stored_case = context.get("case")
+    if stored_case:
+        source = stored_case["source"]
+        lines.append(
+            "- Anonymized case: "
+            f"{_safe(stored_case['case_id'])}; source "
+            f"{_safe(source['store'])}/{_safe(source['table'])}/"
+            f"{_safe(source['record_id'])} ({_safe(source['source_ref'])})."
+        )
+    for item in context["iocs"]:
+        source = item["source"]
+        raw_result = json.dumps(item["raw_result"], ensure_ascii=False, sort_keys=True)
+        lines.append(
+            "- Stored IoC "
+            f"{_safe(item['record_id'])}: {_safe(item['observable']['type'])} "
+            f"{_safe(item['observable']['value'])}; provider "
+            f"{_safe(item['provider'])}; raw verdict "
+            f"{_safe(item['raw_verdict'])}; raw result `{_safe(raw_result)}`; "
+            f"source {_safe(source['store'])}/{_safe(source['table'])}/"
+            f"{_safe(source['record_id'])} ({_safe(source['source_ref'])})."
+        )
+        for reference in item["current_case_references"]:
+            if reference["kind"] == "alert_field":
+                ref = f"{reference['alert_id']} {reference['path']}"
+            else:
+                ref = f"{reference['evidence_id']} {reference['source_path']}"
+            lines.append(f"  - Current-case reference: {_safe(ref)}.")
+    if not context["iocs"]:
+        lines.append("- No stored IoC records matched the explicit identifiers.")
+    return "\n".join(lines) + "\n"
+
+
 def _ids(ids: List[Any]) -> str:
     return ", ".join(map(str, ids)) if ids else "—"
 
@@ -62,6 +108,7 @@ def render_markdown(report: Dict[str, Any]) -> str:
     if "audience_sections" in report:
         return (render_audience_markdown(report) + _probable_noise_markdown(report)
                 + _model_review_markdown(report)
+                + _stored_context_markdown(report)
                 + _follow_up_markdown(report))
     inp = report["input"]
     window = inp.get("time_window_utc") or {}

@@ -45,10 +45,11 @@ from agent import llm
 from agent.follow_up import build_follow_up, validate_instruction
 from agent.normalize import normalize_case
 from agent.render import render_markdown
+from agent.stored_context import retrieve_stored_context
 from app.services.agent_adapter import correlate_direct
 from app.services.report_formatter import format_report, validate_audience_sections
-from core.report_contract import SCHEMA_ID, serialize_report
 from core.i18n import language, tr
+from core.report_contract import SCHEMA_ID, serialize_report
 from orchestrator.client import SERVERS, McpToolClient
 
 SKILL_DIR = ROOT / "skills" / "soc-case-investigator"
@@ -77,6 +78,7 @@ class InvestigationState(TypedDict, total=False):
     timeline: List[Dict[str, Any]]
     blast_radius: Dict[str, Any]
     enrichment: Dict[str, Any]
+    stored_context: Dict[str, Any]
     report: Dict[str, Any]
     report_markdown: str
     validation: Dict[str, Any]
@@ -103,6 +105,22 @@ def _mcp_view(alerts: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
 async def call_tool(server: str, tool: str, arguments: Dict[str, Any]) -> Any:
     async with AsyncExitStack() as stack:
         return await McpToolClient(SERVERS[server]).call(stack, tool, arguments)
+
+
+async def call_context_tools(case: Dict[str, Any]) -> Dict[str, Any]:
+    async with AsyncExitStack() as stack:
+        client = McpToolClient(SERVERS["context"])
+        session = None
+
+        async def call(server: str, tool: str, arguments: Dict[str, Any]) -> Any:
+            nonlocal session
+            if server != "context":
+                raise ValueError(f"Unexpected MCP server for stored context: {server}")
+            if session is None:
+                session = await client.open(stack)
+            return await client.call_session(session, tool, arguments)
+
+        return await retrieve_stored_context(case, call)
 
 
 # --- Fase 1 -----------------------------------------------------------------
@@ -195,16 +213,21 @@ async def cronologia_alcance(state: InvestigationState) -> Dict[str, Any]:
 
 
 # --- Fase 4 -----------------------------------------------------------------
-def consumir_ioc(state: InvestigationState) -> Dict[str, Any]:
+async def consumir_ioc(state: InvestigationState) -> Dict[str, Any]:
     started = time.perf_counter()
     enrichment = inv.consume_enrichment(state["case"], state["alerts"])
+    stored_context = await call_context_tools(state["case"])
     return {
         "enrichment": enrichment,
+        "stored_context": stored_context,
         "hypotheses": inv.attach_ioc_references(state["hypotheses"], enrichment),
         "audit_log": [_audit("consumir_ioc", started,
                              tr(
-                                 f"estado {enrichment['status']}, {len(enrichment['items'])} IoC",
-                                 f"status {enrichment['status']}, {len(enrichment['items'])} IoCs",
+                                 f"enriquecimiento {enrichment['status']}, "
+                                 f"contexto almacenado {stored_context['status']} "
+                                 f"({len(stored_context['iocs'])} IoC)",
+                                 f"enrichment {enrichment['status']}, stored context "
+                                 f"{stored_context['status']} ({len(stored_context['iocs'])} IoCs)",
                              ))],
     }
 
@@ -256,7 +279,9 @@ async def generar_validar_reporte(state: InvestigationState) -> Dict[str, Any]:
         "blast_radius": state["blast_radius"],
         "enrichment": state["enrichment"],
         "recommended_actions": inv.build_actions(state["hypotheses"]),
-        "limitations": inv.build_limitations(case, summary),
+        "limitations": inv.build_limitations(case, summary)
+        + [state["stored_context"]["note"]],
+        "stored_context": state["stored_context"],
         "audit_trail": state["audit_log"],
         "review": {"status": "pending", "analyst": None, "notes": None, "reviewed_at": None},
     }
