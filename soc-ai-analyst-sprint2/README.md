@@ -50,6 +50,11 @@ modelo recibe todo el tiempo restante. Si el plazo total se agota, la revisión
 termina en `error` con todos los intentos registrados; nunca se presenta como una
 opinión de Gemini. Con modelos completos que tardan 75 a 80 s bajo carga, un
 plazo de 90 s deja solo 45 s al primero de dos modelos: use 240 s (como la demo).
+Gemini rechaza con un 400 cualquier petición con menos de 10 s de plazo, así que
+ningún intento sale con menos: cada parte es de al menos 10 s, y si a un reintento
+le quedan menos se salta y la revisión termina en `error` con un `TimeoutError`
+que dice que se acabó el tiempo. Con el valor por defecto, 90 s y dos modelos, cada
+uno tiene 45 s; por debajo de 10 s en total no se envía nada.
 Los modelos `*-flash-lite` responden en menos de un segundo pero dan opiniones
 menos detalladas; si se añaden como último respaldo, `attempts` y
 `fallback_reason` dejan constancia de que respondió un modelo distinto al principal.

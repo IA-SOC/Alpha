@@ -28,6 +28,10 @@ def review_timeout_seconds() -> int:
     return int(os.getenv("LLM_TIMEOUT_SECONDS", "90"))
 
 
+# Gemini rejects a request whose deadline is under 10 s with a 400 that is not retryable (#240).
+MIN_ATTEMPT_SECONDS = 10
+
+
 _REASONS = {
     "en": {"http_408": "request timed out (408)", "http_429": "usage limit reached (429)",
            "http_500": "server error (500)", "http_502": "bad gateway (502)",
@@ -188,17 +192,31 @@ class GeminiProvider:
         last_error: Optional[Exception] = None
         deadline = time.monotonic() + review_timeout_seconds()
         models = self._models()
+        out_of_time = False
         for index, model in enumerate(models):
-            remaining = deadline - time.monotonic()
+            now = time.monotonic()
+            remaining = deadline - now
             if remaining <= 0:
                 raise TimeoutError("Gemini total timeout exceeded")
+            if remaining < MIN_ATTEMPT_SECONDS:
+                raise TimeoutError(
+                    f"Gemini ran out of time: {remaining:.0f} s left, under the "
+                    f"{MIN_ATTEMPT_SECONDS} s minimum per attempt") from last_error
             # Each model gets an equal share of what is left, fixed when it starts, so a hung model still
             # leaves time for the fallbacks. Its retries reuse what is left of that share: repeated slow
-            # failures cannot spend the time of the models after it.
-            share_end = time.monotonic() + remaining / (len(models) - index)
+            # failures cannot spend the time of the models after it. A share is never under Gemini's
+            # minimum, so every model that starts can send at least one valid request. The share never goes
+            # past the overall deadline, because it is at most what is left.
+            share = max(remaining / (len(models) - index), MIN_ATTEMPT_SECONDS)
+            share_end = now + share
+            out_of_time = False
             for attempt in range(retries + 1):
-                budget = share_end - time.monotonic()
-                if budget <= 0:
+                # The first attempt gets the whole share as fixed above. Reading the clock again would take
+                # a hair off a share of exactly 10 s and skip the model without sending anything.
+                budget = share if attempt == 0 else share_end - time.monotonic()
+                if budget < MIN_ATTEMPT_SECONDS:
+                    # Too little left for a request Gemini would accept: skip it rather than get a 400.
+                    out_of_time = attempt > 0
                     break
                 config["http_options"] = {"timeout": max(1, round(budget * 1000))}
                 started = time.perf_counter()
@@ -234,6 +252,10 @@ class GeminiProvider:
                 self.last_model = model
                 return response
         assert last_error is not None
+        if out_of_time:
+            raise TimeoutError(
+                f"Gemini ran out of time: the last retry would have had under the "
+                f"{MIN_ATTEMPT_SECONDS} s minimum per attempt") from last_error
         raise last_error
 
     def review(self, context: Dict[str, Any]) -> Tuple[Dict[str, Any], Dict[str, Optional[int]]]:
