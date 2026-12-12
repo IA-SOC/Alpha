@@ -109,5 +109,20 @@ These are synthetic preparation results, not model accuracy or a whole-program
 mutation score. The profile's source/test hash evidence establishes what ran;
 human effort is not inferred from elapsed time or planning hours.
 
+## Current backend layout and PR dependency
+
+The user authorized continued development and publication after the local
+preparation. This branch now includes #210 head `2dc9b50` and current main
+`441a674`, including the `backend/` directory rename. The two bounded mutation
+target files are byte-identical to the recorded v2 source hashes; the original
+campaign reports remain tied to their recorded revisions.
+
+At relocation commit `524be6e`, from `backend/`, the same focused command passed
+**134 tests, 1 explicitly deselected, 0.33 seconds**. Whole-backend Ruff passed.
+Run commands above now start in `backend/`; historical paths in recorded
+evidence are retained as execution history. The PR is stacked on #223 so its
+diff contains the mutation profile/tests/evidence without duplicating the
+hypothesis implementation in the review.
+
 Do not mark #252 complete before #210 reviewed integration, a final campaign on
 the integrated revision, and human review. Actual human effort remains unknown.
