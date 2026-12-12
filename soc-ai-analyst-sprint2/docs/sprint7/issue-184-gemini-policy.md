@@ -42,7 +42,16 @@ is a separate dependency for the minimum valid attempt deadline.
   preserved; no repeated test scenarios were consolidated in this change.
 - The first sandboxed run stalled on asyncio and was stopped; the successful
   run was outside the Windows socket-restricted sandbox with provider doubles.
+- Compatibility checkout `test/184-with-251`, local merge `cbbc026`, combines
+  profile implementation `22c2e8a`, current main and PR #251 head `9fc2291`.
+  `python -m pytest tests/unit/test_llm_fallback.py
+  tests/integration/test_model_review_report.py tests/integration/test_llm.py
+  -q --tb=short` — **54 passed in 84.81 seconds**. Whole-backend Ruff and
+  whitespace checks passed there too. This includes #251's controlled-clock
+  tests for short budgets and a ticking clock never skipping an eligible
+  primary, plus model-report and guard integration. It is a local compatibility
+  result; #251 is not duplicated in this PR or claimed integrated into main.
 - No live calls or customer records are needed for deterministic tests.
 - No live budget has been authorized in this task. The final live synthetic
-  smoke, integrated #251 verification and reviewer agreement remain pending.
+  smoke, final main integration and reviewer agreement remain pending.
 - Actual human effort is not inferred from the five-hour planning estimate.
