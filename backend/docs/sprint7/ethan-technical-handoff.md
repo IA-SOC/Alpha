@@ -12,7 +12,7 @@ a passing feature branch does not close an unmet requirement.
 | #210, R6/R8, HY-08/09/10/15/16/18 | [PR #223](https://github.com/IA-SOC/Alpha/pull/223), head `2dc9b50` | 873 passed, 4 skipped, 4 subtests on Python 3.12 and 3.14; frontend/e2e green; 165 focused local checks | Current human review and main integration |
 | #184, US24 configuration | [PR #276](https://github.com/IA-SOC/Alpha/pull/276), head `02acfd3`; reuses original #251 commits | 800 passed, 3 skipped, 4 subtests on Python 3.12 and 3.14; frontend/e2e green; 59 focused local checks; authorized live synthetic check passed | Current policy review and main integration |
 | #252, US28 mutation follow-up | [PR #275](https://github.com/IA-SOC/Alpha/pull/275), head `a264c67`, stacked on #223 | 888 passed, 4 skipped, 4 subtests on both CI interpreters; frontend/e2e green; bounded v2 sample 15/20 before, 20/20 after | Final campaign after reviewed #210 integration, then retarget/review/merge |
-| #253, final development verification | This evidence index and reproducible runbook | Combined local candidate `9e36cf5` contains #223, #275 and #276; full-suite execution in progress | Final main SHA, affected checks/smoke on that SHA, CI inspection and UI walkthrough coordination |
+| #253, final development verification | This evidence index and reproducible runbook | Combined candidate `9e36cf5`: 903 passed, 4 external-data skips, 4 subtests; whole-backend Ruff and synthetic HTTP smoke passed | Final main SHA, affected checks/smoke on that SHA, CI inspection and UI walkthrough coordination |
 
 Exact workflow URLs, job IDs, durations and head SHAs are in the
 [machine-readable verification index](verification-index.json). Backend CI
@@ -20,6 +20,17 @@ includes whole-backend Ruff and the full suite. Frontend workflow jobs `checks`
 and `e2e` were separately inspected and both succeeded for each listed PR head.
 Skipped tests require external Aligo/Wazuh prepared-data inputs; their skips are
 not passing customer-data evidence. No client records were uploaded or bundled.
+
+The [combined candidate source](https://github.com/IA-SOC/Alpha/commit/9e36cf590a1d40fa31e6996e81ff57bdc7dcc425)
+is published for reproduction; it is not merged main. On Windows/Python 3.12.2,
+its full backend suite passed **903 tests, 4 skips and 4 subtests in 464.67 s**.
+Whole-backend Ruff passed. The existing HTTP smoke passed with four synthetic
+alerts, valid structure/references/traceability and pending human review;
+pipeline observation was 3.431 s. No real model calls were made in these checks.
+Exact heads, commands, environment, result counters and local stdout/JUnit
+hashes are in [the candidate verification record](combined-candidate-verification.json).
+Raw stdout/JUnit and ignored smoke output remain local; branch CI is separately
+linked above. Final checks must still run on the actual merged-main revision.
 
 ## Implementation policy and source evidence
 
