@@ -27,6 +27,14 @@ export function fakeBackend(given: Record<string, Answer | (() => Answer)>) {
         const request = input as Request
         return `${request.method} ${new URL(request.url).pathname}` === key
       }).length,
+    /** Return the URL of the first request matching the method+path key. */
+    requestUrl: (key: string) => {
+      const match = fetch.mock.calls.find(([input]) => {
+        const request = input as Request
+        return `${request.method} ${new URL(request.url).pathname}` === key
+      })
+      return match ? new URL((match[0] as Request).url) : undefined
+    },
   }
 }
 

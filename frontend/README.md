@@ -101,7 +101,7 @@ npm run build
 
 ## End to end check
 
-`npm run e2e` runs the whole flow in Chrome against the real backend: sign in, submit the demo case, investigate, open every report tab and save a review. A second test checks that a rejected case and a duplicate are explained. It's also the check to run before a demo.
+`npm run e2e` runs the whole flow in Chrome against the real backend: sign in, submit the demo case, investigate, open every report tab and save a review. A second test checks that a rejected case and a duplicate are explained. It's also the check to run before a demo, and the `e2e` job of the frontend workflow runs it on every PR and on `main`, with no Gemini key. When it fails there, the Playwright traces are uploaded as the `e2e-traces` artifact.
 
 It uses the Chrome installed on your laptop, so there's no browser to download. If the backend and `npm run dev` are already running it uses them. If not, it starts both, with the backend on a throwaway database so test cases never end up in `data/`. Set up the backend venv first, as in step 1. `SOC_PYTHON` works here too. A backend started this way only gets your Gemini key if you loaded `.env` in that terminal first, otherwise Gemini shows an error there. The test accepts that, it only checks that the screens work.
 

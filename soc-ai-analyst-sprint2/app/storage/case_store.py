@@ -50,7 +50,8 @@ class CaseStore:
             connection.execute(
                 "CREATE TABLE IF NOT EXISTS analysis_jobs ("
                 "case_id TEXT PRIMARY KEY, status TEXT NOT NULL, "
-                "error TEXT, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"
+                "error TEXT, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, "
+                "language TEXT)"
             )
             connection.execute(
                 "CREATE TABLE IF NOT EXISTS chat_messages ("
@@ -83,6 +84,12 @@ class CaseStore:
                     "UPDATE cases SET created_at = ? WHERE created_at IS NULL",
                     (datetime.now(timezone.utc).isoformat(),),
                 )
+            job_columns = {
+                row[1]
+                for row in connection.execute("PRAGMA table_info(analysis_jobs)")
+            }
+            if "language" not in job_columns:
+                connection.execute("ALTER TABLE analysis_jobs ADD COLUMN language TEXT")
             connection.execute(
                 "CREATE TABLE IF NOT EXISTS investigations ("
                 "case_id TEXT PRIMARY KEY, result TEXT NOT NULL)"
@@ -116,7 +123,10 @@ class CaseStore:
                 )
 
     def create(
-        self, case: IncidentCase, id_factory: Callable[[], UUID]
+        self,
+        case: IncidentCase,
+        id_factory: Callable[[], UUID],
+        language: str | None = None,
     ) -> AcceptedCase:
         with closing(sqlite3.connect(self.path)) as connection, connection:
             # Serialize creators before checking uniqueness and allocating an ID.
@@ -149,8 +159,9 @@ class CaseStore:
                 ),
             )
             connection.execute(
-                "INSERT INTO analysis_jobs (case_id, status) VALUES (?, 'queued')",
-                (str(record.case_id),),
+                "INSERT INTO analysis_jobs (case_id, status, language) "
+                "VALUES (?, 'queued', ?)",
+                (str(record.case_id), language),
             )
         return record
 
@@ -346,6 +357,13 @@ class CaseStore:
                 "ORDER BY updated_at, rowid LIMIT 1"
             ).fetchone()
         return UUID(row[0]) if row else None
+
+    def job_language(self, case_id: UUID) -> str | None:
+        with closing(sqlite3.connect(self.path)) as connection:
+            row = connection.execute(
+                "SELECT language FROM analysis_jobs WHERE case_id = ?", (str(case_id),)
+            ).fetchone()
+        return row[0] if row else None
 
     def messages(self, case_id: UUID) -> list[dict]:
         with closing(sqlite3.connect(self.path)) as connection:

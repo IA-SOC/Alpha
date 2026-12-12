@@ -32,7 +32,7 @@ function TechniqueCard({ technique }: { technique: AttackTechnique }) {
           <h2 className="text-base">
             {technique.technique_id && <code className="mr-2 font-mono text-[15px]">{technique.technique_id}</code>} {technique.technique_name}
           </h2>
-          <p className="mt-0.5 text-sm text-muted">{technique.tactic ?? t('report.mitre.noTactic')}</p>
+          <p className={`mt-0.5 text-sm ${technique.tactic ? 'text-rules-ink' : 'text-muted'}`}>{technique.tactic ?? t('report.mitre.noTactic')}</p>
         </div>
         <p className="text-sm">
           <span className="sr-only">{t('report.mitre.status')} </span>

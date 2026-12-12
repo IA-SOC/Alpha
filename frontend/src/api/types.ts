@@ -1,3 +1,4 @@
+import type { Language } from '../i18n'
 import type { CorrelationResult } from './generated/correlation'
 import type { components } from './generated/intake'
 import type { SOCInvestigationReport } from './generated/report'
@@ -8,10 +9,40 @@ export type IncidentCase = Schemas['IncidentCase']
 export type AcceptedCase = Schemas['AcceptedCaseResponse']
 export type ValidationIssue = Schemas['ValidationIssue']
 export type ReviewDecision = Schemas['ReviewDecision']
+export type AnalystInstruction = Schemas['AnalystInstruction']
 export type CaseListItem = Schemas['CaseListItem']
 export type CaseStatus = Schemas['CaseStatusUpdate']['status']
 
-export type Report = SOCInvestigationReport & { model_review?: ModelReview | null }
+export interface ReportClaim {
+  text: string
+  report_paths: string[]
+}
+
+export interface ReportAudienceSections {
+  formatter_version: string
+  language: string
+  technical: {
+    title: string
+    findings: ReportClaim[]
+    data: Record<string, unknown>
+    report_paths: string[]
+  }
+  non_technical: {
+    title: string
+    brief: ReportClaim[]
+    observations: ReportClaim[]
+    hypotheses: ReportClaim[]
+    potential_impact: ReportClaim[]
+    proposed_actions: ReportClaim[]
+    limitations: ReportClaim[]
+    review: ReportClaim
+  }
+}
+
+export type Report = SOCInvestigationReport & {
+  model_review?: ModelReview | null
+  audience_sections?: ReportAudienceSections
+}
 export type Hypothesis = Report['hypotheses'][number]
 export type AttackTechnique = Report['attack_mapping'][number]
 export type TimelineEntry = Report['timeline'][number]
@@ -29,6 +60,9 @@ export interface StoredCase {
 export interface Investigation {
   case_id: string
   run_id: string
+  revision?: number
+  instruction_history?: InstructionHistoryEntry[]
+  language?: Language | null
   status: 'pending_review' | 'validated' | 'corrected' | 'rejected'
   correlation: Correlation
   investigation_context: Record<string, unknown>
@@ -36,6 +70,16 @@ export interface Investigation {
   report_markdown: string
   validation: { ok: boolean; returncode: number; output: string; traceability_ok: boolean }
   audit_log: { phase: number; node: string; finished_at: string; duration_ms: number; detail: string }[]
+}
+
+export interface InstructionHistoryEntry {
+  analyst_id: string
+  instruction: string
+  context?: string | null
+  feedback?: string | null
+  revision: number
+  run_id: string
+  recorded_at: string
 }
 
 // GET /cases/{id}/analysis-status, from app/api/routes/investigations.py. Another plain dict.

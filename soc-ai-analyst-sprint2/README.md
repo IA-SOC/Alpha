@@ -40,9 +40,50 @@ timeout o conexión. Cada modelo recibe
 dos reintentos por defecto (`GEMINI_RETRY_ATTEMPTS=2`), sin reintentos internos
 del SDK. `GEMINI_THINKING_LEVEL` acepta `minimal`, `low`, `medium` o `high`
 (por defecto); `LLM_TIMEOUT_SECONDS` usa 90 por defecto para toda la revisión.
+
+Intentos acotados: `LLM_TIMEOUT_SECONDS` se reparte en partes iguales entre los
+modelos, y cada modelo fija su parte cuando empieza. Los reintentos de un fallo
+rápido (503, 429, 5xx, conexión) reutilizan lo que queda de esa parte; un 504 (el
+modelo no respondió a tiempo) y una respuesta inválida pasan directamente al
+siguiente modelo, y un intento colgado solo gasta su propia parte. El último
+modelo recibe todo el tiempo restante. Si el plazo total se agota, la revisión
+termina en `error` con todos los intentos registrados; nunca se presenta como una
+opinión de Gemini. Con modelos completos que tardan 75 a 80 s bajo carga, un
+plazo de 90 s deja solo 45 s al primero de dos modelos: use 240 s (como la demo).
+Los modelos `*-flash-lite` responden en menos de un segundo pero dan opiniones
+menos detalladas; si se añaden como último respaldo, `attempts` y
+`fallback_reason` dejan constancia de que respondió un modelo distinto al principal.
+
 La revisión no altera hipótesis, confianza, técnicas ni acciones; se añade como
 `model_review`. El MCP local `guard` reduce, sanea y valida los datos y citas
 antes y después de la llamada al proveedor.
+
+## Idioma por petición (#187, #213)
+
+El idioma del texto que genera el agente (resumen, hipótesis, limitaciones,
+secciones por audiencia, Markdown, instrucciones al modelo y respuestas del chat)
+se elige por petición con el parámetro de consulta opcional `language=en|es` en
+`POST /cases`, `POST /cases/{id}/investigate`, `POST /cases/{id}/instructions` y
+`POST /cases/{id}/messages`. El cuerpo del caso (entrada v1.0) no cambia. Un valor
+distinto de `en` o `es` devuelve 422.
+
+- **Sin parámetro:** un caso nuevo usa `REPORT_LANGUAGE` (por defecto `es`); una
+  reinvestigación, una instrucción o un mensaje usan el idioma del resultado
+  guardado, para no cambiar de idioma sin que se pida.
+- **Se guarda con el resultado:** el campo `language` de la investigación (y de
+  cada revisión) es el idioma en que se generó. Los datos anteriores no lo tienen y
+  se tratan como el valor por defecto del servidor.
+- **Leer, exportar y revisar no reescriben:** `GET .../investigation`, `.../report`,
+  `.../export`, `.../export/pdf` y `POST .../review` devuelven o regeneran las
+  secciones en el idioma guardado. Para cambiar el idioma de un informe hay que
+  reinvestigar con `language`, lo que crea una revisión nueva.
+- **Texto original intacto:** las palabras de las alertas, los ID y los valores de
+  protocolo (niveles de confianza, estados) no se traducen.
+- **Aislamiento:** el idioma vive en un `ContextVar` (`core/i18n.py`) y se pasa a
+  los servidores MCP de cada ejecución, de modo que dos peticiones simultáneas en
+  idiomas distintos no se mezclan. Los casos aceptados con `language` guardan el
+  idioma en su trabajo de análisis (`analysis_jobs.language`), también tras un
+  reinicio. El PDF usa etiquetas fijas en inglés.
 
 ## Contexto almacenado de solo lectura (US18)
 

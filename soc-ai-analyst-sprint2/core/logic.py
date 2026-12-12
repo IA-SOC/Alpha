@@ -78,36 +78,57 @@ TACTIC_TO_STAGE = {
 
 _ACTIONS_BY_TACTIC = {
     "Credential Access": [
-        ("Forzar rotación de credenciales de las cuentas involucradas",
-         "Require password changes for the accounts involved"),
-        ("Habilitar/reforzar MFA en los hosts afectados",
-         "Enable or strengthen multi-factor authentication on the systems involved"),
+        (
+            "Forzar rotación de credenciales de las cuentas involucradas",
+            "Require password changes for the accounts involved",
+        ),
+        (
+            "Habilitar/reforzar MFA en los hosts afectados",
+            "Enable or strengthen multi-factor authentication on the systems involved",
+        ),
     ],
     "Lateral Movement": [
-        ("Aislar los hosts involucrados de la red",
-         "Isolate the systems involved from the network"),
-        ("Revisar reglas de segmentación entre los hosts afectados",
-         "Review network segmentation rules between the systems involved"),
+        (
+            "Aislar los hosts involucrados de la red",
+            "Isolate the systems involved from the network",
+        ),
+        (
+            "Revisar reglas de segmentación entre los hosts afectados",
+            "Review network segmentation rules between the systems involved",
+        ),
     ],
     "Initial Access": [
-        ("Bloquear el vector de entrada identificado (IP, dominio o archivo)",
-         "Block the identified entry vector (IP address, domain, or file)"),
+        (
+            "Bloquear el vector de entrada identificado (IP, dominio o archivo)",
+            "Block the identified entry vector (IP address, domain, or file)",
+        ),
     ],
     "Execution": [
-        ("Revisar y deshabilitar los servicios creados recientemente en los hosts afectados",
-         "Review and disable recently created services on the systems involved"),
+        (
+            "Revisar y deshabilitar los servicios creados recientemente en los hosts "
+            "afectados",
+            "Review and disable recently created services on the systems involved",
+        ),
     ],
     "Exfiltration": [
-        ("Bloquear las conexiones salientes hacia los destinos identificados",
-         "Block outbound connections to the identified destinations"),
-        ("Notificar al equipo de respuesta a incidentes de exfiltración",
-         "Notify the incident response team about suspected data exfiltration"),
+        (
+            "Bloquear las conexiones salientes hacia los destinos identificados",
+            "Block outbound connections to the identified destinations",
+        ),
+        (
+            "Notificar al equipo de respuesta a incidentes de exfiltración",
+            "Notify the incident response team about suspected data exfiltration",
+        ),
     ],
     "Impact": [
-        ("Aislar inmediatamente los hosts afectados",
-         "Immediately isolate the affected systems"),
-        ("Verificar integridad de backups antes de cualquier restauración",
-         "Verify backup integrity before any restoration"),
+        (
+            "Aislar inmediatamente los hosts afectados",
+            "Immediately isolate the affected systems",
+        ),
+        (
+            "Verificar integridad de backups antes de cualquier restauración",
+            "Verify backup integrity before any restoration",
+        ),
     ],
 }
 
@@ -126,8 +147,15 @@ class _LocalizedActions(dict):
 
 ACTIONS_BY_TACTIC = _LocalizedActions(_ACTIONS_BY_TACTIC)
 
-TACTIC_ORDER = ["Initial Access", "Execution", "Credential Access", "Lateral Movement",
-                "Persistence", "Exfiltration", "Impact"]
+TACTIC_ORDER = [
+    "Initial Access",
+    "Execution",
+    "Credential Access",
+    "Lateral Movement",
+    "Persistence",
+    "Exfiltration",
+    "Impact",
+]
 
 
 def _alert_signals(alert: Dict[str, Any]) -> List[str]:
@@ -161,13 +189,19 @@ def map_alerts_to_mitre(alerts: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
             candidates = [{**t, "source": SOURCE_WAZUH} for t in native]
         else:
             signals = _alert_signals(alert)
-            candidates = [{**rule, "source": SOURCE_CATALOG} for rule in RULES
-                          if any(p in s for p in rule["match_any"] for s in signals)]
+            candidates = [
+                {**rule, "source": SOURCE_CATALOG}
+                for rule in RULES
+                if any(p in s for p in rule["match_any"] for s in signals)
+            ]
         for item in candidates:
             evidence_by_technique[item["technique_id"]].append(alert["id"])
             source_by_technique[item["technique_id"]][alert["id"]] = item["source"]
             # Wazuh gana si la misma técnica llega por las dos vías.
-            if item["technique_id"] not in info_by_technique or item["source"] == SOURCE_WAZUH:
+            if (
+                item["technique_id"] not in info_by_technique
+                or item["source"] == SOURCE_WAZUH
+            ):
                 info_by_technique[item["technique_id"]] = item
 
     mappings = []
@@ -176,16 +210,20 @@ def map_alerts_to_mitre(alerts: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         alert_sources = source_by_technique[technique_id]
         sources = set(alert_sources.values())
         confidence = min(0.5 + 0.15 * len(alert_ids), 0.95)
-        mappings.append({
-            "technique_id": technique_id,
-            "technique_name": rule["technique_name"],
-            "tactic": rule["tactic"],
-            "supporting_alert_ids": list(dict.fromkeys(alert_ids)),
-            "confidence": round(confidence, 2),
-            "mapping_source": next(iter(sources)) if len(sources) == 1 else SOURCE_MIXED,
-            "alert_mapping_sources": alert_sources,
-            "ambiguous": rule.get("ambiguous", False),
-        })
+        mappings.append(
+            {
+                "technique_id": technique_id,
+                "technique_name": rule["technique_name"],
+                "tactic": rule["tactic"],
+                "supporting_alert_ids": list(dict.fromkeys(alert_ids)),
+                "confidence": round(confidence, 2),
+                "mapping_source": next(iter(sources))
+                if len(sources) == 1
+                else SOURCE_MIXED,
+                "alert_mapping_sources": alert_sources,
+                "ambiguous": rule.get("ambiguous", False),
+            }
+        )
 
     return sorted(mappings, key=lambda m: m["confidence"], reverse=True)
 
@@ -199,7 +237,9 @@ def _utc_instant(timestamp: Any) -> Optional[datetime]:
     return parsed if parsed.tzinfo else None
 
 
-def build_timeline(alerts: List[Dict[str, Any]], mappings: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def build_timeline(
+    alerts: List[Dict[str, Any]], mappings: List[Dict[str, Any]]
+) -> List[Dict[str, Any]]:
     """Alertas + mapeo MITRE -> línea de tiempo con etapa por evento.
 
     Los eventos con hora UTC utilizable van primero, por instante (empates en
@@ -210,8 +250,10 @@ def build_timeline(alerts: List[Dict[str, Any]], mappings: List[Dict[str, Any]])
         for alert_id in mapping["supporting_alert_ids"]:
             alert_to_tactic.setdefault(alert_id, mapping["tactic"])
 
-    dated = sorted((a for a in alerts if _utc_instant(a["timestamp"])),
-                   key=lambda a: _utc_instant(a["timestamp"]))
+    dated = sorted(
+        (a for a in alerts if _utc_instant(a["timestamp"])),
+        key=lambda a: _utc_instant(a["timestamp"]),
+    )
     undated = [a for a in alerts if not _utc_instant(a["timestamp"])]
 
     events = []
@@ -222,14 +264,18 @@ def build_timeline(alerts: List[Dict[str, Any]], mappings: List[Dict[str, Any]])
         if alert.get("host"):
             description += tr(f" en host {alert['host']}", f" on host {alert['host']}")
         if alert.get("user"):
-            description += tr(f" (usuario: {alert['user']})", f" (user: {alert['user']})")
+            description += tr(
+                f" (usuario: {alert['user']})", f" (user: {alert['user']})"
+            )
 
-        events.append({
-            "alert_id": alert["id"],
-            "timestamp": alert["timestamp"],
-            "description": description,
-            "stage": stage,
-        })
+        events.append(
+            {
+                "alert_id": alert["id"],
+                "timestamp": alert["timestamp"],
+                "description": description,
+                "stage": stage,
+            }
+        )
 
     return events
 
@@ -239,7 +285,8 @@ def generate_hypothesis(mappings: List[Dict[str, Any]]) -> Dict[str, Any]:
     if not mappings:
         return {
             "summary": tr(
-                "No se detectaron patrones que coincidan con técnicas MITRE ATT&CK conocidas.",
+                "No se detectaron patrones que coincidan con técnicas MITRE ATT&CK "
+                "conocidas.",
                 "No patterns matching known MITRE ATT&CK techniques were detected.",
             ),
             "mitre_techniques": [],
@@ -249,7 +296,9 @@ def generate_hypothesis(mappings: List[Dict[str, Any]]) -> Dict[str, Any]:
 
     ordered = sorted(
         mappings,
-        key=lambda m: TACTIC_ORDER.index(m["tactic"]) if m["tactic"] in TACTIC_ORDER else 99,
+        key=lambda m: (
+            TACTIC_ORDER.index(m["tactic"]) if m["tactic"] in TACTIC_ORDER else 99
+        ),
     )
     steps = [
         tr(
@@ -258,7 +307,11 @@ def generate_hypothesis(mappings: List[Dict[str, Any]]) -> Dict[str, Any]:
         )
         for m in ordered
     ]
-    summary = tr("Secuencia de ataque sugerida: ", "Suggested attack sequence: ") + " → ".join(steps) + "."
+    summary = (
+        tr("Secuencia de ataque sugerida: ", "Suggested attack sequence: ")
+        + " → ".join(steps)
+        + "."
+    )
 
     all_evidence = sorted({aid for m in mappings for aid in m["supporting_alert_ids"]})
     confidence = round(sum(m["confidence"] for m in mappings) / len(mappings), 2)
@@ -271,7 +324,9 @@ def generate_hypothesis(mappings: List[Dict[str, Any]]) -> Dict[str, Any]:
     }
 
 
-def _blast_radius(alerts_by_id: Dict[str, Dict[str, Any]], evidence_alert_ids: List[str]) -> List[str]:
+def _blast_radius(
+    alerts_by_id: Dict[str, Dict[str, Any]], evidence_alert_ids: List[str]
+) -> List[str]:
     hosts, users = set(), set()
     for alert_id in evidence_alert_ids:
         alert = alerts_by_id.get(alert_id)
@@ -293,18 +348,18 @@ def _recommended_actions(hypothesis: Dict[str, Any]) -> List[str]:
     return actions
 
 
-def generate_report(case: Dict[str, Any], timeline: List[Dict[str, Any]],
-                     hypothesis: Dict[str, Any]) -> Dict[str, Any]:
+def generate_report(
+    case: Dict[str, Any], timeline: List[Dict[str, Any]], hypothesis: Dict[str, Any]
+) -> Dict[str, Any]:
     """Ensambla el reporte final de incidente."""
     alerts_by_id = {a["id"]: a for a in case["alerts"]}
 
-    case_summary = (
-        tr(
-            f"Caso {case['case_id']}: {len(case['alerts'])} alertas correlacionadas analizadas. "
-            f"Confianza de la hipótesis principal: {hypothesis['confidence']:.0%}.",
-            f"Case {case['case_id']}: {len(case['alerts'])} correlated alerts analyzed. "
-            f"Top hypothesis confidence: {hypothesis['confidence']:.0%}.",
-        )
+    case_summary = tr(
+        f"Caso {case['case_id']}: {len(case['alerts'])} alertas correlacionadas "
+        f"analizadas. "
+        f"Confianza de la hipótesis principal: {hypothesis['confidence']:.0%}.",
+        f"Case {case['case_id']}: {len(case['alerts'])} correlated alerts analyzed. "
+        f"Top hypothesis confidence: {hypothesis['confidence']:.0%}.",
     )
 
     return {

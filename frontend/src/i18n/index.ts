@@ -7,6 +7,12 @@ import es from './locales/es.json'
 export const languages = ['en', 'es'] as const
 export type Language = (typeof languages)[number]
 
+/** The current UI language as an `en | es` value the backend accepts. */
+export function reportLanguage(): Language {
+  const resolved = i18n.resolvedLanguage
+  return languages.find((language) => language === resolved) ?? 'es'
+}
+
 const storageKey = 'soc.language'
 
 function storedLanguage(): Language {

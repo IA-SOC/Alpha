@@ -7,23 +7,69 @@ import { textActionClass } from '../../../ui/buttons'
 import { formatValue } from './format'
 import { resolvePointer, sameValue } from './pointer'
 import { useSubmittedCase } from './submittedCase'
+import type { ChipTone } from './tone'
 
-export function Panel({ title, children, className = '' }: { title: ReactNode; children: ReactNode; className?: string }) {
+export function Panel({
+  title,
+  source,
+  children,
+  className = '',
+}: {
+  title: ReactNode
+  source?: Source
+  children: ReactNode
+  className?: string
+}) {
   return (
     <section className={`rounded-2xl bg-surface p-5 ${className}`}>
-      <h2 className="text-base">{title}</h2>
+      <PanelHeading source={source}>
+        <h2 className="text-base">{title}</h2>
+      </PanelHeading>
       {children}
     </section>
   )
 }
+
+export type Source = 'rules' | 'gemini'
+
+// The tag sits next to the heading, not inside it, so the heading's name stays the same.
+export function PanelHeading({ source, children }: { source?: Source; children: ReactNode }) {
+  if (!source) return <>{children}</>
+  return (
+    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+      {children}
+      <SourceTag source={source} />
+    </div>
+  )
+}
+
+// Says who produced a block: blue for the rules engine, purple for Gemini.
+export function SourceTag({ source }: { source: Source }) {
+  const { t } = useTranslation()
+  return <Chip tone={source === 'gemini' ? 'ai' : 'rules'}>{t(`report.source.${source}`)}</Chip>
+}
+
+const chipTones: Record<ChipTone, string> = {
+  neutral: 'bg-ground',
+  ai: 'bg-ai text-aligo-blanco',
+  rules: 'bg-rules text-aligo-blanco',
+  urgent: 'bg-aligo-rojo-oscuro text-aligo-blanco',
+  high: 'bg-aligo-rojo-oscuro text-aligo-blanco',
+  medium: 'bg-state-warn text-aligo-negro',
+}
+
 
 // A grey dash or a sentence for what is missing, so an empty block keeps its frame.
 export function Empty({ children }: { children: ReactNode }) {
   return <p className="mt-2 text-sm text-muted">{children}</p>
 }
 
-export function Chip({ children }: { children: ReactNode }) {
-  return <span className="inline-flex flex-none items-center whitespace-nowrap rounded bg-ground px-1.5 text-xs font-medium">{children}</span>
+export function Chip({ children, tone = 'neutral' }: { children: ReactNode; tone?: ChipTone }) {
+  return (
+    <span className={`inline-flex flex-none items-center whitespace-nowrap rounded px-1.5 text-xs font-medium ${chipTones[tone]}`}>
+      {children}
+    </span>
+  )
 }
 
 // Every alert ID opens that alert on the Evidence tab, with the fields the report read from it.

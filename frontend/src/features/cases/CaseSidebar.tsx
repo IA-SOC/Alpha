@@ -61,8 +61,9 @@ export function CaseSidebar() {
                 aria-current={selected ? 'page' : undefined}
                 className={`block rounded-lg px-2 py-2 ${selected ? 'bg-surface' : 'hover:bg-surface'}`}
               >
-                <span className={`block truncate text-sm font-medium ${item.status === 'closed' ? 'text-muted' : ''}`}>
-                  {item.submitted_case_id}
+                <span className={`flex items-center gap-2 text-sm font-medium ${item.status === 'closed' ? 'text-muted' : ''}`}>
+                  <span aria-hidden className={`size-2 flex-none rounded-full ${item.status === 'closed' ? 'bg-control' : 'bg-rules-line'}`} />
+                  <span className="truncate">{item.submitted_case_id}</span>
                 </span>
                 <span className="mt-0.5 block truncate text-xs text-muted">
                   {item.status === 'closed' ? `${t('cases.sidebar.closedMark')}, ` : ''}

@@ -10,11 +10,14 @@ import type {
   ModelReview,
   ModelReviewItem,
   ModelSuggestedAction,
+  ReportAudienceSections,
 } from '../../../api/types'
 import { textActionClass } from '../../../ui/buttons'
 import { formatJobTime, isWorking } from '../analysis'
 import { asEvidence } from './extras'
-import { AlertIds, Chip, Empty, EvidenceList, Panel, TextList } from './parts'
+import { modelReviewFailure } from './modelReviewFailure'
+import { AlertIds, Chip, Empty, EvidenceList, Panel, PanelHeading, TextList } from './parts'
+import { priorityTone } from './tone'
 
 interface AgentTabProps {
   investigation: Investigation
@@ -31,23 +34,88 @@ export function AgentTab({ investigation, analysis }: AgentTabProps) {
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
       <div className="space-y-6">
-        <Panel title={t('report.summary.title')}>
-          <p className="mt-2 text-base">{report.executive_summary}</p>
-          <p className="mt-3 text-sm text-muted">
-            {t('report.agent.counts', {
-              hypotheses: t('report.agent.hypotheses', { count: report.hypotheses.length }),
-              techniques: t('report.agent.techniques', { count: report.attack_mapping.length }),
-              actions: t('report.agent.actions', { count: report.recommended_actions.length }),
-            })}{' '}
-            <Link to={{ search: '?tab=summary' }} className={textActionClass}>
-              {t('report.agent.openSummary')}
-            </Link>
-          </p>
-        </Panel>
+        {report.audience_sections ? (
+          <AudienceReport audiences={report.audience_sections} />
+        ) : (
+          <Panel title={t('report.summary.title')} source="rules">
+            <p className="mt-2 text-base">{report.executive_summary}</p>
+            <p className="mt-3 text-sm text-muted">
+              {t('report.agent.counts', {
+                hypotheses: t('report.agent.hypotheses', { count: report.hypotheses.length }),
+                techniques: t('report.agent.techniques', { count: report.attack_mapping.length }),
+                actions: t('report.agent.actions', { count: report.recommended_actions.length }),
+              })}{' '}
+              <Link to={{ search: '?tab=summary' }} className={textActionClass}>
+                {t('report.agent.openSummary')}
+              </Link>
+            </p>
+          </Panel>
+        )}
         <SecondOpinion review={review} hypotheses={report.hypotheses} />
       </div>
       <Processing analysis={analysis} review={review} />
     </div>
+  )
+}
+
+function AudienceReport({ audiences }: { audiences: ReportAudienceSections }) {
+  const { t } = useTranslation()
+  const management = audiences.non_technical
+
+  return (
+    <div className="space-y-6">
+      <Panel title={t('report.audiences.technical')} source="rules">
+        {audiences.technical.findings.length > 0 ? (
+          <ul className="divide-y divide-control">
+            {audiences.technical.findings.map((finding, index) => (
+              <li key={`${finding.report_paths.join(':')}-${index}`} className="py-3">
+                <p className="text-sm">{finding.text}</p>
+                {finding.report_paths.length > 0 && (
+                  <p className="mt-1 text-xs text-muted">
+                    {t('report.audiences.sourcePaths')}{' '}
+                    {finding.report_paths.map((path) => (
+                      <code key={path} className="mr-2 font-mono text-[13px] break-all">{path}</code>
+                    ))}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <Empty>{t('report.audiences.noTechnicalFindings')}</Empty>
+        )}
+        <Link to={{ search: '?tab=summary' }} className={`mt-3 inline-block ${textActionClass}`}>
+          {t('report.audiences.fullTechnical')}
+        </Link>
+      </Panel>
+
+      <Panel title={t('report.audiences.management')} source="rules">
+        <AudienceClaimGroup title={t('report.audiences.brief')} claims={management.brief} />
+        <AudienceClaimGroup title={t('report.audiences.observations')} claims={management.observations} />
+        <AudienceClaimGroup title={t('report.audiences.hypotheses')} claims={management.hypotheses} />
+        <AudienceClaimGroup title={t('report.audiences.impact')} claims={management.potential_impact} />
+        <AudienceClaimGroup title={t('report.audiences.actions')} claims={management.proposed_actions} />
+        <AudienceClaimGroup title={t('report.audiences.limitations')} claims={management.limitations} />
+        <AudienceClaimGroup title={t('report.audiences.review')} claims={[management.review]} />
+      </Panel>
+    </div>
+  )
+}
+
+function AudienceClaimGroup({ title, claims }: { title: string; claims: ReportAudienceSections['non_technical']['brief'] }) {
+  const { t } = useTranslation()
+
+  return (
+    <section className="mt-4 first:mt-2">
+      <h3 className="text-sm font-medium">{title}</h3>
+      {claims.length > 0 ? (
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm marker:text-muted">
+          {claims.map((claim, index) => <li key={`${title}-${index}`}>{claim.text}</li>)}
+        </ul>
+      ) : (
+        <Empty>{t('report.audiences.none')}</Empty>
+      )}
+    </section>
   )
 }
 
@@ -60,10 +128,12 @@ function SecondOpinion({ review, hypotheses }: { review?: ModelReview; hypothese
     body = (
       <div className="mt-3 border-l-4 border-state-warn pl-4">
         <p className="text-sm">{t('report.modelReviewUnavailable')}</p>
+        <p className="mt-1 text-sm">{t(`report.agent.failure.${modelReviewFailure(review)}`)}</p>
         {review.error && (
-          <p className="mt-1 text-sm text-muted">
-            {t('report.agent.reason')} <code className="font-mono text-[13px] break-all">{review.error}</code>
-          </p>
+          <details className="mt-2 text-sm text-muted">
+            <summary className="cursor-pointer">{t('report.agent.technicalDetail')}</summary>
+            <code className="mt-1 block font-mono text-[13px] break-all">{review.error}</code>
+          </details>
         )}
       </div>
     )
@@ -136,9 +206,11 @@ function SecondOpinion({ review, hypotheses }: { review?: ModelReview; hypothese
 
   return (
     <section aria-labelledby="opinion-title" className="rounded-2xl bg-surface p-5">
-      <h2 id="opinion-title" className="text-base">
-        {t('report.agent.opinionTitle')}
-      </h2>
+      <PanelHeading source="gemini">
+        <h2 id="opinion-title" className="text-base">
+          {t('report.agent.opinionTitle')}
+        </h2>
+      </PanelHeading>
       <p className="mt-1 text-sm text-muted">{t('report.agent.opinionIntro')}</p>
       {body}
     </section>
@@ -149,7 +221,7 @@ function InitialAssessmentCard({ initial }: { initial: NonNullable<ModelReview['
   const { t } = useTranslation()
 
   return (
-    <article className="mt-4 rounded-xl border border-control p-4">
+    <article className="mt-4 rounded-xl border border-ai-line p-4">
       <h3 className="text-sm font-medium">{t('report.agent.initialAssessment')}</h3>
       <p className="mt-2 text-sm">{initial.assessment}</p>
       {initial.gaps && initial.gaps.length > 0 ? (
@@ -184,13 +256,13 @@ function OpinionCard({ item, hypothesis }: { item: ModelReviewItem; hypothesis?:
   const loose = item.cited_alert_ids.filter((id) => !shown.has(id))
 
   return (
-    <article className="rounded-xl border border-control p-4">
+    <article className="rounded-xl border border-ai-line p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
         <h3 className="text-sm font-medium">
           <span className="tabular-nums text-muted">{item.rank}.</span>{' '}
           {hypothesis?.statement ?? t('report.agent.unknownHypothesis')}
         </h3>
-        <Chip>{t(`report.agent.assessment.${item.assessment}`)}</Chip>
+        <Chip tone="ai">{t(`report.agent.assessment.${item.assessment}`)}</Chip>
       </div>
       <p className="mt-2 text-sm">{item.explanation}</p>
       <h4 className="mt-4 text-xs text-muted">{t('report.agent.cited', { count: item.cited_alert_ids.length })}</h4>
@@ -208,11 +280,11 @@ function SuggestedActionCard({ item }: { item: ModelSuggestedAction }) {
   const { t } = useTranslation()
 
   return (
-    <article className="rounded-xl border border-control p-4">
+    <article className="rounded-xl border border-ai-line p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
         <h4 className="text-sm font-bold">{item.action}</h4>
         <div className="flex flex-wrap items-center gap-1.5">
-          <Chip>{t(`report.agent.priority.${item.priority}`)}</Chip>
+          <Chip tone={priorityTone(item.priority)}>{t(`report.agent.priority.${item.priority}`)}</Chip>
           {item.requires_human_approval && <Chip>{t('report.agent.needsApproval')}</Chip>}
         </div>
       </div>
@@ -233,10 +305,10 @@ function CandidateHypothesisCard({ item }: { item: ModelCandidateHypothesis }) {
   const { t } = useTranslation()
 
   return (
-    <article className="rounded-xl border border-control p-4">
+    <article className="rounded-xl border border-ai-line p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
         <h4 className="text-sm font-medium">{item.statement}</h4>
-        <Chip>{t('report.agent.candidate')}</Chip>
+        <Chip tone="ai">{t('report.agent.candidate')}</Chip>
       </div>
       <p className="mt-2 text-sm">{item.rationale}</p>
       {item.cited_alert_ids && item.cited_alert_ids.length > 0 ? (

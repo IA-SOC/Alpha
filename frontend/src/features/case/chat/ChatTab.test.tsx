@@ -55,8 +55,9 @@ function open(messages: () => Answer, extra: Record<string, Answer | (() => Answ
 
 const history = (...messages: ChatMessage[]) => () => json(200, { case_id: caseId, messages })
 
-afterEach(() => {
+afterEach(async () => {
   vi.unstubAllGlobals()
+  await i18n.changeLanguage('en')
 })
 
 describe('Case chat', () => {
@@ -70,6 +71,19 @@ describe('Case chat', () => {
     expect(within(answered).getByText('Gemini')).toBeInTheDocument()
     expect(within(answered).getByText(/Only two failures are recorded\.\s+That is weak/)).toBeInTheDocument()
     expect(within(answered).getByRole('button', { name: 'Inspect Alert wazuh-auth-002' })).toBeInTheDocument()
+  })
+
+  it('marks Gemini’s answers in purple and leaves the analyst’s questions plain', async () => {
+    open(history(question, reply))
+
+    const thread = await screen.findByRole('list', { name: 'Conversation' })
+    const [asked, answered] = within(thread).getAllByRole('article')
+    expect(answered).toHaveClass('border-ai-line')
+    expect(within(answered).getByText('Gemini')).toHaveClass('text-ai-ink')
+    expect(asked).not.toHaveClass('border-ai-line')
+    expect(within(asked).getByText('Test Analyst')).not.toHaveClass('text-ai-ink')
+    const chat = screen.getByRole('region', { name: 'Ask Gemini about this case' })
+    expect(within(chat).getAllByText('Gemini')[0]).toHaveClass('bg-ai')
   })
 
   it('opens what Gemini cited, with a way to the alert on the Evidence tab', async () => {
@@ -189,6 +203,33 @@ describe('Case chat', () => {
     await user.click(await screen.findByRole('button', { name: 'What would change the conclusion of this report?' }))
 
     expect(screen.getByLabelText('Your question')).toHaveValue('What would change the conclusion of this report?')
+  })
+
+  it.each(['en', 'es'] as const)('sends language=%s with a chat message', async (language) => {
+    await i18n.changeLanguage(language)
+    const { backend } = open(history(), {
+      [`POST ${base}/messages`]: json(200, { case_id: caseId, message: reply }),
+    })
+    const user = userEvent.setup()
+
+    await user.type(await screen.findByLabelText(language === 'en' ? 'Your question' : 'Tu pregunta'), 'Check alerts')
+    await user.click(screen.getByRole('button', { name: language === 'en' ? 'Send' : 'Enviar' }))
+
+    expect(await screen.findByRole('button', { name: language === 'en' ? 'Send' : 'Enviar' })).toBeEnabled()
+    expect(backend.requestUrl(`POST ${base}/messages`)?.searchParams.get('language')).toBe(language)
+  })
+
+  it('shows the backend error and keeps the draft when chat rejects with 422', async () => {
+    open(history(), { [`POST ${base}/messages`]: json(422, { detail: 'Unsupported language' }) })
+    const user = userEvent.setup()
+
+    await user.type(await screen.findByLabelText('Your question'), 'Check alerts')
+    await user.click(screen.getByRole('button', { name: 'Send' }))
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('The backend rejected the question.')
+    expect(alert).toHaveTextContent('Unsupported language')
+    expect(screen.getByLabelText('Your question')).toHaveValue('Check alerts')
   })
 })
 

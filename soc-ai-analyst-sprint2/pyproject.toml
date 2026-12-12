@@ -15,3 +15,11 @@ line-length = 88
 
 [tool.ruff.lint]
 select = ["E", "F", "I"]
+
+[tool.ruff.lint.per-file-ignores]
+# These files put the project root on sys.path before importing project modules,
+# so they still work when started directly as scripts or MCP subprocesses.
+"agent/graph.py" = ["E402"]
+"agent/run_synthetic.py" = ["E402"]
+"servers/context_server.py" = ["E402"]
+"tests/regression/test_agent_graph.py" = ["E402"]

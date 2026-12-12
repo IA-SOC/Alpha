@@ -45,7 +45,7 @@ def test_instruction_persists_follow_up_and_rejects_stale_revision(tmp_path):
     initial = _saved_result(case_id)
     service.store.get_by_id = lambda _: object()
 
-    async def fake_run(case, guidance):
+    async def fake_run(case, guidance, language=None):
         result = deepcopy(initial)
         result["run_id"] = "follow-up-run"
         result["report"]["analyst_guidance"] = guidance

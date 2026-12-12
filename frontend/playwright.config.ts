@@ -4,8 +4,9 @@ import { join } from 'node:path'
 
 import { defineConfig } from '@playwright/test'
 
-// End to end check of the whole Alpha flow against the real backend. It runs on a laptop, not in CI,
-// and doubles as the demo check. Servers that are already up get reused, otherwise both start here.
+// End to end check of the whole Alpha flow against the real backend. It runs on a laptop and in the
+// e2e job of the frontend workflow, and doubles as the demo check. Servers that are already up get
+// reused, otherwise both start here.
 const backend = join(import.meta.dirname, '../soc-ai-analyst-sprint2')
 
 function backendPython() {
@@ -22,7 +23,7 @@ export default defineConfig({
   reporter: 'list',
   use: {
     baseURL: 'http://localhost:5173',
-    // The Chrome already installed on the laptop, so nothing extra to download.
+    // The Chrome already installed on the laptop and on the GitHub runner, so nothing extra to download.
     channel: 'chrome',
     viewport: { width: 1440, height: 1000 },
     trace: 'retain-on-failure',

@@ -7,6 +7,7 @@ from uuid import UUID
 from agent.llm import get_provider, review_timeout_seconds
 from app.schemas.chat import AnalystMessage, AssistantAnswer
 from app.services.export_redaction import redact_export
+from core import i18n
 from core.llm_guard import _safe
 
 
@@ -51,7 +52,9 @@ class ChatService:
             }
         return evidence
 
-    async def send(self, case_id: UUID, request: AnalystMessage) -> dict:
+    async def send(
+        self, case_id: UUID, request: AnalystMessage, language: str | None = None
+    ) -> dict:
         async with self.investigations.locks.setdefault(str(case_id), asyncio.Lock()):
             catalog = await asyncio.to_thread(self.evidence, case_id)
             unknown = set(request.evidence_refs) - catalog.keys()
@@ -115,14 +118,19 @@ class ChatService:
                     "Only the last 20 messages and selected evidence are sent."
                 ],
             }
+            # The requested language, else the one of the stored investigation.
+            reply_language = language or saved.get("language")
+            if reply_language:
+                context["reply_language"] = reply_language
             if len(json.dumps(context, ensure_ascii=False)) > 150000:
                 raise ValueError("Context too large; select fewer evidence references")
             provider = get_provider("gemini")
-            raw = await asyncio.wait_for(
-                asyncio.to_thread(provider.chat, context),
-                # Margin so the provider's own deadline fires first.
-                timeout=review_timeout_seconds() + 5,
-            )
+            with i18n.use_language(reply_language):
+                raw = await asyncio.wait_for(
+                    asyncio.to_thread(provider.chat, context),
+                    # Margin so the provider's own deadline fires first.
+                    timeout=review_timeout_seconds() + 5,
+                )
             try:
                 answer = AssistantAnswer.model_validate(raw)
             except Exception as exc:

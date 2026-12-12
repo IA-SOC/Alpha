@@ -2,7 +2,12 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { AnalysisStatus, Investigation, ModelReview } from '../../../api/types'
+import type {
+  AnalysisStatus,
+  Investigation,
+  ModelReview,
+  ReportAudienceSections,
+} from '../../../api/types'
 import { type Answer, fakeBackend, json, pending } from '../../../test/backend'
 import { sampleCase, sampleInvestigation } from '../../../test/fixtures'
 import { renderApp } from '../../../test/render'
@@ -42,6 +47,33 @@ function withReview(review: ModelReview | undefined, change?: (copy: Investigati
   return copy
 }
 
+function withAudienceSections(): Investigation {
+  const copy = structuredClone(sampleInvestigation)
+  const claim = (text: string, ...report_paths: string[]) => ({ text, report_paths })
+  const audienceSections: ReportAudienceSections = {
+    formatter_version: '1.0',
+    language: 'en',
+    technical: {
+      title: 'Technical findings',
+      findings: [claim('Technical hypothesis cites two alert records.', '/hypotheses/0')],
+      data: {},
+      report_paths: ['/hypotheses'],
+    },
+    non_technical: {
+      title: 'Non-technical summary',
+      brief: [claim('Management summary: review the suspicious activity.')],
+      observations: [claim('Four alerts were processed.')],
+      hypotheses: [claim('One hypothesis remains unconfirmed.')],
+      potential_impact: [claim('Potential impact is still being assessed.')],
+      proposed_actions: [claim('No action has been executed.')],
+      limitations: [claim('The report does not verify its conclusions.')],
+      review: claim('Human review is pending.', '/review'),
+    },
+  }
+  copy.report.audience_sections = audienceSections
+  return copy
+}
+
 function open(investigation: Answer | (() => Answer), analysis: Answer | (() => Answer) = status('completed'), extra = {}) {
   const backend = fakeBackend({
     [`GET ${base}`]: stored,
@@ -58,6 +90,25 @@ afterEach(() => {
 })
 
 describe('Agent analysis tab', () => {
+  it('shows backend technical findings and the non-technical summary', async () => {
+    const user = userEvent.setup()
+    const { router } = open(json(200, withAudienceSections()))
+
+    const technical = await screen.findByRole('heading', { name: 'Technical findings' })
+    const technicalPanel = technical.closest('section')!
+    expect(within(technicalPanel).getByText('Technical hypothesis cites two alert records.')).toBeInTheDocument()
+    expect(within(technicalPanel).getByText('/hypotheses/0')).toBeInTheDocument()
+
+    const management = screen.getByRole('heading', { name: 'Non-technical summary' })
+    const managementPanel = management.closest('section')!
+    expect(within(managementPanel).getByText('Management summary: review the suspicious activity.')).toBeInTheDocument()
+    expect(within(managementPanel).getByText('Potential impact is still being assessed.')).toBeInTheDocument()
+    expect(within(managementPanel).getByText('No action has been executed.')).toBeInTheDocument()
+
+    await user.click(within(technicalPanel).getByRole('link', { name: 'Read the full technical findings' }))
+    expect(router.state.location.search).toBe('?tab=summary')
+  })
+
   it('opens first, with the summary, Gemini’s remark and the evidence it cited', async () => {
     open(json(200, withReview(okReview)))
 
@@ -77,6 +128,20 @@ describe('Agent analysis tab', () => {
     expect(within(card).queryByRole('link', { name: 'Open alert ecs-auth-001 in Evidence' })).not.toBeInTheDocument()
     expect(within(card).getByText('Repeated authentication failures en web-01 (usuario demo-user)')).toBeInTheDocument()
     expect(within(panel).getByText(/1 answer from Gemini was dropped/)).toBeInTheDocument()
+  })
+
+  it('marks the rules summary in blue and everything from Gemini in purple', async () => {
+    open(json(200, withReview(okReview)))
+
+    const summary = (await screen.findByRole('heading', { name: 'What the agent found' })).closest('section')!
+    expect(within(summary).getByText('Rules engine')).toHaveClass('bg-rules')
+    expect(within(summary).queryByText('Gemini')).not.toBeInTheDocument()
+
+    const opinion = screen.getByRole('region', { name: 'Gemini’s second opinion' })
+    expect(within(opinion).getByText('Gemini')).toHaveClass('bg-ai')
+    expect(within(opinion).queryByText('Rules engine')).not.toBeInTheDocument()
+    expect(within(opinion).getByRole('article')).toHaveClass('border-ai-line')
+    expect(within(opinion).getByText('Weak')).toHaveClass('bg-ai')
   })
 
   it('shows where the processing stands and which model answered', async () => {
@@ -113,10 +178,37 @@ describe('Agent analysis tab', () => {
     open(json(200, withReview({ status: 'unavailable', provider: 'gemini', error: 'GEMINI_API_KEY es obligatoria para Gemini' })))
 
     expect(await screen.findByText(/Gemini’s second opinion could not be completed/)).toBeInTheDocument()
-    expect(screen.getByText('GEMINI_API_KEY es obligatoria para Gemini')).toBeInTheDocument()
+    expect(screen.getByText('Gemini is not set up on this server, so only the rules ran.')).toBeInTheDocument()
+    // The raw provider error is one click away, not in the default view.
+    expect(screen.getByText('GEMINI_API_KEY es obligatoria para Gemini')).not.toBeVisible()
     expect(screen.getByText(sampleInvestigation.report.executive_summary)).toBeInTheDocument()
     // The banner is for the other tabs; here the tab already says it.
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('turns a raw Gemini failure into a short reason and keeps the detail one click away', async () => {
+    const error = "ClientError: 400 INVALID_ARGUMENT. {'error': {'code': 400, 'message': 'Manually set deadline 6s is too short'}}"
+    open(
+      json(
+        200,
+        withReview({
+          status: 'error',
+          provider: 'gemini',
+          error,
+          attempts: [
+            { model: 'gemini-3.8-flash', outcome: 'http_503' },
+            { model: 'gemini-3.8-flash', outcome: 'http_400' },
+          ],
+        }),
+      ),
+    )
+
+    expect(await screen.findByText('Gemini did not answer in time.')).toBeInTheDocument()
+    const detail = screen.getByText(error)
+    expect(detail).not.toBeVisible()
+    await userEvent.click(screen.getByText('Technical detail'))
+    expect(detail).toBeVisible()
+    expect(screen.getByText(sampleInvestigation.report.executive_summary)).toBeInTheDocument()
   })
 
   it('says when the rules raised nothing for Gemini to assess', async () => {

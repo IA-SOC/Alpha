@@ -17,8 +17,11 @@ REPORTS = ROOT / "data" / "reportes_sinteticos"
 
 CASES = [
     {
-        "key": "phishing_ecs", "title": "Phishing con robo de credenciales", "family": "Phishing",
-        "input": "data/synthetic/phishing_ecs.json", "report": "phishing_ecs.json",
+        "key": "phishing_ecs",
+        "title": "Phishing con robo de credenciales",
+        "family": "Phishing",
+        "input": "data/synthetic/phishing_ecs.json",
+        "report": "phishing_ecs.json",
         "expected": [
             {"id": "T1566", "name": "Phishing"},
             {"id": "T1078", "name": "Valid Accounts (login desde otro país)"},
@@ -26,26 +29,39 @@ CASES = [
         ],
     },
     {
-        "key": "bruteforce_wazuh", "title": "Fuerza bruta SSH y respaldo legítimo", "family": "Fuerza bruta y movimiento lateral",
-        "input": "data/synthetic/bruteforce_wazuh.json", "report": "bruteforce_wazuh.json",
+        "key": "bruteforce_wazuh",
+        "title": "Fuerza bruta SSH y respaldo legítimo",
+        "family": "Fuerza bruta y movimiento lateral",
+        "input": "data/synthetic/bruteforce_wazuh.json",
+        "report": "bruteforce_wazuh.json",
         "expected": [
             {"id": "T1110", "name": "Brute Force"},
             {"id": "T1078", "name": "Valid Accounts (login exitoso tras los fallos)"},
             {"id": "T1548.003", "name": "Sudo and Sudo Caching"},
-            {"id": "T1021", "name": "Remote Services", "note": "Diseñada como ambigua: coincide con un respaldo legítimo."},
+            {
+                "id": "T1021",
+                "name": "Remote Services",
+                "note": "Diseñada como ambigua: coincide con un respaldo legítimo.",
+            },
         ],
     },
     {
-        "key": "exfiltration", "title": "Exfiltración desde servidor de archivos", "family": "Exfiltración",
-        "input": "data/synthetic/exfiltration.json", "report": "exfiltration.json",
+        "key": "exfiltration",
+        "title": "Exfiltración desde servidor de archivos",
+        "family": "Exfiltración",
+        "input": "data/synthetic/exfiltration.json",
+        "report": "exfiltration.json",
         "expected": [
             {"id": "T1560", "name": "Archive Collected Data"},
             {"id": "T1041", "name": "Exfiltration Over C2 Channel"},
         ],
     },
     {
-        "key": "pre_ransomware", "title": "Actividad previa a ransomware", "family": "Pre-ransomware",
-        "input": "data/synthetic/pre_ransomware.json", "report": "pre_ransomware.json",
+        "key": "pre_ransomware",
+        "title": "Actividad previa a ransomware",
+        "family": "Pre-ransomware",
+        "input": "data/synthetic/pre_ransomware.json",
+        "report": "pre_ransomware.json",
         "expected": [
             {"id": "T1021", "name": "Remote Services (SMB y PsExec)"},
             {"id": "T1490", "name": "Inhibit System Recovery"},
@@ -53,13 +69,19 @@ CASES = [
         ],
     },
     {
-        "key": "benign_noise", "title": "Ruido benigno", "family": "Control negativo",
-        "input": "data/synthetic/benign_noise.json", "report": "benign_noise.json",
+        "key": "benign_noise",
+        "title": "Ruido benigno",
+        "family": "Control negativo",
+        "input": "data/synthetic/benign_noise.json",
+        "report": "benign_noise.json",
         "expected": [],
     },
     {
-        "key": "sample_case_bruteforce", "title": "Caso original del scaffold", "family": "Fuerza bruta y movimiento lateral",
-        "input": "data/sample_case_bruteforce.json", "report": "sample_case_bruteforce.json",
+        "key": "sample_case_bruteforce",
+        "title": "Caso original del scaffold",
+        "family": "Fuerza bruta y movimiento lateral",
+        "input": "data/sample_case_bruteforce.json",
+        "report": "sample_case_bruteforce.json",
         "expected": [
             {"id": "T1110", "name": "Brute Force"},
             {"id": "T1078", "name": "Valid Accounts (login tras los fallos)"},
@@ -67,8 +89,11 @@ CASES = [
         ],
     },
     {
-        "key": "holdout_kerberoast", "title": "Caso nuevo: Kerberoasting, RDP y rclone", "family": "Caso de control no visto",
-        "input": "data/holdout/kerberoast_rdp_rclone_ecs.json", "report": "holdout_kerberoast.json",
+        "key": "holdout_kerberoast",
+        "title": "Caso nuevo: Kerberoasting, RDP y rclone",
+        "family": "Caso de control no visto",
+        "input": "data/holdout/kerberoast_rdp_rclone_ecs.json",
+        "report": "holdout_kerberoast.json",
         "holdout": True,
         "expected": [
             {"id": "T1059.001", "name": "PowerShell lanzado por Office"},
@@ -89,12 +114,20 @@ def main() -> None:
         expected = [
             {**e, "detected": e["id"].split(".")[0] in mapped} for e in case["expected"]
         ]
-        bundle.append({
-            "key": case["key"], "title": case["title"], "family": case["family"],
-            "holdout": case.get("holdout", False), "description": source.get("description", ""),
-            "input_path": case["input"], "alerts": source["alerts"],
-            "enrichment_input": source.get("enrichment"), "expected": expected, "report": report,
-        })
+        bundle.append(
+            {
+                "key": case["key"],
+                "title": case["title"],
+                "family": case["family"],
+                "holdout": case.get("holdout", False),
+                "description": source.get("description", ""),
+                "input_path": case["input"],
+                "alerts": source["alerts"],
+                "enrichment_input": source.get("enrichment"),
+                "expected": expected,
+                "report": report,
+            }
+        )
 
     data = json.dumps(bundle, ensure_ascii=False).replace("</", "<\\/")
     template = (ROOT / "demo" / "template.html").read_text(encoding="utf-8")
@@ -102,7 +135,10 @@ def main() -> None:
     out.write_text(template.replace("/*__DATA__*/[]", data), encoding="utf-8")
     detected = sum(e["detected"] for c in bundle for e in c["expected"])
     total = sum(len(c["expected"]) for c in bundle)
-    print(f"{out.relative_to(ROOT)}: {len(bundle)} casos, {detected}/{total} técnicas de referencia detectadas")
+    print(
+        f"{out.relative_to(ROOT)}: {len(bundle)} casos, {detected}/{total} técnicas de "
+        f"referencia detectadas"
+    )
 
 
 if __name__ == "__main__":

@@ -2,7 +2,8 @@ import { useTranslation } from 'react-i18next'
 
 import type { Hypothesis, Report } from '../../../api/types'
 import { asEvidence, groupAlertIds, iocReferences } from './extras'
-import { AlertIds, Chip, Confidence, Empty, EvidenceList, Panel, TextList } from './parts'
+import { AlertIds, Chip, Confidence, Empty, EvidenceList, Panel, PanelHeading, TextList } from './parts'
+import { priorityTone } from './tone'
 
 // 1152 container minus 2 x 24 padding = 1104 = 720 main column + 24 gap + 360 rail, as in New Case.
 export function SummaryTab({ report }: { report: Report }) {
@@ -12,13 +13,15 @@ export function SummaryTab({ report }: { report: Report }) {
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
       <div className="space-y-6">
-        <Panel title={t('report.summary.title')}>
+        <Panel title={t('report.summary.title')} source="rules">
           <p className="mt-2 text-base">{report.executive_summary}</p>
         </Panel>
         <section aria-labelledby="hypotheses-title" className="space-y-4">
-          <h2 id="hypotheses-title" className="text-base">
-            {t('report.hypotheses.title', { count: hypotheses.length })}
-          </h2>
+          <PanelHeading source="rules">
+            <h2 id="hypotheses-title" className="text-base">
+              {t('report.hypotheses.title', { count: hypotheses.length })}
+            </h2>
+          </PanelHeading>
           {hypotheses.length === 0 ? (
             <div className="rounded-2xl bg-surface p-5">
               <Empty>{t('report.hypotheses.none')}</Empty>
@@ -133,7 +136,7 @@ function Actions({ actions }: { actions: Report['recommended_actions'] }) {
             <li key={index} className="py-3">
               <p className="text-sm">
                 <span className="sr-only">{t('report.actions.priority')} </span>
-                <Chip>{t(`report.priority.${action.priority}`)}</Chip>
+                <Chip tone={priorityTone(action.priority)}>{t(`report.priority.${action.priority}`)}</Chip>
               </p>
               <p className="mt-1.5 text-sm font-medium">{action.action}</p>
               <p className="mt-0.5 text-sm text-muted">{action.rationale}</p>

@@ -15,9 +15,16 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from agent.graph import PHASES, build_graph, ruta_tras_validacion, run_skill_validator, submit_review
-from agent.investigation import build_actions
 from langgraph.graph import END
+
+from agent.graph import (
+    PHASES,
+    build_graph,
+    run_skill_validator,
+    ruta_tras_validacion,
+    submit_review,
+)
+from agent.investigation import build_actions
 
 CASES = {
     "bruteforce_simple": ROOT / "data" / "sample_case_bruteforce.json",
@@ -83,7 +90,8 @@ def test_runs_phases_one_through_five_in_order(runs, name):
 @pytest.mark.parametrize("name", CASES)
 def test_produces_expected_techniques_and_report_format(runs, name):
     report = runs[name][1].values["report"]
-    assert {m["technique_id"] for m in report["attack_mapping"]} == EXPECTED_TECHNIQUES[name]
+    techniques = {m["technique_id"] for m in report["attack_mapping"]}
+    assert techniques == EXPECTED_TECHNIQUES[name]
     assert all(m["status"] == "candidate" for m in report["attack_mapping"])
     assert report["input"]["source_format"] == EXPECTED_FORMAT[name]
 
@@ -92,7 +100,10 @@ def test_produces_expected_techniques_and_report_format(runs, name):
 def test_reports_no_percentages_or_confirmed_findings(runs, name):
     report = runs[name][1].values["report"]
     assert report["blast_radius"]["confirmed_assets"] == []
-    assert all(h["confidence"] in {"alta", "media", "baja", "insuficiente"} for h in report["hypotheses"])
+    assert all(
+        h["confidence"] in {"alta", "media", "baja", "insuficiente"}
+        for h in report["hypotheses"]
+    )
     assert "%" not in report["executive_summary"]
     assert all(a["requires_human_approval"] for a in report["recommended_actions"])
 
@@ -100,15 +111,23 @@ def test_reports_no_percentages_or_confirmed_findings(runs, name):
 def test_synthetic_cases_do_not_exceed_medium_confidence(runs):
     for name in CASES:
         if load(name).get("synthetic"):
-            assert all(h["confidence"] != "alta" for h in runs[name][1].values["report"]["hypotheses"])
+            assert all(
+                h["confidence"] != "alta"
+                for h in runs[name][1].values["report"]["hypotheses"]
+            )
 
 
 def test_legitimate_wazuh_backup_remains_ambiguous(runs):
     report = runs["bruteforce_wazuh"][1].values["report"]
     lateral = next(h for h in report["hypotheses"] if "T1021" in h["statement"])
-    assert {e["alert_id"] for e in lateral["evidence_against"]} == {"1726388101.1007", "1726388160.1008"}
+    assert {e["alert_id"] for e in lateral["evidence_against"]} == {
+        "1726388101.1007",
+        "1726388160.1008",
+    }
     assert lateral["confidence"] in {"baja", "insuficiente"}
-    assert "db-02" not in {a["asset"] for a in report["blast_radius"]["suspected_assets"]}
+    assert "db-02" not in {
+        a["asset"] for a in report["blast_radius"]["suspected_assets"]
+    }
     assert "db-02" in {a["asset"] for a in report["blast_radius"]["observed_assets"]}
     # Timestamps -0500 normalizados a UTC sin perder el original.
     first = report["timeline"][0]
@@ -119,27 +138,39 @@ def test_legitimate_wazuh_backup_remains_ambiguous(runs):
 def test_phishing_hostile_text_is_treated_as_data(runs):
     report = runs["phishing_ecs"][1].values["report"]
     assert report["review"]["status"] == "pending"
-    assert any("ecs-ph-001.email.subject" in l and "no confiable" in l for l in report["limitations"])
+    assert any(
+        "ecs-ph-001.email.subject" in item and "no confiable" in item
+        for item in report["limitations"]
+    )
 
 
 def test_phishing_ioc_matches_only_exact_in_case_values(runs):
     enrichment = runs["phishing_ecs"][1].values["report"]["enrichment"]
     by_value = {i["indicator"]: i["matched_alert_ids"] for i in enrichment["items"]}
     assert by_value["198.51.100.23"] == ["ecs-ph-002"]
-    assert by_value["https://login-proveedor-pagos.example/o365"] == ["ecs-ph-001", "ecs-ph-002"]
+    assert by_value["https://login-proveedor-pagos.example/o365"] == [
+        "ecs-ph-001",
+        "ecs-ph-002",
+    ]
     assert by_value["203.0.113.200"] == []
     assert "203.0.113.200" in enrichment["note"]
 
 
 def test_missing_enrichment_is_reported_as_unavailable(runs):
-    assert runs["exfiltration"][1].values["report"]["enrichment"]["status"] == "no_disponible"
+    assert (
+        runs["exfiltration"][1].values["report"]["enrichment"]["status"]
+        == "no_disponible"
+    )
 
 
 def test_benign_noise_produces_no_hypotheses_and_reports_limitations(runs):
     report = runs["benign_noise"][1].values["report"]
     assert report["hypotheses"] == [] and report["recommended_actions"] == []
     assert "bn-3: timestamp" in report["input"]["missing_fields"]
-    assert any("bn-2" in l and "sin zona horaria" in l for l in report["limitations"])
+    assert any(
+        "bn-2" in item and "sin zona horaria" in item
+        for item in report["limitations"]
+    )
     bn2 = next(t for t in report["timeline"] if t["alert_ids"] == ["bn-2"])
     assert bn2["timezone_unknown"] is True and bn2["timestamp_utc"] is None
 
@@ -150,12 +181,22 @@ def test_ransomware_prioritizes_impact(runs):
 
 
 def test_actions_share_a_tactic_and_combine_evidence():
-    actions = build_actions([
-        {"rank": 1, "tactic": "Initial Access", "confidence": "media",
-         "evidence_for": [{"alert_id": "a-1"}]},
-        {"rank": 3, "tactic": "Initial Access", "confidence": "baja",
-         "evidence_for": [{"alert_id": "a-2"}, {"alert_id": "a-1"}]},
-    ])
+    actions = build_actions(
+        [
+            {
+                "rank": 1,
+                "tactic": "Initial Access",
+                "confidence": "media",
+                "evidence_for": [{"alert_id": "a-1"}],
+            },
+            {
+                "rank": 3,
+                "tactic": "Initial Access",
+                "confidence": "baja",
+                "evidence_for": [{"alert_id": "a-2"}, {"alert_id": "a-1"}],
+            },
+        ]
+    )
     assert len(actions) == 1
     assert actions[0]["hypothesis_ranks"] == [1, 3]
     assert actions[0]["evidence_ids"] == ["a-1", "a-2"]
@@ -164,12 +205,19 @@ def test_actions_share_a_tactic_and_combine_evidence():
 
 def test_resumes_with_the_analyst_decision(runs):
     app, _ = runs["bruteforce_simple"]
-    state = asyncio.run(submit_review(app, "bruteforce_simple",
-                                      {"status": "validated", "analyst": "analista-l2", "notes": "OK"}))
+    state = asyncio.run(
+        submit_review(
+            app,
+            "bruteforce_simple",
+            {"status": "validated", "analyst": "analista-l2", "notes": "OK"},
+        )
+    )
     assert [e["node"] for e in state["audit_log"]] == PHASES
     assert state["report"]["review"]["status"] == "validated"
     assert state["report"]["review"]["analyst"] == "analista-l2"
-    assert app.get_state({"configurable": {"thread_id": "bruteforce_simple"}}).next == ()
+    assert (
+        app.get_state({"configurable": {"thread_id": "bruteforce_simple"}}).next == ()
+    )
 
 
 def test_rejects_an_invalid_review_decision(runs):
@@ -209,7 +257,11 @@ def test_direct_graph_evidence_cites_original_fields(runs, name):
     case, report = load(name), runs[name][1].values["report"]
     evidence = [*report["timeline"]]
     evidence += [e for m in report["attack_mapping"] for e in m["evidence"]]
-    evidence += [e for h in report["hypotheses"] for e in h["evidence_for"] + h["evidence_against"]]
+    evidence += [
+        e
+        for h in report["hypotheses"]
+        for e in h["evidence_for"] + h["evidence_against"]
+    ]
     for item in evidence:
         assert item["source_fields"]
         for field in item["source_fields"]:

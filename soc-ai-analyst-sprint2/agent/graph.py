@@ -47,8 +47,8 @@ from agent.normalize import normalize_case
 from agent.render import render_markdown
 from app.services.agent_adapter import correlate_direct
 from app.services.report_formatter import format_report, validate_audience_sections
-from core.report_contract import SCHEMA_ID, serialize_report
 from core.i18n import language, tr
+from core.report_contract import SCHEMA_ID, serialize_report
 from orchestrator.client import SERVERS, McpToolClient
 
 SKILL_DIR = ROOT / "skills" / "soc-case-investigator"
@@ -90,13 +90,28 @@ def _now() -> str:
 
 
 def _audit(phase: str, started: float, detail: str) -> Dict[str, Any]:
-    return {"phase": PHASES.index(phase) + 1, "node": phase, "finished_at": _now(),
-            "duration_ms": round((time.perf_counter() - started) * 1000), "detail": detail}
+    return {
+        "phase": PHASES.index(phase) + 1,
+        "node": phase,
+        "finished_at": _now(),
+        "duration_ms": round((time.perf_counter() - started) * 1000),
+        "detail": detail,
+    }
 
 
 def _mcp_view(alerts: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """Solo los campos que usa core/logic.py; el registro original no viaja por MCP."""
-    keys = ("id", "timestamp", "rule_name", "tags", "host", "user", "source_ip", "dest_ip", "wazuh_mitre")
+    keys = (
+        "id",
+        "timestamp",
+        "rule_name",
+        "tags",
+        "host",
+        "user",
+        "source_ip",
+        "dest_ip",
+        "wazuh_mitre",
+    )
     return [{k: a.get(k) for k in keys} for a in alerts]
 
 
@@ -111,7 +126,8 @@ def recibir_validar(state: InvestigationState) -> Dict[str, Any]:
     alerts, summary = normalize_case(state["case"])
     instruction = state.get("analyst_instruction")
     detail = tr(
-        f"{summary['processed_alert_count']} alertas, formato {summary['source_format']}",
+        f"{summary['processed_alert_count']} alertas, formato "
+        f"{summary['source_format']}",
         f"{summary['processed_alert_count']} alerts, format {summary['source_format']}",
     )
     if instruction is not None:
@@ -136,41 +152,69 @@ def recibir_validar(state: InvestigationState) -> Dict[str, Any]:
 async def investigar_hipotesis(state: InvestigationState) -> Dict[str, Any]:
     started = time.perf_counter()
     alerts = state["alerts"]
-    mappings = await call_tool("mitre", "map_to_mitre", {"alerts": _mcp_view(alerts)}) if alerts else []
-    chain = await call_tool("hypothesis", "generate_attack_hypothesis", {"mitre_mappings": mappings})
+    mappings = (
+        await call_tool("mitre", "map_to_mitre", {"alerts": _mcp_view(alerts)})
+        if alerts
+        else []
+    )
+    chain = await call_tool(
+        "hypothesis", "generate_attack_hypothesis", {"mitre_mappings": mappings}
+    )
     synthetic = bool(state["case"].get("synthetic"))
     context = state["case"].get("investigation_context", {})
-    correlation = (context["correlation"] if context.get("adapter_version") == "backend-v1"
-                   else correlate_direct(state["case"], alerts) if alerts else None)
+    correlation = (
+        context["correlation"]
+        if context.get("adapter_version") == "backend-v1"
+        else correlate_direct(state["case"], alerts)
+        if alerts
+        else None
+    )
     # The legacy chain combines techniques globally, across unrelated alerts;
     # never present that as an established attack sequence.
     if correlation:
-        analysis = inv.correlated_attack_analysis(alerts, mappings, synthetic, {"correlation": correlation})
-        chain = {**chain, "summary": tr(
-            "Técnicas candidatas evaluadas por grupos de alertas; "
-            "la correlación no demuestra causalidad ni una secuencia de ataque.",
-            "Candidate techniques were evaluated by alert groups; correlation does not "
-            "demonstrate causality or an attack sequence.",
-        )}
+        analysis = inv.correlated_attack_analysis(
+            alerts, mappings, synthetic, {"correlation": correlation}
+        )
+        chain = {
+            **chain,
+            "summary": tr(
+                "Técnicas candidatas evaluadas por grupos de alertas; "
+                "la correlación no demuestra causalidad ni una secuencia de ataque.",
+                "Candidate techniques were evaluated by alert groups; correlation does "
+                "not "
+                "demonstrate causality or an attack sequence.",
+            ),
+        }
     else:
         analysis = inv.build_attack_analysis(alerts, mappings, synthetic)
         if mappings:
-            chain = {**chain, "summary": tr(
-                "Técnicas candidatas evaluadas sin correlación de alertas; "
-                "no se afirma una secuencia de ataque.",
-                "Candidate techniques were evaluated without alert correlation; no attack "
-                "sequence is asserted.",
-            )}
+            chain = {
+                **chain,
+                "summary": tr(
+                    "Técnicas candidatas evaluadas sin correlación de alertas; "
+                    "no se afirma una secuencia de ataque.",
+                    "Candidate techniques were evaluated without alert correlation; no "
+                    "attack "
+                    "sequence is asserted.",
+                ),
+            }
     return {
         "mitre_mappings": mappings,
         "chain": chain,
         "correlation": correlation,
         **analysis,
-        "audit_log": [_audit("investigar_hipotesis", started,
-                             tr(
-                                 f"{len(mappings)} técnicas candidatas, {len(analysis['hypotheses'])} hipótesis",
-                                 f"{len(mappings)} candidate techniques, {len(analysis['hypotheses'])} hypotheses",
-                             ))],
+        "audit_log": [
+            _audit(
+                "investigar_hipotesis",
+                started,
+                tr(
+                    f"{len(mappings)} técnicas candidatas, "
+                    f"{len(analysis['hypotheses'])} hipótesis",
+                    f"{len(mappings)} candidate techniques, "
+                    f"{len(analysis['hypotheses'])} hypotheses",
+                ),
+            )
+        ],
     }
 
 
@@ -178,19 +222,31 @@ async def investigar_hipotesis(state: InvestigationState) -> Dict[str, Any]:
 async def cronologia_alcance(state: InvestigationState) -> Dict[str, Any]:
     started = time.perf_counter()
     alerts = state["alerts"]
-    mcp_timeline = await call_tool(
-        "timeline", "build_case_timeline",
-        {"alerts": _mcp_view(alerts), "mitre_mappings": state["mitre_mappings"]},
-    ) if alerts else []
+    mcp_timeline = (
+        await call_tool(
+            "timeline",
+            "build_case_timeline",
+            {"alerts": _mcp_view(alerts), "mitre_mappings": state["mitre_mappings"]},
+        )
+        if alerts
+        else []
+    )
     blast = inv.build_blast_radius(alerts, state["hypotheses"])
     return {
         "timeline": inv.build_timeline(alerts, mcp_timeline),
         "blast_radius": blast,
-        "audit_log": [_audit("cronologia_alcance", started,
-                             tr(
-                                 f"{len(mcp_timeline)} eventos, {len(blast['observed_assets'])} activos observados",
-                                 f"{len(mcp_timeline)} events, {len(blast['observed_assets'])} observed assets",
-                             ))],
+        "audit_log": [
+            _audit(
+                "cronologia_alcance",
+                started,
+                tr(
+                    f"{len(mcp_timeline)} eventos, {len(blast['observed_assets'])} "
+                    f"activos observados",
+                    f"{len(mcp_timeline)} events, {len(blast['observed_assets'])} "
+                    f"observed assets",
+                ),
+            )
+        ],
     }
 
 
@@ -201,11 +257,16 @@ def consumir_ioc(state: InvestigationState) -> Dict[str, Any]:
     return {
         "enrichment": enrichment,
         "hypotheses": inv.attach_ioc_references(state["hypotheses"], enrichment),
-        "audit_log": [_audit("consumir_ioc", started,
-                             tr(
-                                 f"estado {enrichment['status']}, {len(enrichment['items'])} IoC",
-                                 f"status {enrichment['status']}, {len(enrichment['items'])} IoCs",
-                             ))],
+        "audit_log": [
+            _audit(
+                "consumir_ioc",
+                started,
+                tr(
+                    f"estado {enrichment['status']}, {len(enrichment['items'])} IoC",
+                    f"status {enrichment['status']}, {len(enrichment['items'])} IoCs",
+                ),
+            )
+        ],
     }
 
 
@@ -225,13 +286,24 @@ def run_skill_validator(case: Dict[str, Any], report: Dict[str, Any]) -> Dict[st
         case_path.write_text(json.dumps(case, ensure_ascii=False), encoding="utf-8")
         report_path.write_text(serialized, encoding="utf-8")
         proc = subprocess.run(
-            [sys.executable, str(VALIDATOR), "--case", str(case_path), "--report", str(report_path)],
-            capture_output=True, text=True, encoding="utf-8",
+            [
+                sys.executable,
+                str(VALIDATOR),
+                "--case",
+                str(case_path),
+                "--report",
+                str(report_path),
+            ],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
             env={**os.environ, "PYTHONIOENCODING": "utf-8"},
         )
-    return {"ok": proc.returncode == 0 and not audience_error,
-            "returncode": proc.returncode or (1 if audience_error else 0),
-            "output": (proc.stdout + proc.stderr + "\n" + audience_error).strip()}
+    return {
+        "ok": proc.returncode == 0 and not audience_error,
+        "returncode": proc.returncode or (1 if audience_error else 0),
+        "output": (proc.stdout + proc.stderr + "\n" + audience_error).strip(),
+    }
 
 
 async def generar_validar_reporte(state: InvestigationState) -> Dict[str, Any]:
@@ -243,22 +315,35 @@ async def generar_validar_reporte(state: InvestigationState) -> Dict[str, Any]:
     report = {
         "case_id": str(case.get("case_id") or tr("sin-id", "no-id")),
         "generated_at": _now(),
-        "methodology": {"skill": SKILL_NAME, "report_schema": SCHEMA_ID,
-                        "engine": "LangGraph + MCP servers (reglas deterministas)",
-                        "attack_catalog": catalog_version},
-        "input": {k: v for k, v in summary.items() if k != "untrusted_instruction_fields"},
+        "methodology": {
+            "skill": SKILL_NAME,
+            "report_schema": SCHEMA_ID,
+            "engine": "LangGraph + MCP servers (reglas deterministas)",
+            "attack_catalog": catalog_version,
+        },
+        "input": {
+            k: v for k, v in summary.items() if k != "untrusted_instruction_fields"
+        },
         "analyst_guidance": case.get("analyst_guidance"),
-        "executive_summary": inv.executive_summary(case, state["chain"], state["hypotheses"],
-                                                   summary["processed_alert_count"]),
+        "executive_summary": inv.executive_summary(
+            case, state["chain"], state["hypotheses"], summary["processed_alert_count"]
+        ),
         "attack_mapping": state["attack_mapping"],
-        "hypotheses": [{k: v for k, v in h.items() if k != "tactic"} for h in state["hypotheses"]],
+        "hypotheses": [
+            {k: v for k, v in h.items() if k != "tactic"} for h in state["hypotheses"]
+        ],
         "timeline": state["timeline"],
         "blast_radius": state["blast_radius"],
         "enrichment": state["enrichment"],
         "recommended_actions": inv.build_actions(state["hypotheses"]),
         "limitations": inv.build_limitations(case, summary),
         "audit_trail": state["audit_log"],
-        "review": {"status": "pending", "analyst": None, "notes": None, "reviewed_at": None},
+        "review": {
+            "status": "pending",
+            "analyst": None,
+            "notes": None,
+            "reviewed_at": None,
+        },
     }
     context = case.get("investigation_context", {})
     if context.get("adapter_version") == "backend-v1":
@@ -269,14 +354,20 @@ async def generar_validar_reporte(state: InvestigationState) -> Dict[str, Any]:
     elif state["alerts"]:
         report["limitations"].append(
             tr(
-                "No se pudo correlacionar las alertas (IDs duplicados o alertas fuera del contrato v1.0); "
-                "las hipótesis agrupan por técnica y pueden mezclar actividad no relacionada.",
-                "Alerts could not be correlated (duplicate IDs or alerts outside the v1.0 contract); "
+                "No se pudo correlacionar las alertas (IDs duplicados o alertas fuera "
+                "del contrato v1.0); "
+                "las hipótesis agrupan por técnica y pueden mezclar actividad no "
+                "relacionada.",
+                "Alerts could not be correlated (duplicate IDs or alerts outside the "
+                "v1.0 contract); "
                 "hypotheses group by technique and may combine unrelated activity.",
-            ))
+            )
+        )
     if state.get("analyst_instruction"):
         instruction = state["analyst_instruction"]
-        report["follow_up"] = build_follow_up(state["previous_report"], report, instruction)
+        report["follow_up"] = build_follow_up(
+            state["previous_report"], report, instruction
+        )
         report["limitations"].append(
             tr(
                 "Reporte revisado por instruccion del analista: "
@@ -290,34 +381,59 @@ async def generar_validar_reporte(state: InvestigationState) -> Dict[str, Any]:
     model_review = None
     if not state.get("analyst_instruction"):
         model_review = await llm.build_model_review(
-            state["alerts"], state["hypotheses"],
+            state["alerts"],
+            state["hypotheses"],
             lambda tool, arguments: call_tool("guard", tool, arguments),
             require_gemini=case.get("require_gemini", False),
-            mappings=state["mitre_mappings"], correlation=state.get("correlation"),
+            mappings=state["mitre_mappings"],
+            correlation=state.get("correlation"),
         )
     if model_review is not None:
         report["model_review"] = model_review
         if model_review["status"] in {"error", "unavailable"}:
             report["limitations"].append(
                 tr(
-                    "La segunda opinion del modelo no estuvo disponible; el reporte usa solo el motor determinista.",
-                    "The model's second opinion was unavailable; the report uses only the deterministic engine.",
-                ))
+                    "La segunda opinion del modelo no estuvo disponible; el reporte "
+                    "usa solo el motor determinista.",
+                    "The model's second opinion was unavailable; the report uses only "
+                    "the deterministic engine.",
+                )
+            )
         elif model_review.get("fallback_used"):
-            report["limitations"].append(llm.fallback_reason(
-                model_review["attempts"], model_review["model"], language()))
+            report["limitations"].append(
+                llm.fallback_reason(
+                    model_review["attempts"], model_review["model"], language()
+                )
+            )
     report["audience_sections"] = format_report(report)
     validation = run_skill_validator(case, report)
     return {
         "report": report,
         "report_markdown": render_markdown(report),
         "validation": validation,
-        "audit_log": [_audit("generar_validar_reporte", started,
-                             (tr("validador OK", "validator OK") if validation["ok"]
-                              else tr("validador FALLÓ", "validator FAILED"))
-                             + (f"; {tr('modelo', 'model')} {model_review['status']} ({model_review.get('model')}"
-                                + (tr(", respaldo", ", fallback") if model_review.get("fallback_used") else "") + ")"
-                                if model_review else ""))],
+        "audit_log": [
+            _audit(
+                "generar_validar_reporte",
+                started,
+                (
+                    tr("validador OK", "validator OK")
+                    if validation["ok"]
+                    else tr("validador FALLÓ", "validator FAILED")
+                )
+                + (
+                    f"; {tr('modelo', 'model')} {model_review['status']} "
+                    f"({model_review.get('model')}"
+                    + (
+                        tr(", respaldo", ", fallback")
+                        if model_review.get("fallback_used")
+                        else ""
+                    )
+                    + ")"
+                    if model_review
+                    else ""
+                ),
+            )
+        ],
     }
 
 
@@ -328,28 +444,37 @@ def ruta_tras_validacion(state: InvestigationState) -> str:
 # --- Fase 6 -----------------------------------------------------------------
 def revision_humana(state: InvestigationState) -> Dict[str, Any]:
     started = time.perf_counter()
-    decision = interrupt({
-        "case_id": state["report"]["case_id"],
-        "message": tr(
-            "Borrador listo. Valide, corrija o rechace los hallazgos.",
-            "Draft ready. Validate, correct, or reject the findings.",
-        ),
-        "report_markdown": state["report_markdown"],
-    })
+    decision = interrupt(
+        {
+            "case_id": state["report"]["case_id"],
+            "message": tr(
+                "Borrador listo. Valide, corrija o rechace los hallazgos.",
+                "Draft ready. Validate, correct, or reject the findings.",
+            ),
+            "report_markdown": state["report_markdown"],
+        }
+    )
     status = decision.get("status")
     if status not in ("validated", "corrected", "rejected"):
         raise ValueError(f"Decisión de revisión inválida: {status!r}")
     report = dict(state["report"])
-    report["review"] = {"status": status, "analyst": decision.get("analyst"),
-                        "notes": decision.get("notes"), "reviewed_at": _now()}
+    report["review"] = {
+        "status": status,
+        "analyst": decision.get("analyst"),
+        "notes": decision.get("notes"),
+        "reviewed_at": _now(),
+    }
     report["audience_sections"] = format_report(report)
     return {
         "report": report,
         "report_markdown": render_markdown(report),
-        "audit_log": [_audit(
-            "revision_humana", started,
-            tr(f"decisión del analista: {status}", f"analyst decision: {status}"),
-        )],
+        "audit_log": [
+            _audit(
+                "revision_humana",
+                started,
+                tr(f"decisión del analista: {status}", f"analyst decision: {status}"),
+            )
+        ],
     }
 
 
@@ -367,20 +492,27 @@ def build_graph(checkpointer: Optional[Any] = None):
     graph.add_edge("investigar_hipotesis", "cronologia_alcance")
     graph.add_edge("cronologia_alcance", "consumir_ioc")
     graph.add_edge("consumir_ioc", "generar_validar_reporte")
-    graph.add_conditional_edges("generar_validar_reporte", ruta_tras_validacion, ["revision_humana", END])
+    graph.add_conditional_edges(
+        "generar_validar_reporte", ruta_tras_validacion, ["revision_humana", END]
+    )
     graph.add_edge("revision_humana", END)
     return graph.compile(checkpointer=checkpointer or InMemorySaver())
 
 
 async def investigate(case: Dict[str, Any], thread_id: str, app=None) -> Dict[str, Any]:
-    """Corre las fases 1-5 y se detiene en la revisión humana (o en END si el validador falla)."""
+    """Corre las fases 1-5 y se detiene en la revisión humana.
+
+    Si el validador falla, termina en END.
+    """
     app = app or build_graph()
     config = {"configurable": {"thread_id": thread_id}}
     await app.ainvoke({"case": case, "audit_log": []}, config)
     return app.get_state(config).values
 
 
-async def submit_review(app, thread_id: str, decision: Dict[str, Any]) -> Dict[str, Any]:
+async def submit_review(
+    app, thread_id: str, decision: Dict[str, Any]
+) -> Dict[str, Any]:
     config = {"configurable": {"thread_id": thread_id}}
     await app.ainvoke(Command(resume=decision), config)
     return app.get_state(config).values
@@ -388,7 +520,11 @@ async def submit_review(app, thread_id: str, decision: Dict[str, Any]) -> Dict[s
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    case_path = sys.argv[1] if len(sys.argv) > 1 else str(ROOT / "data" / "sample_case_bruteforce.json")
+    case_path = (
+        sys.argv[1]
+        if len(sys.argv) > 1
+        else str(ROOT / "data" / "sample_case_bruteforce.json")
+    )
     with open(case_path, encoding="utf-8") as f:
         case = json.load(f)
     state = asyncio.run(investigate(case, thread_id=str(case.get("case_id"))))

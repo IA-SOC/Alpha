@@ -1,7 +1,7 @@
 """Deterministic, bounded analyst follow-up for an existing report."""
+import re
 from copy import deepcopy
 from datetime import datetime, timezone
-import re
 from uuid import uuid4
 
 from agent.normalize import normalize_case
@@ -47,7 +47,10 @@ def _hypothesis_key(hypothesis):
 
 
 def _hypotheses_by_key(report):
-    return {_hypothesis_key(hypothesis): hypothesis for hypothesis in report.get("hypotheses", [])}
+    return {
+        _hypothesis_key(hypothesis): hypothesis
+        for hypothesis in report.get("hypotheses", [])
+    }
 
 
 def _ids(hypothesis, field):
@@ -56,7 +59,10 @@ def _ids(hypothesis, field):
 
 def build_follow_up(previous_report, revised_report, instruction):
     """Describe report differences by technique and correlation group."""
-    before, after = _hypotheses_by_key(previous_report), _hypotheses_by_key(revised_report)
+    before, after = (
+        _hypotheses_by_key(previous_report),
+        _hypotheses_by_key(revised_report),
+    )
     changes = []
     for key in sorted(before.keys() | after.keys(), key=lambda value: str(value)):
         old, new = before.get(key), after.get(key)
@@ -65,28 +71,44 @@ def build_follow_up(previous_report, revised_report, instruction):
         elif new is None:
             change = "removed"
         # A rank shift caused by another hypothesis is reported but is not a change.
-        elif (old["confidence"], _ids(old, "evidence_for"),
-              _ids(old, "evidence_against")) == (new["confidence"],
-                                                 _ids(new, "evidence_for"),
-                                                 _ids(new, "evidence_against")):
+        elif (
+            old["confidence"],
+            _ids(old, "evidence_for"),
+            _ids(old, "evidence_against"),
+        ) == (
+            new["confidence"],
+            _ids(new, "evidence_for"),
+            _ids(new, "evidence_against"),
+        ):
             change = "unchanged"
         else:
             change = "changed"
-        changes.append({
-            "technique_id": key[0],
-            "rank_before": old.get("rank") if old else None,
-            "rank_after": new.get("rank") if new else None,
-            "confidence_before": old.get("confidence") if old else None,
-            "confidence_after": new.get("confidence") if new else None,
-            "evidence_for_removed": sorted(_ids(old, "evidence_for") - _ids(new, "evidence_for"))
-            if old and new else [],
-            "evidence_against_added": sorted(_ids(new, "evidence_against") - _ids(old, "evidence_against"))
-            if old and new else [],
-            "change": change,
-        })
-    return {"instruction": deepcopy(instruction),
-            "requested_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
-            "previous_generated_at": previous_report.get("generated_at"), "changes": changes}
+        changes.append(
+            {
+                "technique_id": key[0],
+                "rank_before": old.get("rank") if old else None,
+                "rank_after": new.get("rank") if new else None,
+                "confidence_before": old.get("confidence") if old else None,
+                "confidence_after": new.get("confidence") if new else None,
+                "evidence_for_removed": sorted(
+                    _ids(old, "evidence_for") - _ids(new, "evidence_for")
+                )
+                if old and new
+                else [],
+                "evidence_against_added": sorted(
+                    _ids(new, "evidence_against") - _ids(old, "evidence_against")
+                )
+                if old and new
+                else [],
+                "change": change,
+            }
+        )
+    return {
+        "instruction": deepcopy(instruction),
+        "requested_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+        "previous_generated_at": previous_report.get("generated_at"),
+        "changes": changes,
+    }
 
 
 async def run_follow_up(case, previous_report, instruction, thread_id, app=None):
@@ -96,9 +118,16 @@ async def run_follow_up(case, previous_report, instruction, thread_id, app=None)
     instruction_copy = validate_instruction(deepcopy(instruction), alerts)
     if app is None:
         from agent.graph import build_graph
+
         app = build_graph()
     config = {"configurable": {"thread_id": f"{thread_id}:follow-up:{uuid4()}"}}
-    await app.ainvoke({"case": case_copy, "audit_log": [],
-                       "analyst_instruction": instruction_copy,
-                       "previous_report": report_copy}, config)
+    await app.ainvoke(
+        {
+            "case": case_copy,
+            "audit_log": [],
+            "analyst_instruction": instruction_copy,
+            "previous_report": report_copy,
+        },
+        config,
+    )
     return app.get_state(config).values

@@ -42,7 +42,7 @@ class CaseService:
         self.store = store
         self.id_factory = id_factory
 
-    def accept(self, case: IncidentCase) -> AcceptedCase:
+    def accept(self, case: IncidentCase, language: str | None = None) -> AcceptedCase:
         """All semantic checks complete before any generated case ID is allocated."""
         issues: list[ValidationIssue] = []
         seen: set[str] = set()
@@ -111,7 +111,7 @@ class CaseService:
 
         if issues:
             raise CaseValidationError(issues)
-        return self.store.create(case, self.id_factory)
+        return self.store.create(case, self.id_factory, language)
 
     def list_cases(self) -> list[StoredCase]:
         return self.store.list_cases()

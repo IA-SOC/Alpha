@@ -127,14 +127,23 @@ def main() -> int:
     else:
         source_format = input_obj.get("source_format")
         if source_format not in REPORT_FORMATS:
-            errors.append(f"input.source_format must be one of {sorted(REPORT_FORMATS)}")
+            errors.append(
+                f"input.source_format must be one of {sorted(REPORT_FORMATS)}"
+            )
         supplied = input_obj.get("alert_count")
         processed = input_obj.get("processed_alert_count")
         if not isinstance(supplied, int) or isinstance(supplied, bool) or supplied < 0:
             errors.append("input.alert_count must be a non-negative integer")
         elif supplied != len(alerts):
-            errors.append(f"input.alert_count={supplied}, but case contains {len(alerts)} alert(s)")
-        if not isinstance(processed, int) or isinstance(processed, bool) or processed < 0:
+            errors.append(
+                f"input.alert_count={supplied}, but case contains {len(alerts)} "
+                f"alert(s)"
+            )
+        if (
+            not isinstance(processed, int)
+            or isinstance(processed, bool)
+            or processed < 0
+        ):
             errors.append("input.processed_alert_count must be a non-negative integer")
         elif isinstance(supplied, int) and processed > supplied:
             errors.append("processed_alert_count exceeds alert_count")
@@ -166,13 +175,20 @@ def main() -> int:
             errors.append(f"{where}: expected object")
             continue
         nonempty_text(item, "technique_name", where, errors)
-        if item.get("status") not in {"candidate", "supported", "not_supported", "unknown"}:
+        if item.get("status") not in {
+            "candidate",
+            "supported",
+            "not_supported",
+            "unknown",
+        }:
             errors.append(f"{where}.status: invalid mapping status")
         evidence_count = check_evidence(item.get("evidence"), f"{where}.evidence")
         if evidence_count == 0:
             errors.append(f"{where}.evidence: at least one evidence item is required")
         technique_id = item.get("technique_id")
-        if technique_id is not None and not re.fullmatch(r"T[0-9]{4}(?:\.[0-9]{3})?", str(technique_id)):
+        if technique_id is not None and not re.fullmatch(
+            r"T[0-9]{4}(?:\.[0-9]{3})?", str(technique_id)
+        ):
             errors.append(f"{where}.technique_id: invalid ATT&CK ID format")
 
     hypotheses = as_list(report.get("hypotheses"), "hypotheses", errors)
@@ -182,7 +198,11 @@ def main() -> int:
         if not isinstance(item, dict):
             errors.append(f"{where}: expected object")
             continue
-        if not isinstance(item.get("rank"), int) or isinstance(item.get("rank"), bool) or item["rank"] < 1:
+        if (
+            not isinstance(item.get("rank"), int)
+            or isinstance(item.get("rank"), bool)
+            or item["rank"] < 1
+        ):
             errors.append(f"{where}.rank: expected positive integer")
         else:
             hypothesis_ranks.add(item["rank"])
@@ -211,7 +231,9 @@ def main() -> int:
             errors.append(f"{where}.certainty: invalid certainty")
         refs = as_list(item.get("alert_ids"), f"{where}.alert_ids", errors)
         if not refs:
-            errors.append(f"{where}.alert_ids: at least one alert reference is required")
+            errors.append(
+                f"{where}.alert_ids: at least one alert reference is required"
+            )
         for j, ref in enumerate(refs):
             check_ref(ref, f"{where}.alert_ids[{j}]")
 
@@ -227,19 +249,27 @@ def main() -> int:
         nonempty_text(item, "rationale", where, errors)
         refs = as_list(item.get("evidence_ids"), f"{where}.evidence_ids", errors)
         if not refs:
-            errors.append(f"{where}.evidence_ids: at least one alert reference is required")
+            errors.append(
+                f"{where}.evidence_ids: at least one alert reference is required"
+            )
         for j, ref in enumerate(refs):
             check_ref(ref, f"{where}.evidence_ids[{j}]")
         if item.get("requires_human_approval") is not True:
             errors.append(f"{where}.requires_human_approval must be true")
         if item.get("approval_status") != "pending":
             errors.append(f"{where}.approval_status must be pending")
-        ranks = as_list(item.get("hypothesis_ranks"), f"{where}.hypothesis_ranks", errors)
+        ranks = as_list(
+            item.get("hypothesis_ranks"), f"{where}.hypothesis_ranks", errors
+        )
         if not ranks:
-            errors.append(f"{where}.hypothesis_ranks: at least one hypothesis rank is required")
+            errors.append(
+                f"{where}.hypothesis_ranks: at least one hypothesis rank is required"
+            )
         for j, rank in enumerate(ranks):
             if type(rank) is not int or rank not in hypothesis_ranks:
-                errors.append(f"{where}.hypothesis_ranks[{j}]: unknown hypothesis rank {rank!r}")
+                errors.append(
+                    f"{where}.hypothesis_ranks[{j}]: unknown hypothesis rank {rank!r}"
+                )
 
     blast = report.get("blast_radius")
     if not isinstance(blast, dict):
@@ -276,9 +306,14 @@ def main() -> int:
                 nonempty_text(entity, "asset", where, errors)
                 if field == "observed_assets":
                     nonempty_text(entity, "observed_activity", where, errors)
-                refs = as_list(entity.get("basis_alert_ids"), f"{where}.basis_alert_ids", errors)
+                refs = as_list(
+                    entity.get("basis_alert_ids"), f"{where}.basis_alert_ids", errors
+                )
                 if not refs:
-                    errors.append(f"{where}.basis_alert_ids: at least one alert reference is required")
+                    errors.append(
+                        f"{where}.basis_alert_ids: at least one alert reference is "
+                        f"required"
+                    )
                 for j, ref in enumerate(refs):
                     check_ref(ref, f"{where}.basis_alert_ids[{j}]")
         for field in ("confirmed_identities", "suspected_identities"):
@@ -289,9 +324,14 @@ def main() -> int:
                     errors.append(f"{where}: expected object")
                     continue
                 nonempty_text(entity, "identity", where, errors)
-                refs = as_list(entity.get("basis_alert_ids"), f"{where}.basis_alert_ids", errors)
+                refs = as_list(
+                    entity.get("basis_alert_ids"), f"{where}.basis_alert_ids", errors
+                )
                 if not refs:
-                    errors.append(f"{where}.basis_alert_ids: at least one alert reference is required")
+                    errors.append(
+                        f"{where}.basis_alert_ids: at least one alert reference is "
+                        f"required"
+                    )
                 for j, ref in enumerate(refs):
                     check_ref(ref, f"{where}.basis_alert_ids[{j}]")
         if not isinstance(blast.get("unknowns"), list):
@@ -306,7 +346,9 @@ def main() -> int:
         if not isinstance(model_review, dict):
             errors.append("model_review: expected object")
         elif model_review.get("status") == "ok":
-            for i, item in enumerate(as_list(model_review.get("items"), "model_review.items", errors)):
+            for i, item in enumerate(
+                as_list(model_review.get("items"), "model_review.items", errors)
+            ):
                 where = f"model_review.items[{i}]"
                 if not isinstance(item, dict):
                     errors.append(f"{where}: expected object")
@@ -315,9 +357,14 @@ def main() -> int:
                     errors.append(f"{where}.rank: unknown hypothesis rank")
                 if item.get("assessment") not in {"supports", "weak", "contradicts"}:
                     errors.append(f"{where}.assessment: invalid assessment")
-                refs = as_list(item.get("cited_alert_ids"), f"{where}.cited_alert_ids", errors)
+                refs = as_list(
+                    item.get("cited_alert_ids"), f"{where}.cited_alert_ids", errors
+                )
                 if not refs:
-                    errors.append(f"{where}.cited_alert_ids: at least one alert reference is required")
+                    errors.append(
+                        f"{where}.cited_alert_ids: at least one alert reference is "
+                        f"required"
+                    )
                 for j, ref in enumerate(refs):
                     check_ref(ref, f"{where}.cited_alert_ids[{j}]")
 
@@ -330,29 +377,44 @@ def main() -> int:
             if not isinstance(instruction, dict):
                 errors.append("follow_up.instruction: expected object")
             else:
-                refs = as_list(instruction.get("alert_ids"), "follow_up.instruction.alert_ids", errors)
+                refs = as_list(
+                    instruction.get("alert_ids"),
+                    "follow_up.instruction.alert_ids",
+                    errors,
+                )
                 for i, ref in enumerate(refs):
                     check_ref(ref, f"follow_up.instruction.alert_ids[{i}]")
             changes = as_list(follow_up.get("changes"), "follow_up.changes", errors)
             for i, change in enumerate(changes):
                 if not isinstance(change, dict):
                     errors.append(f"follow_up.changes[{i}]: expected object")
-                elif change.get("change") != "removed" and change.get("confidence_after") not in CONFIDENCE:
-                    errors.append(f"follow_up.changes[{i}].confidence_after: invalid confidence")
+                elif (
+                    change.get("change") != "removed"
+                    and change.get("confidence_after") not in CONFIDENCE
+                ):
+                    errors.append(
+                        f"follow_up.changes[{i}].confidence_after: invalid confidence"
+                    )
 
     review = report.get("review")
     if not isinstance(review, dict):
         errors.append("review: expected object")
     elif review.get("status") not in {"pending", "validated", "corrected", "rejected"}:
-        errors.append("review.status must be pending, validated, corrected, or rejected")
+        errors.append(
+            "review.status must be pending, validated, corrected, or rejected"
+        )
 
     if errors:
         print("REPORT VALIDATION FAILED")
         for error in errors:
             print(f"- {error}")
         return 1
-    print(f"REPORT STRUCTURE OK — {len(alerts)} input alert(s); referenced IDs resolve.")
-    print("NOTE: This validates structure and references, not the truth of the findings.")
+    print(
+        f"REPORT STRUCTURE OK — {len(alerts)} input alert(s); referenced IDs resolve."
+    )
+    print(
+        "NOTE: This validates structure and references, not the truth of the findings."
+    )
     return 0
 
 
