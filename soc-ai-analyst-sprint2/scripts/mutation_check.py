@@ -54,6 +54,17 @@ PROFILES = {
         },
     },
 }
+PROFILES["s7-252-guard-hypotheses-v2"] = {
+    **PROFILES["s7-252-guard-hypotheses-v1"],
+    "excluded_mutants": {
+        "025c7de747424bb7d085ee62f29f9be1fc126412c5c0bef03a5477eec04b0a71": {
+            "expected": "**",
+            "replacement": ">>",
+            "reason": "Cosmic Ray treats dict unpacking as binary exponentiation; "
+            ">>confidence is invalid Python, not an equivalent mutant",
+        },
+    },
+}
 MARKER = "SOC_MUTATION_RESULT "
 TOOL_VERSION = "8.9.0"
 TIMEOUT = 20.0
@@ -149,13 +160,42 @@ def eligible(record, ranges):
     )
 
 
-def select(items, per_module, modules=MODULES, ranges=None):
+def validated_exclusions(profile, workspace, inventory):
+    records = {}
+    for item in inventory:
+        record = mutation_record(item)
+        records[record["id"]] = record
+    excluded = []
+    for identity, policy in profile.get("excluded_mutants", {}).items():
+        if identity not in records:
+            raise ValueError("Excluded mutant identity changed; review the profile")
+        record = records[identity]
+        source = (workspace / record["module"]).read_text(encoding="utf-8")
+        ast.parse(source)
+        lines = source.splitlines(keepends=True)
+        start, end = record["start"], record["end"]
+        if start[0] != end[0]:
+            raise ValueError("Exclusion requires a verified single-line replacement")
+        line = lines[start[0] - 1]
+        if line[start[1] : end[1]] != policy["expected"]:
+            raise ValueError("Excluded mutant source changed")
+        lines[start[0] - 1] = line[: start[1]] + policy["replacement"] + line[end[1] :]
+        try:
+            ast.parse("".join(lines))
+        except SyntaxError:
+            excluded.append({**record, **policy, "status": "invalid_syntax"})
+        else:
+            raise ValueError("Cannot exclude a syntactically valid mutant")
+    return excluded
+
+
+def select(items, per_module, modules=MODULES, ranges=None, excluded=()):
     by_module = defaultdict(list)
     for item in items:
         record = mutation_record(item)
         if record["module"] not in modules:
             raise ValueError("Unexpected mutation module")
-        if eligible(record, ranges):
+        if eligible(record, ranges) and record["id"] not in excluded:
             by_module[record["module"]].append((record, item))
     selected = []
     for module in modules:
@@ -270,8 +310,15 @@ def run(output, per_module, profile_name=DEFAULT_PROFILE):
     )
     with use_db(database, mode=WorkDB.Mode.open) as db:
         inventory = db.work_items
-        selected = select(inventory, per_module, modules, ranges)
-        candidates = sum(eligible(mutation_record(item), ranges) for item in inventory)
+        exclusions = validated_exclusions(profile, workspace, inventory)
+        if any(not eligible(record, ranges) for record in exclusions):
+            raise ValueError("Excluded mutant is outside the profile functions")
+        excluded = {record["id"] for record in exclusions}
+        selected = select(inventory, per_module, modules, ranges, excluded)
+        range_candidates = sum(
+            eligible(mutation_record(item), ranges) for item in inventory
+        )
+        candidates = range_candidates - len(exclusions)
         selected_ids = {item.job_id for _, item in selected}
         db.set_multiple_results(
             [item.job_id for item in inventory if item.job_id not in selected_ids],
@@ -283,6 +330,7 @@ def run(output, per_module, profile_name=DEFAULT_PROFILE):
                 "event": "mutations",
                 "inventory": len(inventory),
                 "candidates": candidates,
+                "invalid_excluded": len(exclusions),
                 "selected": len(selected),
             }
         ),
@@ -316,7 +364,11 @@ def run(output, per_module, profile_name=DEFAULT_PROFILE):
     counts = dict(Counter(record["status"] for record in records))
     report = {
         "profile": profile_name,
-        "selection": {"functions": profile["functions"], "ranges": ranges},
+        "selection": {
+            "functions": profile["functions"],
+            "ranges": ranges,
+            "excluded_mutants": exclusions,
+        },
         "test_args": test_args,
         "cosmic_ray": TOOL_VERSION,
         "runtime": runtime,
@@ -330,6 +382,8 @@ def run(output, per_module, profile_name=DEFAULT_PROFILE):
         "baseline": evidence,
         "inventory": len(inventory),
         "candidates": candidates,
+        "range_candidates": range_candidates,
+        "excluded_mutants": exclusions,
         "per_module": per_module,
         "timeout_seconds": TIMEOUT,
         "selected": len(records),

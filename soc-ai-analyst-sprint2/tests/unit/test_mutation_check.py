@@ -193,3 +193,30 @@ def test_renamed_or_missing_target_function_stops_the_campaign(tmp_path):
             {"functions": {"critical.py": ("original_guard",)}},
             tmp_path,
         )
+
+
+def test_syntax_exclusion_requires_proof_and_cannot_hide_a_valid_mutant(tmp_path):
+    (tmp_path / "critical.py").write_text(
+        "def guard(confidence):\n    return {**confidence}\n",
+        encoding="utf-8",
+    )
+    item = SimpleNamespace(
+        mutations=[
+            SimpleNamespace(
+                module_path=Path("critical.py"),
+                operator_name="core/ReplaceBinaryOperator_Pow_RShift",
+                occurrence=0,
+                start_pos=(2, 12),
+                end_pos=(2, 14),
+                operator_args={},
+            )
+        ]
+    )
+    identity = campaign.mutation_record(item)["id"]
+    policy = {"expected": "**", "replacement": ">>", "reason": "invalid unpack"}
+    profile = {"excluded_mutants": {identity: policy}}
+    [excluded] = campaign.validated_exclusions(profile, tmp_path, [item])
+    assert excluded["id"] == identity and excluded["status"] == "invalid_syntax"
+    policy["replacement"] = "**"
+    with pytest.raises(ValueError, match="syntactically valid"):
+        campaign.validated_exclusions(profile, tmp_path, [item])
