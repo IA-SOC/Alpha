@@ -252,3 +252,29 @@ def test_invalid_cli_never_writes_case_or_echoes_raw_values(
         adapter.main()
     assert not output.exists() and not output.with_suffix(".json.mapping.json").exists()
     assert "synthetic-private-marker" not in capsys.readouterr().err
+
+
+def test_derived_ids_are_opt_in_stable_and_keep_every_existing_value(client):
+    rows = [
+        {"@timestamp": "2026-11-08T12:00:00Z", "event": {"action": "deny"}, "a": 1},
+        {"@timestamp": "2026-11-08T12:00:00Z", "event": {"action": "deny"}, "a": 1},
+        {"@timestamp": "2026-11-08T12:00:01Z", "event": {"id": "native-1"}},
+    ]
+    with pytest.raises(ValueError):  # without the opt-in, missing ids stay rejected
+        build(rows)
+    out, derived = adapter.derive_missing_elastic_ids(rows, "fgt")
+    assert derived == [0, 1]
+    assert out[2] == rows[2] and "id" not in rows[0]["event"]
+    assert out[0]["event"]["id"] != out[1]["event"]["id"]  # identical rows stay unique
+    assert out == adapter.derive_missing_elastic_ids(rows, "fgt")[0]
+    assert {k: v for k, v in out[0].items() if k != "event"} == {
+        k: v for k, v in rows[0].items() if k != "event"
+    }
+    payload = build(out).case.model_dump(exclude_unset=True)
+    assert client.post("/api/v1/cases", json=payload).status_code == 201
+
+
+@pytest.mark.parametrize("event", ["text", {"id": 7}, {"id": " "}])
+def test_derived_ids_never_overwrite_or_guess_a_bad_existing_id(event):
+    with pytest.raises(ValueError):
+        adapter.derive_missing_elastic_ids([{"event": event}], "fgt")
