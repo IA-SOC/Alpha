@@ -5,7 +5,7 @@ import { expect, type Page, test } from '@playwright/test'
 
 // The same demo case the README tells people to paste, with a fresh case_id on every run because
 // the backend accepts each case_id only once.
-const demoPath = join(import.meta.dirname, '../../soc-ai-analyst-sprint2/examples/sprint2_demo.json')
+const demoPath = join(import.meta.dirname, '../../backend/examples/sprint2_demo.json')
 
 function demoCase() {
   const demo = JSON.parse(readFileSync(demoPath, 'utf8')) as Record<string, unknown>

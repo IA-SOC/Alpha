@@ -7,7 +7,7 @@ Each row records a file's primary test type and the failure it is meant to catch
 
 ## Backend
 
-Run from `soc-ai-analyst-sprint2/` with the development requirements installed.
+Run from `backend/` with the development requirements installed.
 
 ```sh
 python -m pytest tests -q         # Full suite, same command as CI
@@ -34,7 +34,7 @@ The synthetic cases and provider doubles work without a Gemini key.
 | [`test_hypothesis_criteria.py`](../tests/unit/test_hypothesis_criteria.py) | US6/US8 / R6/R8, #210 | Copied events or rule names inflating confidence; missing key fields; absent alternatives; inconsistent cross-group rank. |
 | [`test_language_investigation.py`](../tests/unit/test_language_investigation.py) | US11 / R11, #187 | Mixed-language investigation text and warnings. |
 | [`test_llm_fallback.py`](../tests/unit/test_llm_fallback.py) | US17, US24 | Lost fallback, repeated permanent errors or incorrect attempt metadata. |
-| [`test_mutation_check.py`](../tests/unit/test_mutation_check.py) | US28 / #206 | Mutation scores inflated by runner errors or equal totals hiding lost detection. |
+| [`test_mutation_check.py`](../tests/unit/test_mutation_check.py) | US28 / #206 / #252 | Runner errors counted as detections, lost identities, or mutation profiles silently widening beyond selected functions. |
 | [`test_prompts.py`](../tests/unit/test_prompts.py) | US26 | Unversioned instructions, missing response fields or weakened evidence rules. |
 | [`test_report_formatter.py`](../tests/unit/test_report_formatter.py) | US11 / R11, US19 | Invented findings, altered confidence or summaries without provenance. |
 | [`test_wazuh_enrichment.py`](../tests/unit/test_wazuh_enrichment.py) | US3 / R3, US21 | Provider results that change source values, invent IoCs or lose pointers. |

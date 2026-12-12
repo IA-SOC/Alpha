@@ -101,7 +101,7 @@ unknown; failed requests returned no usage, so **total incurred cost is unknown*
 
 ## Reproduce securely
 
-From `soc-ai-analyst-sprint2/` using the existing dev environment:
+From `backend/` using the existing dev environment:
 
 ```powershell
 # Offline default: does not read credentials or call Gemini.

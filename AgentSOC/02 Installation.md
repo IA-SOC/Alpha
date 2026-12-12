@@ -19,7 +19,7 @@ No API key, external database, SIEM access, intelligence subscription or model d
 Open PowerShell in the code folder:
 
 ```powershell
-cd "C:\Users\Caliche\Documents\UTP\Implentde prueba\SOC_AI_Analyst_Sprint2_Integrated\soc-ai-analyst-sprint2"
+cd "C:\Users\Caliche\Documents\UTP\Implentde prueba\SOC_AI_Analyst_Sprint2_Integrated\backend"
 ```
 
 Create the environment and install the dependencies (first time only):
@@ -74,7 +74,7 @@ Direct dependencies are **pinned** to the tested versions in `requirements.txt`:
 
 ## VS Code
 
-1. *File → Open Folder* and choose `soc-ai-analyst-sprint2`.
+1. *File → Open Folder* and choose `backend`.
 2. `Ctrl+Shift+P` → **Python: Select Interpreter** → `.\.venv\Scripts\python.exe`.
 3. Open a terminal with `` Ctrl+` ``. It should activate the venv on its own.
 4. Optional: Testing panel (flask icon) → *Configure Python Tests* → **pytest** → root folder.

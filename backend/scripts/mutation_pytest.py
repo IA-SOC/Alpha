@@ -1,6 +1,7 @@
 """Run the scoped tests and emit evidence distinguishing failures from errors."""
 
 import json
+import sys
 
 import pytest
 
@@ -34,7 +35,10 @@ class Outcomes:
 def main():
     evidence = Outcomes()
     code = int(
-        pytest.main([*TESTS, "-x", "-q", "-p", "no:cacheprovider"], plugins=[evidence])
+        pytest.main(
+            [*(sys.argv[1:] or TESTS), "-x", "-q", "-p", "no:cacheprovider"],
+            plugins=[evidence],
+        )
     )
     print(MARKER + json.dumps({"exit_code": code, **vars(evidence)}), flush=True)
     return code
