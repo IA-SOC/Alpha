@@ -66,6 +66,24 @@ def answer(**changes):
     }
 
 
+@pytest.mark.parametrize(
+    "explanation, accepted",
+    [
+        ("x" * 600, True),
+        ("x" * 601, False),
+        ("", False),
+        (" ", False),
+    ],
+)
+def test_explanation_length_boundary_and_blank_text(explanation, accepted):
+    result = check_model_output(
+        {"items": [answer(explanation=explanation)]},
+        context(),
+    )
+    assert bool(result["items"]) is accepted
+    assert bool(result["rejected"]) is not accepted
+
+
 @pytest.mark.parametrize("reference", ["foreign-case-alert", "", "/alerts/999", 7])
 def test_rejects_references_outside_hypothesis(reference):
     result = check_model_output(

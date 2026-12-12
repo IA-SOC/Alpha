@@ -48,6 +48,53 @@ def test_three_original_observations_from_two_producers_allow_high_confidence():
     )
 
 
+@pytest.mark.parametrize(
+    "host, timestamp, expected",
+    [
+        ("web-01", "2026-10-09T12:01:00Z", ["backup"]),
+        ("other-host", "2026-10-09T12:01:00Z", []),
+        (None, "2026-10-09T12:01:00Z", []),
+        ("web-01", "2026-10-09T12:06:00Z", []),
+    ],
+)
+def test_benign_counter_evidence_needs_the_same_host_and_time_window(
+    host,
+    timestamp,
+    expected,
+):
+    backup = ecs("backup", host=host)
+    backup["tags"] = ["backup"]
+    backup["@timestamp"] = timestamp
+    alerts, _ = normalize_case({"alerts": [ecs("attack"), backup]})
+    [hypothesis] = build_attack_analysis(
+        alerts,
+        map_alerts_to_mitre(alerts),
+        synthetic=False,
+    )["hypotheses"]
+    assert [item["alert_id"] for item in hypothesis["evidence_against"]] == expected
+
+
+@pytest.mark.parametrize("analyst_mark", [False, True])
+def test_counter_evidence_explains_analyst_marks_separately_from_benign_tags(
+    analyst_mark,
+):
+    raw = [ecs("attack")]
+    if analyst_mark:
+        raw[0]["tags"].append("analyst_legitimate")
+    else:
+        backup = ecs("backup")
+        backup["tags"] = ["backup"]
+        raw.append(backup)
+    alerts, _ = normalize_case({"alerts": raw})
+    [hypothesis] = build_attack_analysis(
+        alerts,
+        map_alerts_to_mitre(alerts),
+        synthetic=False,
+    )["hypotheses"]
+    [evidence] = hypothesis["evidence_against"]
+    assert ("analista" in evidence["relevance"]) is analyst_mark
+
+
 @pytest.mark.parametrize("mode", ["event_id", "original", "payload"])
 def test_copies_cannot_inflate_observation_count_or_producer_count(mode):
     first = ecs("original")
