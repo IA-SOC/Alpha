@@ -10,7 +10,7 @@ Tell us what you found, how to reproduce it and what an attacker could do with i
 
 ## What's in scope
 
-- The intake API and the investigation agent in `soc-ai-analyst-sprint2/`
+- The intake API and the investigation agent in `backend/`
 - The web frontend, once it lands
 - The CI workflows in `.github/`
 

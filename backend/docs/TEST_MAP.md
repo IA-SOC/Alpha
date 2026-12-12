@@ -7,7 +7,7 @@ Each row records a file's primary test type and the failure it is meant to catch
 
 ## Backend
 
-Run from `soc-ai-analyst-sprint2/` with the development requirements installed.
+Run from `backend/` with the development requirements installed.
 
 ```sh
 python -m pytest tests -q         # Full suite, same command as CI

@@ -3,7 +3,7 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-// The backend from soc-ai-analyst-sprint2. Same origin through the proxy, so no CORS.
+// The backend from backend. Same origin through the proxy, so no CORS.
 const apiTarget = process.env.SOC_API_URL ?? 'http://127.0.0.1:8000'
 
 export default defineConfig({

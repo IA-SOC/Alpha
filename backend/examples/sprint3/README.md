@@ -14,7 +14,7 @@ no debe enviarse al endpoint de casos.
 
 ## Ejecución
 
-Desde `soc-ai-analyst-sprint2/`, con el entorno virtual activado:
+Desde `backend/`, con el entorno virtual activado:
 
 ```sh
 python -m pip install -r requirements-dev.txt
