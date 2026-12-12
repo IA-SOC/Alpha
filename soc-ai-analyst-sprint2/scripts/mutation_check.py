@@ -1,6 +1,7 @@
 """#206 bounded Cosmic Ray campaign in disposable copies, plus before/after checks."""
 
 import argparse
+import ast
 import hashlib
 import json
 import os
@@ -28,6 +29,31 @@ TESTS = (
     "tests/security/test_export_redaction.py",
     "tests/unit/test_correlation_engine.py",
 )
+DEFAULT_PROFILE = "s6-206-stable-v1"
+PROFILES = {
+    DEFAULT_PROFILE: {"modules": MODULES, "tests": TESTS, "functions": {}},
+    "s7-252-guard-hypotheses-v1": {
+        "modules": ("core/llm_guard.py", "agent/investigation.py"),
+        "tests": (
+            "tests/security/test_llm_security.py",
+            "tests/unit/test_hypothesis_criteria.py",
+        ),
+        "pytest_args": (
+            "-k",
+            "not test_unsupported_model_claim_cannot_rewrite_canonical_findings",
+        ),
+        "functions": {
+            "core/llm_guard.py": ("check_model_output",),
+            "agent/investigation.py": (
+                "ordinal_confidence",
+                "_same_host_and_window",
+                "_hypothesis_order",
+                "build_attack_analysis",
+                "correlated_attack_analysis",
+            ),
+        },
+    },
+}
 MARKER = "SOC_MUTATION_RESULT "
 TOOL_VERSION = "8.9.0"
 TIMEOUT = 20.0
@@ -101,15 +127,38 @@ def mutation_record(item):
     return {"id": identity, **record}
 
 
-def select(items, per_module):
+def function_ranges(profile, workspace):
+    ranges = {}
+    for module, names in profile["functions"].items():
+        tree = ast.parse((workspace / module).read_text(encoding="utf-8"))
+        found = {
+            node.name: (node.lineno, node.end_lineno)
+            for node in tree.body
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+        }
+        if set(names) - found.keys():
+            raise ValueError(f"Missing profile functions in {module}")
+        ranges[module] = [found[name] for name in names]
+    return ranges
+
+
+def eligible(record, ranges):
+    return not ranges or any(
+        start <= record["start"][0] <= record["end"][0] <= end
+        for start, end in ranges[record["module"]]
+    )
+
+
+def select(items, per_module, modules=MODULES, ranges=None):
     by_module = defaultdict(list)
     for item in items:
         record = mutation_record(item)
-        if record["module"] not in MODULES:
+        if record["module"] not in modules:
             raise ValueError("Unexpected mutation module")
-        by_module[record["module"]].append((record, item))
+        if eligible(record, ranges):
+            by_module[record["module"]].append((record, item))
     selected = []
-    for module in MODULES:
+    for module in modules:
         if not by_module[module]:
             raise ValueError(f"No generated mutations for {module}")
         selected.extend(
@@ -128,7 +177,7 @@ def command(args, workspace, env, log):
     return result.stdout
 
 
-def run(output, per_module):
+def run(output, per_module, profile_name=DEFAULT_PROFILE):
     from cosmic_ray.work_db import WorkDB, use_db
     from cosmic_ray.work_item import WorkerOutcome, WorkResult
 
@@ -136,6 +185,9 @@ def run(output, per_module):
         raise ValueError(
             f"Install cosmic-ray=={TOOL_VERSION} from requirements-mutation.txt"
         )
+    profile = PROFILES[profile_name]
+    modules, tests = profile["modules"], profile["tests"]
+    test_args = [*tests, *profile.get("pytest_args", ())]
     revision = subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
     ).strip()
@@ -156,7 +208,8 @@ def run(output, per_module):
         ROOT / "scripts/mutation_pytest.py", workspace / "scripts/mutation_pytest.py"
     )
     shutil.copy2(ROOT / "pyproject.toml", workspace / "pyproject.toml")
-    sources = {path: digest(workspace / path) for path in MODULES}
+    ranges = function_ranges(profile, workspace)
+    sources = {path: digest(workspace / path) for path in modules}
     runtime = {
         path.relative_to(workspace).as_posix(): digest(path)
         for name in ("app", "agent", "core", "orchestrator", "servers", "skills")
@@ -186,19 +239,19 @@ def run(output, per_module):
     (output / "temp").mkdir()
     env["TEMP"] = env["TMP"] = str(output / "temp")
     test_command = shlex.join(
-        [Path(sys.executable).as_posix(), "scripts/mutation_pytest.py"]
+        [Path(sys.executable).as_posix(), "scripts/mutation_pytest.py", *test_args]
     )
     config = output / "cosmic-ray.toml"
     config.write_text(
         "[cosmic-ray]\nmodule-path = "
-        + json.dumps(list(MODULES))
+        + json.dumps(list(modules))
         + f"\ntimeout = {TIMEOUT}\nexcluded-modules = []\ntest-command = "
         + json.dumps(test_command)
         + '\n[cosmic-ray.distributor]\nname = "local"\n',
         encoding="utf-8",
     )
     baseline = command(
-        [sys.executable, "scripts/mutation_pytest.py"],
+        [sys.executable, "scripts/mutation_pytest.py", *test_args],
         workspace,
         env,
         output / "baseline.log",
@@ -217,7 +270,8 @@ def run(output, per_module):
     )
     with use_db(database, mode=WorkDB.Mode.open) as db:
         inventory = db.work_items
-        selected = select(inventory, per_module)
+        selected = select(inventory, per_module, modules, ranges)
+        candidates = sum(eligible(mutation_record(item), ranges) for item in inventory)
         selected_ids = {item.job_id for _, item in selected}
         db.set_multiple_results(
             [item.job_id for item in inventory if item.job_id not in selected_ids],
@@ -228,6 +282,7 @@ def run(output, per_module):
             {
                 "event": "mutations",
                 "inventory": len(inventory),
+                "candidates": candidates,
                 "selected": len(selected),
             }
         ),
@@ -239,7 +294,7 @@ def run(output, per_module):
         env,
         output / "exec.log",
     )
-    if sources != {path: digest(workspace / path) for path in MODULES}:
+    if sources != {path: digest(workspace / path) for path in modules}:
         raise RuntimeError("Cosmic Ray did not restore the disposable source files")
     with use_db(database, mode=WorkDB.Mode.open) as db:
         results = dict(db.results)
@@ -260,7 +315,9 @@ def run(output, per_module):
         )
     counts = dict(Counter(record["status"] for record in records))
     report = {
-        "profile": "s6-206-stable-v1",
+        "profile": profile_name,
+        "selection": {"functions": profile["functions"], "ranges": ranges},
+        "test_args": test_args,
         "cosmic_ray": TOOL_VERSION,
         "runtime": runtime,
         "harness": harness,
@@ -269,9 +326,10 @@ def run(output, per_module):
         "platform": platform.platform(),
         "revision": revision,
         "sources": sources,
-        "test_sources": {path: digest(workspace / path) for path in TESTS},
+        "test_sources": {path: digest(workspace / path) for path in tests},
         "baseline": evidence,
         "inventory": len(inventory),
+        "candidates": candidates,
         "per_module": per_module,
         "timeout_seconds": TIMEOUT,
         "selected": len(records),
@@ -298,6 +356,9 @@ def run(output, per_module):
 
 
 def compare(before, after):
+    for key in ("selection", "test_args"):
+        if before.get(key) != after.get(key):
+            raise ValueError(f"Incomparable campaign {key}")
     for key in (
         "profile",
         "cosmic_ray",
@@ -354,15 +415,20 @@ def main():
     actions = parser.add_subparsers(dest="action", required=True)
     campaign = actions.add_parser("run")
     campaign.add_argument("--output", type=Path, required=True)
-    campaign.add_argument("--per-module", type=int, default=40)
+    campaign.add_argument("--profile", choices=PROFILES, default=DEFAULT_PROFILE)
+    campaign.add_argument("--per-module", type=int)
     comparison = actions.add_parser("compare")
     comparison.add_argument("before", type=Path)
     comparison.add_argument("after", type=Path)
     args = parser.parse_args()
     if args.action == "run":
-        if not 1 <= args.per_module <= 200:
-            parser.error("per-module must be between 1 and 200")
-        run(args.output, args.per_module)
+        limit = 200 if args.profile == DEFAULT_PROFILE else 20
+        count = args.per_module
+        if count is None:
+            count = 40 if args.profile == DEFAULT_PROFILE else 10
+        if not 1 <= count <= limit:
+            parser.error(f"per-module must be between 1 and {limit}")
+        run(args.output, count, args.profile)
     else:
         result = compare(
             json.loads(args.before.read_text()), json.loads(args.after.read_text())

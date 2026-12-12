@@ -72,12 +72,13 @@ def test_fewer_collected_tests_can_preserve_each_detected_mutant():
 
 
 @pytest.mark.parametrize(
-    "change", ["sources", "harness", "identities", "errors", "counts"]
+    "change",
+    ["sources", "harness", "identities", "errors", "counts", "selection", "test_args"],
 )
 def test_incomparable_or_unresolved_campaigns_are_rejected(change):
     before = report({"a": "killed", "b": "survived"})
     after = deepcopy(before)
-    if change in ("sources", "harness"):
+    if change in ("sources", "harness", "selection", "test_args"):
         after[change] = "changed"
     elif change == "identities":
         after["mutants"][0]["id"] = "different"
@@ -149,3 +150,46 @@ def test_ignored_output_directory_is_outside_the_copy(tmp_path, monkeypatch):
     monkeypatch.setattr(campaign, "ROOT", tmp_path)
     output = tmp_path / ".mutation-runs" / "example"
     assert campaign.output_path(output) == output.resolve()
+
+
+def test_bounded_profile_cannot_silently_mutate_unselected_functions(tmp_path):
+    source = tmp_path / "critical.py"
+    source.write_text(
+        "def unrelated():\n    return False\n\ndef guard():\n    return True\n",
+        encoding="utf-8",
+    )
+    profile = {"functions": {"critical.py": ("guard",)}}
+    ranges = campaign.function_ranges(profile, tmp_path)
+
+    def item(line):
+        return SimpleNamespace(
+            mutations=[
+                SimpleNamespace(
+                    module_path=Path("critical.py"),
+                    operator_name="example",
+                    occurrence=line,
+                    start_pos=(line, 0),
+                    end_pos=(line, 1),
+                    operator_args={},
+                )
+            ]
+        )
+
+    selected = campaign.select(
+        [item(2), item(5)],
+        10,
+        modules=("critical.py",),
+        ranges=ranges,
+    )
+    assert [record["start"][0] for record, _ in selected] == [5]
+    with pytest.raises(ValueError, match="No generated mutations"):
+        campaign.select([item(2)], 10, modules=("critical.py",), ranges=ranges)
+
+
+def test_renamed_or_missing_target_function_stops_the_campaign(tmp_path):
+    (tmp_path / "critical.py").write_text("def replacement():\n    pass\n")
+    with pytest.raises(ValueError, match="Missing profile functions"):
+        campaign.function_ranges(
+            {"functions": {"critical.py": ("original_guard",)}},
+            tmp_path,
+        )
