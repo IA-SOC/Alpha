@@ -93,5 +93,22 @@ The installed google-genai 3.7.0 SDK uses one transport attempt by default;
 the application's two-model/two-retry loop therefore permits at most six
 provider attempts. The original primary-only four-call smoke remains separate.
 
-Live execution evidence is pending. Human review and final main integration
-remain required; provider failure does not establish successful model acceptance.
+### Executed bounded live check
+
+At implementation `f2a8075`, on 12 December 2026, the approved command passed
+with one synthetic investigation and **one successful primary attempt**:
+`gemini-3.6-flash`, 19,572 ms provider latency and 26,300 ms model-review latency.
+Returned usage was **922 input + 446 output + 2,789 thinking = 4,157 total tokens**;
+cached input was zero. No fallback, extra chat turn or customer record was used.
+The result had a validated assessment and case-scoped references; the smoke's
+pass event followed those checks. No additional live calls were made.
+
+The [machine-readable execution record](issue-184-live-smoke.json) includes
+revision, environment, profile/budget, command, attempts, status, latency and
+returned usage. The local raw log is outside Git; the committed record contains
+public settings and synthetic metadata, not the key or alert payloads.
+This single observation does not establish reliability, model quality, labelled
+accuracy or the full 50-alert latency target. Fallback/error/minimum-deadline
+coverage remains the deterministic evidence above.
+
+Human review of the selected policy and final main integration remain required.
