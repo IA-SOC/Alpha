@@ -35,7 +35,7 @@ project `.venv`; no dependency installation or demo regeneration.
 
 ## Executed verification
 
-Commands run from `soc-ai-analyst-sprint2/` using the existing interpreter:
+Commands run from `backend/` using the existing interpreter:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest tests/test_report_contract.py tests/test_pipeline.py tests/test_hypotheses.py tests/test_report_formatter.py -q

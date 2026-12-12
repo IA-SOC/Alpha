@@ -60,7 +60,7 @@ CLI validation errors.
 
 ## Local reproduction
 
-From `soc-ai-analyst-sprint2/`, with the existing venv and output directory:
+From `backend/`, with the existing venv and output directory:
 
 ```powershell
 .\.venv\Scripts\python.exe -m app.services.siem_samples --elastic examples/sprint4/siem_samples/elastic.json --wazuh examples/sprint4/siem_samples/wazuh.json --case-id SYNTHETIC-US21-DEMO --submitted-at 2026-10-31T12:00:00Z --output demo/output/issue90-case.json

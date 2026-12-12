@@ -37,7 +37,7 @@ No formatter, schema, backend, dependency or original fixture changes are needed
 
 ## Executed checks
 
-Run from `soc-ai-analyst-sprint2/`, outside the Windows socket-restricted sandbox:
+Run from `backend/`, outside the Windows socket-restricted sandbox:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest tests/sprint3/test_report_audience_evidence.py tests/test_report_formatter.py tests/test_report_contract.py tests/sprint3/test_us7_cases.py tests/sprint3/test_us6_cases.py tests/test_pipeline.py -q
