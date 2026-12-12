@@ -1,6 +1,7 @@
 """Local sample-only Elastic/Wazuh adapter; no HTTP clients or credentials."""
 
 import argparse
+import hashlib
 import json
 from contextlib import ExitStack
 from copy import deepcopy
@@ -19,6 +20,34 @@ class SampleMapping:
     records: list[dict]
     sources: list[dict]
     warnings: list[dict]
+
+
+def derive_missing_elastic_ids(
+    rows: list[dict], label: str
+) -> tuple[list[dict], list[int]]:
+    """Explicit opt-in for exports that dropped `_id` (e.g. raw firewall logs).
+
+    Adds `event.id` only where it is absent; every existing value is kept. The id is
+    a hash of the label, the row position and the row content, so it is stable and
+    unique per row. Returns the new rows and the positions that were derived, which
+    the caller must keep in the audit sidecar.
+    """
+    out, derived = [], []
+    for index, row in enumerate(rows):
+        row = deepcopy(row)
+        event = row.setdefault("event", {})
+        if not isinstance(event, dict):
+            raise ValueError(f"Row {index} has a non-object event field")
+        if "id" in event:
+            if not isinstance(event["id"], str) or not event["id"].strip():
+                raise ValueError(f"Row {index} has an event.id that is not a string")
+        else:
+            body = json.dumps(row, sort_keys=True, ensure_ascii=False)
+            digest = hashlib.sha256(f"{label}\n{index}\n{body}".encode()).hexdigest()
+            event["id"] = f"derived-{digest[:16]}"
+            derived.append(index)
+        out.append(row)
+    return out, derived
 
 
 def _offset_path(value, offset):
@@ -145,6 +174,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--elastic", type=Path)
     parser.add_argument("--wazuh", type=Path)
+    parser.add_argument(
+        "--derive-elastic-ids",
+        metavar="LABEL",
+        help="add a derived event.id to Elastic rows that lack one (raw log exports)",
+    )
     parser.add_argument("--case-id", required=True)
     parser.add_argument("--submitted-at", required=True)
     parser.add_argument("--output", required=True, type=Path)
@@ -154,11 +188,17 @@ def main():
     audit_path = args.output.with_suffix(args.output.suffix + ".mapping.json")
     if args.output.exists() or audit_path.exists():
         parser.error("Output or sidecar exists; choose a new output")
+    derived = []
     try:
+        elastic = load_samples(args.elastic) if args.elastic else []
+        if args.derive_elastic_ids:
+            elastic, derived = derive_missing_elastic_ids(
+                elastic, args.derive_elastic_ids
+            )
         mapped = build_sample_case(
             case_id=args.case_id,
             submitted_at=args.submitted_at,
-            elastic_alerts=load_samples(args.elastic) if args.elastic else [],
+            elastic_alerts=elastic,
             wazuh_alerts=load_samples(args.wazuh) if args.wazuh else [],
         )
     except (ValueError, OSError) as exc:
@@ -173,6 +213,7 @@ def main():
             for key, path in (("elastic", args.elastic), ("wazuh", args.wazuh))
             if path is not None
         },
+        "derived_elastic_ids": derived,
         "records": mapped.records,
         "sources": mapped.sources,
         "warnings": mapped.warnings,
