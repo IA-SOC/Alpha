@@ -1,4 +1,5 @@
 import asyncio
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -437,3 +438,62 @@ def test_exhausted_models_report_every_attempt_and_never_a_success(monkeypatch):
     assert result["fallback_used"] is False
     assert "items" not in result and "initial_assessment" not in result
     assert key not in str(result)
+
+
+def test_runtime_policy_keeps_existing_defaults_and_lite_opt_in(monkeypatch):
+    for name in (
+        "GEMINI_MODEL",
+        "GEMINI_FALLBACK_MODELS",
+        "GEMINI_RETRY_ATTEMPTS",
+        "GEMINI_THINKING_LEVEL",
+        "LLM_TIMEOUT_SECONDS",
+    ):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("GEMINI_API_KEY", "test-secret")
+    provider = llm.get_provider("gemini")
+    assert provider._models() == ["gemini-3.6-flash", "gemini-3.5-flash"]
+    assert provider.thinking_level == "high" and provider.retry_attempts == 2
+    assert llm.review_timeout_seconds() == 90
+
+
+@pytest.mark.parametrize("lite", [False, True])
+def test_demo_profile_starts_primary_and_records_optional_lite_fallback(
+    monkeypatch, lite
+):
+    from google.genai.errors import ServerError
+
+    profile = Path(__file__).resolve().parents[2] / ".env.demo.example"
+    for line in profile.read_text(encoding="utf-8").splitlines():
+        if line.strip() and not line.startswith("#"):
+            key, value = line.split("=", 1)
+            monkeypatch.setenv(key, value)
+    monkeypatch.setenv("GEMINI_API_KEY", "test-secret")
+    models = ["gemini-3.6-flash", "gemini-3.5-flash"]
+    if lite:
+        models.append("gemini-3.5-flash-lite")
+        monkeypatch.setenv("GEMINI_FALLBACK_MODELS", ",".join(models[1:]))
+    assert llm.review_timeout_seconds() == 240
+    now = _fake_clock(monkeypatch, seconds="240")
+    timeouts = []
+
+    def generate(model, contents, config):
+        timeouts.append(config["http_options"]["timeout"])
+        if model != models[-1]:
+            now[0] += 28
+            raise ServerError(504, {})
+        return _response()
+
+    client = _client(monkeypatch, generate)
+    provider = llm.get_provider()
+    provider.review({"hypotheses": []})
+    assert [
+        call.kwargs["model"] for call in client.models.generate_content.call_args_list
+    ] == models
+    assert timeouts[0] == 240000 // len(models)
+    assert min(timeouts) >= 10000
+    assert [attempt["outcome"] for attempt in provider.last_attempts] == [
+        *["http_504"] * (len(models) - 1),
+        "ok",
+    ]
+    assert provider.last_model == models[-1]
+    assert llm.fallback_reason(provider.last_attempts, provider.last_model)
