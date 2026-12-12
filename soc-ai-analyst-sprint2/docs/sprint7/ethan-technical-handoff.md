@@ -10,8 +10,8 @@ The user declined branch publication; no remote changes or new PRs were made.
 | Task | Local delivery | Verification | Remaining acceptance |
 | --- | --- | --- | --- |
 | [#210](https://github.com/IA-SOC/Alpha/issues/210), R6/R8, HY-08/09/10/15/16/18 | `feat/210-sprint7-integration`, implementation merge `2f9fcd0`, evidence `80c3012` | 873 passed, 4 skipped, 4 subtests; whole-backend Ruff; dependency and whitespace checks; real HTTP synthetic smoke | Current-diff human review and merge into main; prior #223 remains closed/unmerged |
-| [#184](https://github.com/IA-SOC/Alpha/issues/184), US24 | `feat/184-sprint7-gemini-policy`, `f615856` | 30 fallback tests; 54 fallback/guard/report tests in local compatibility merge `cbbc026` with PR #251; Ruff | Reviewer agreement, integration of #251 and profile, bounded live synthetic check |
-| [#252](https://github.com/IA-SOC/Alpha/issues/252), US28 | `feat/252-guard-hypothesis-mutations`, profile `a070f82`, survivor regressions `383d61a` | 133 runner/hypothesis/security checks passed; mutation comparison in progress | Resolve/record invalid generated mutation; final campaign after #210 merge; reviewed integration |
+| [#184](https://github.com/IA-SOC/Alpha/issues/184), US24 | `feat/184-sprint7-gemini-policy`, implementation/evidence `f615856`, local-only status clarified in a later doc commit | 30 fallback tests; 54 fallback/guard/report tests in local compatibility merge `cbbc026` with PR #251; Ruff | Reviewer agreement, integration of #251 and profile, bounded live synthetic check |
+| [#252](https://github.com/IA-SOC/Alpha/issues/252), US28 | `feat/252-guard-hypothesis-mutations`, `1dd621c` | 134 focused checks passed; same twenty v2 mutants: 15 detected before, 20 after, zero lost detections/errors/timeouts | Final campaign after #210 merge; reviewed integration |
 | [#253](https://github.com/IA-SOC/Alpha/issues/253) | This evidence index and reproducible handoff | Reuses the exact checks below and current remote CI | Identify final integrated main and rerun affected checks there; coordinate UI walkthrough with Isabella |
 
 Local repositories:
@@ -24,6 +24,19 @@ Local repositories:
 The two repositories have independent `.git` directories. Branch names in this
 document are local refs, not published GitHub branches. Do not merge #252 before
 reviewed #210 integration; its branch includes that local dependency.
+
+Review copies/patches are in `D:/Repositorios/outputs/sprint7-2026-12-12/`.
+The #184 policy review copy remains readable while the second repository is
+checked out on #252. Review the isolated branch diffs rather than combining
+unrelated task changes into one acceptance decision.
+
+#252 retains the initial v1 results (14 then 19 detections plus one invalid
+generated mutation each time). Its v2 selection has a separately recorded,
+parser-proven syntax exclusion and a new selected set; v1 and v2 are not
+compared as the same sample. All four raw reports are committed with the
+[profile record](../../../../sprint7-delivery-2026-12-12/soc-ai-analyst-sprint2/docs/sprint7/issue-252-mutation-profile.md).
+The strict v2 comparison passes. This bounded sample does not measure agent
+accuracy or whole-program mutation effectiveness; no tests were consolidated.
 
 ## Reproduce the verified #210 environment
 
