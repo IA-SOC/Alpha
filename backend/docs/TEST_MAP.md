@@ -33,7 +33,8 @@ The synthetic cases and provider doubles work without a Gemini key.
 | [`test_ioc_integration.py`](../tests/unit/test_ioc_integration.py) | US3 / R3, US7 / R7 | False IoC matches or loss of original provider data and references. |
 | [`test_hypothesis_criteria.py`](../tests/unit/test_hypothesis_criteria.py) | US6/US8 / R6/R8, #210 | Copied events or rule names inflating confidence; missing key fields; absent alternatives; inconsistent cross-group rank. |
 | [`test_language_investigation.py`](../tests/unit/test_language_investigation.py) | US11 / R11, #187 | Mixed-language investigation text and warnings. |
-| [`test_llm_fallback.py`](../tests/unit/test_llm_fallback.py) | US17, US24 | Lost fallback, repeated permanent errors or incorrect attempt metadata. |
+| [`test_llm_fallback.py`](../tests/unit/test_llm_fallback.py) | US17, US24, #184 | Lost fallback, incorrect attempt metadata, or drift between runtime and explicit demo profiles. |
+| [`test_smoke_gemini_policy.py`](../tests/unit/test_smoke_gemini_policy.py) | US24 / #184 | Live smoke overwriting secrets or silently exceeding its approved request/deadline budget. |
 | [`test_mutation_check.py`](../tests/unit/test_mutation_check.py) | US28 / #206 / #252 | Runner errors counted as detections, lost identities, or mutation profiles silently widening beyond selected functions. |
 | [`test_prompts.py`](../tests/unit/test_prompts.py) | US26 | Unversioned instructions, missing response fields or weakened evidence rules. |
 | [`test_report_formatter.py`](../tests/unit/test_report_formatter.py) | US11 / R11, US19 | Invented findings, altered confidence or summaries without provenance. |
@@ -43,6 +44,7 @@ The synthetic cases and provider doubles work without a Gemini key.
 
 | Test file | Story / requirement | Risk checked |
 | --- | --- | --- |
+| [`test_smoke_gemini_policy.py`](../tests/integration/test_smoke_gemini_policy.py) | US24 / #184 | Extra live-investigation/chat calls or provider failures reported as successful smoke checks. Provider doubled. |
 | [`test_automatic_investigation.py`](../tests/integration/test_automatic_investigation.py) | US24 | Accepted cases missing a model attempt, stuck jobs or unusable fallback reports. Gemini is doubled. |
 | [`test_blast_radius.py`](../tests/integration/test_blast_radius.py) | US9 / R9, US19 | Duplicate assets, lost alert references or missing persisted audience sections. |
 | [`test_cases.py`](../tests/integration/test_cases.py) | US1 / R1, US15 / R15 | Invalid intake, duplicate IDs, or case closure losing saved analysis. |

@@ -50,9 +50,42 @@ modelo recibe todo el tiempo restante. Si el plazo total se agota, la revisión
 termina en `error` con todos los intentos registrados; nunca se presenta como una
 opinión de Gemini. Con modelos completos que tardan 75 a 80 s bajo carga, un
 plazo de 90 s deja solo 45 s al primero de dos modelos: use 240 s (como la demo).
-Los modelos `*-flash-lite` responden en menos de un segundo pero dan opiniones
-menos detalladas; si se añaden como último respaldo, `attempts` y
+Gemini rechaza con un 400 cualquier petición con menos de 10 s de plazo, así que
+ningún intento sale con menos: cada parte es de al menos 10 s, y si a un reintento
+le quedan menos se salta y la revisión termina en `error` con un `TimeoutError`
+que dice que se acabó el tiempo. Con el valor por defecto, 90 s y dos modelos, cada
+uno tiene 45 s; por debajo de 10 s en total no se envía nada.
+En las pruebas históricas, los modelos `*-flash-lite` respondieron en menos de
+un segundo con opiniones menos detalladas; si se añaden como último respaldo, `attempts` y
 `fallback_reason` dejan constancia de que respondió un modelo distinto al principal.
+
+### Perfil de demo de Sprint 7 (#184)
+
+El perfil preparado con el responsable de #184 conserva `gemini-3.6-flash`
+como principal, `gemini-3.5-flash` como respaldo, dos reintentos y pensamiento
+`high`. Lite queda como último respaldo **opcional**. El plazo del código y
+de `.env.example` sigue en 90 s; `.env.demo.example` declara 240 s para una
+demo sintética con los dos modelos completos. La diferencia es intencional y
+no cambia el contrato de entrada ni la autoridad del analista.
+
+Para usar ese perfil, copie `.env.demo.example` a un archivo local ignorado,
+configure la clave localmente y cargue sus variables como indica el
+[README del frontend](../frontend/README.md). La aplicación no carga archivos
+`.env` automáticamente. No sobrescriba un `.env` existente sin conservarlo.
+El arranque de la demo requiere un solo worker.
+
+Las latencias anteriores son observaciones históricas, no garantías actuales.
+Las comprobaciones de este perfil usan dobles del proveedor y reloj controlado;
+no acreditan disponibilidad ni calidad de Gemini. La comprobación final del
+plazo mínimo depende de integrar #240 / PR #251. Una prueba real requiere
+acordar antes el presupuesto de llamadas/tokens. Véase la
+[decisión y evidencia de #184](docs/sprint7/issue-184-gemini-policy.md).
+
+Con un presupuesto aprobado y la clave en el entorno, el smoke específico de
+ese perfil es `python scripts/smoke_gemini.py --demo-policy`: un caso sintético,
+hasta seis intentos, 240 s y 4.096 tokens de salida por intento, sin chat.
+El smoke original sin esa opción conserva sus cuatro llamadas y su perfil
+principal sin fallbacks; no verifica por sí solo el perfil de demo.
 
 La revisión no altera hipótesis, confianza, técnicas ni acciones; se añade como
 `model_review`. El MCP local `guard` reduce, sanea y valida los datos y citas
