@@ -81,6 +81,12 @@ plazo mínimo depende de integrar #240 / PR #251. Una prueba real requiere
 acordar antes el presupuesto de llamadas/tokens. Véase la
 [decisión y evidencia de #184](docs/sprint7/issue-184-gemini-policy.md).
 
+Con un presupuesto aprobado y la clave en el entorno, el smoke específico de
+ese perfil es `python scripts/smoke_gemini.py --demo-policy`: un caso sintético,
+hasta seis intentos, 240 s y 4.096 tokens de salida por intento, sin chat.
+El smoke original sin esa opción conserva sus cuatro llamadas y su perfil
+principal sin fallbacks; no verifica por sí solo el perfil de demo.
+
 La revisión no altera hipótesis, confianza, técnicas ni acciones; se añade como
 `model_review`. El MCP local `guard` reduce, sanea y valida los datos y citas
 antes y después de la llamada al proveedor.

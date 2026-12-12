@@ -50,10 +50,48 @@ is a separate dependency for the minimum valid attempt deadline.
   whitespace checks passed there too. This includes #251's controlled-clock
   tests for short budgets and a ticking clock never skipping an eligible
   primary, plus model-report and guard integration. It is a local compatibility
-  result; #251 is not duplicated in this branch or claimed integrated into main.
+  result from the initial local preparation; main integration was still pending.
 - No live calls or customer records are needed for deterministic tests.
-- No live budget has been authorized in this task. The final live synthetic
-  smoke, final main integration and reviewer agreement remain pending.
+- The initial preparation had no live budget. The subsequent authorization
+  and bounded smoke are described below.
 - Actual human effort is not inferred from the five-hour planning estimate.
-- Branch publication was declined in the working session. This is a local
-  delivery, with no new remote PR, CI result or message to a teammate.
+- Publication was initially declined and subsequently authorized by the user.
+
+## Continued delivery on current main
+
+Main `441a674` renamed the application to `backend/`. This branch incorporates
+that layout and reuses the original PR #251 commits, including head `9fc2291`,
+without reimplementing its fix. The reviewer approved the corrected first-attempt
+handling on that dependency. A reviewed merge of this branch can integrate the
+policy together with that existing dependency while retaining its authorship.
+
+The current focused fallback, smoke, guard and model-report selection passed
+**59 tests in 62.43 seconds** on Windows/Python 3.12.2 using the declared main
+dependencies. Whole-backend Ruff passed. New smoke regressions prove that one
+synthetic investigation is used, no chat is called, caller secrets are omitted
+from records, profile drift cannot increase the budget, and a provider failure
+never produces a pass event. Those tests use doubles, not real Gemini.
+
+The user authorized one real synthetic investigation, at most six provider
+attempts total, a 240-second model-review deadline and 4,096 output tokens per
+attempt. Input/thinking usage is included in the provider's returned usage
+record when available; failed calls may not return usage, so do not report an
+unknown total as zero. No customer records or extra chat turns are authorized.
+
+From `backend/`, with `GEMINI_API_KEY` supplied through a local secret environment:
+
+```powershell
+python scripts/smoke_gemini.py --demo-policy
+```
+
+The opt-in mode loads public `.env.demo.example` settings, preserves the caller's
+key, enforces the authorized profile budget before submitting a case and caps
+generation output at 4,096. It uses one bundled attack fixture, one automatic
+investigation and a temporary SQLite database. It records model/attempts,
+status, latency and returned usage without copying alert payloads or the key.
+The installed google-genai 3.7.0 SDK uses one transport attempt by default;
+the application's two-model/two-retry loop therefore permits at most six
+provider attempts. The original primary-only four-call smoke remains separate.
+
+Live execution evidence is pending. Human review and final main integration
+remain required; provider failure does not establish successful model acceptance.
