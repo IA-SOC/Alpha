@@ -1,47 +1,52 @@
-# Ethan — Sprint 7 technical handoff (#253)
+# Sprint 7 technical handoff (#253)
 
-Prepared on 12 December 2026. This is a **local, provisional handoff**, not
-acceptance of the final integrated sprint. Remote main remains `4d162f0`.
-The user declined branch publication; no remote changes or new PRs were made.
-#262 Scrum documentation is omitted at the user's request.
+This handoff links the development changes to their requirements, executed
+checks and remaining integration gates. It covers main `441a674` and the exact
+PR heads below on 12 December 2026. Final integrated-main acceptance is pending;
+a passing feature branch does not close an unmet requirement.
 
-## Deliveries and evidence
+## Delivery and acceptance map
 
-| Task | Local delivery | Verification | Remaining acceptance |
+| Task / criteria | Delivery | Executed evidence | Remaining gate |
 | --- | --- | --- | --- |
-| [#210](https://github.com/IA-SOC/Alpha/issues/210), R6/R8, HY-08/09/10/15/16/18 | `feat/210-sprint7-integration`, implementation merge `2f9fcd0`, evidence `80c3012` | 873 passed, 4 skipped, 4 subtests; whole-backend Ruff; dependency and whitespace checks; real HTTP synthetic smoke | Current-diff human review and merge into main; prior #223 remains closed/unmerged |
-| [#184](https://github.com/IA-SOC/Alpha/issues/184), US24 | `feat/184-sprint7-gemini-policy`, implementation/evidence `f615856`, local-only status clarified in a later doc commit | 30 fallback tests; 54 fallback/guard/report tests in local compatibility merge `cbbc026` with PR #251; Ruff | Reviewer agreement, integration of #251 and profile, bounded live synthetic check |
-| [#252](https://github.com/IA-SOC/Alpha/issues/252), US28 | `feat/252-guard-hypothesis-mutations`, `1dd621c` | 134 focused checks passed; same twenty v2 mutants: 15 detected before, 20 after, zero lost detections/errors/timeouts | Final campaign after #210 merge; reviewed integration |
-| [#253](https://github.com/IA-SOC/Alpha/issues/253) | This evidence index and reproducible handoff | Reuses the exact checks below and current remote CI | Identify final integrated main and rerun affected checks there; coordinate UI walkthrough with Isabella |
+| #210, R6/R8, HY-08/09/10/15/16/18 | [PR #223](https://github.com/IA-SOC/Alpha/pull/223), head `2dc9b50` | 873 passed, 4 skipped, 4 subtests on Python 3.12 and 3.14; frontend/e2e green; 165 focused local checks | Current human review and main integration |
+| #184, US24 configuration | [PR #276](https://github.com/IA-SOC/Alpha/pull/276), head `02acfd3`; reuses original #251 commits | 800 passed, 3 skipped, 4 subtests on Python 3.12 and 3.14; frontend/e2e green; 59 focused local checks; authorized live synthetic check passed | Current policy review and main integration |
+| #252, US28 mutation follow-up | [PR #275](https://github.com/IA-SOC/Alpha/pull/275), head `a264c67`, stacked on #223 | 888 passed, 4 skipped, 4 subtests on both CI interpreters; frontend/e2e green; bounded v2 sample 15/20 before, 20/20 after | Final campaign after reviewed #210 integration, then retarget/review/merge |
+| #253, final development verification | This evidence index and reproducible runbook | Combined local candidate `9e36cf5` contains #223, #275 and #276; full-suite execution in progress | Final main SHA, affected checks/smoke on that SHA, CI inspection and UI walkthrough coordination |
 
-Local repositories:
+Exact workflow URLs, job IDs, durations and head SHAs are in the
+[machine-readable verification index](verification-index.json). Backend CI
+includes whole-backend Ruff and the full suite. Frontend workflow jobs `checks`
+and `e2e` were separately inspected and both succeeded for each listed PR head.
+Skipped tests require external Aligo/Wazuh prepared-data inputs; their skips are
+not passing customer-data evidence. No client records were uploaded or bundled.
 
-- `D:/Repositorios/.reviews/issue-210-complete`: #210 and this handoff.
-- `D:/Repositorios/.reviews/sprint7-delivery-2026-12-12`: #184 and #252 branches.
-- `D:/Repositorios/Alpha`: original checkout, still `a53e0f0`; unrelated
-  `frontend/package-lock.json` modification preserved.
+## Implementation policy and source evidence
 
-The two repositories have independent `.git` directories. Branch names in this
-document are local refs, not published GitHub branches. Do not merge #252 before
-reviewed #210 integration; its branch includes that local dependency.
+- **Hypotheses:** [implementation and verification](issue-210-integration.md),
+  [native-origin/confidence policy](../sprint6/issue-210-completion.md) and
+  [original HY criteria](../sprint3/S3-US6-T01-hypothesis-criteria.md). Copies and
+  rule names do not establish independent corroboration; missing key fields
+  produce explicit ordinal deductions. Counter-evidence is bounded by host/time.
+  Alternatives/questions are case-scoped, and ranking is display order.
+- **Gemini configuration:** [policy and bounded live evidence on PR #276](https://github.com/IA-SOC/Alpha/blob/feat/184-sprint7-gemini-policy/backend/docs/sprint7/issue-184-gemini-policy.md).
+  The existing primary/full fallback and high thinking are retained; lite stays
+  optional. Runtime deadline is 90 seconds, explicit demo deadline 240 seconds.
+  #251's corrected minimum-attempt behavior is included through its original
+  commits, preserving authorship rather than a separate implementation.
+- **Mutation scope:** [profile and all four raw reports](issue-252-mutation-profile.md).
+  V1 retains the original syntax-generation error. V2 is a new selection with
+  one exact parser-proven exclusion, twenty stable selected identities and zero
+  lost detections/errors/timeouts. Ten new cases close the inspected guard and
+  counter-evidence test gaps. Distinct existing scenarios remain; no test
+  consolidation was justified. This is a bounded sample, not agent accuracy or
+  whole-program mutation effectiveness.
 
-Review copies/patches are in `D:/Repositorios/outputs/sprint7-2026-12-12/`.
-The #184 policy review copy remains readable while the second repository is
-checked out on #252. Review the isolated branch diffs rather than combining
-unrelated task changes into one acceptance decision.
+## Reproduce the backend checks
 
-#252 retains the initial v1 results (14 then 19 detections plus one invalid
-generated mutation each time). Its v2 selection has a separately recorded,
-parser-proven syntax exclusion and a new selected set; v1 and v2 are not
-compared as the same sample. All four raw reports are committed with the
-[profile record](../../../../sprint7-delivery-2026-12-12/soc-ai-analyst-sprint2/docs/sprint7/issue-252-mutation-profile.md).
-The strict v2 comparison passes. This bounded sample does not measure agent
-accuracy or whole-program mutation effectiveness; no tests were consolidated.
-
-## Reproduce the verified #210 environment
-
-Use Python 3.12, the current backend folder `soc-ai-analyst-sprint2/` and the
-existing runbook. A fresh installation uses:
+Use the existing backend/frontend READMEs. Current application directory:
+`backend/`; Python 3.12 is the local runbook baseline and CI also exercises 3.14.
+For a fresh environment, from `backend/`:
 
 ```powershell
 python -m venv .venv
@@ -54,73 +59,69 @@ $env:PYTHONDONTWRITEBYTECODE = '1'
 .\.venv\Scripts\python.exe demo/verify_local.py
 ```
 
-Executed environment: Windows 11 10.0.26300, Python 3.12.2, SQLite 3.43.1 and
-declared development requirements. Exact versions, executed commands, results
-and initial environment failures are in [#210 verification](issue-210-integration.md).
-Full stdout/JUnit are outside Git in `.reviews/issue-210-sprint7-pytest.*`.
-These are branch results, not newly executed main or Python 3.14 results.
+Executed local environment: Windows 11 10.0.26300, Python 3.12.2, SQLite 3.43.1,
+and the declared development requirements. The existing interpreter was kept
+at its original absolute location after the rename; moving a venv is not a
+supported setup step. A fresh checkout creates its venv in `backend/`.
+API/TestClient/local-MCP checks were run outside the Windows socket-restricted
+sandbox. Tests use temporary databases; real HTTP smoke uses an unused localhost
+port, one backend worker and isolated SQLite. Its outputs remain ignored under
+`demo/output/`. Bundled reports and the static demo were not regenerated.
 
-The smoke starts a temporary backend on an unused localhost port, with one
-worker and isolated SQLite. Four synthetic alerts passed intake, investigation,
-report validation and source-pointer traceability; output is `pending_review`.
-It does not approve the case. The full suite separately exercises human review,
-JSON/PDF retrieval/export and restart behavior through the existing integration
-and regression tests. No customer datasets or live Gemini requests were used.
-The four skipped tests require explicitly supplied external local datasets.
+The HTTP smoke validates intake, investigation, report structure, evidence
+pointers and `pending_review`; it does not approve a case. The suite separately
+exercises human decisions, JSON/PDF retrieval/export and SQLite reopening.
+Preserve these boundaries when repeating the final checks on merged main.
 
-## Configuration and UI verification
+## Gemini live verification and budget
 
-The runtime remains rules-only unless a provider is enabled. #184 retains
-`gemini-3.6-flash`, `gemini-3.5-flash` fallback, `high` thinking, two retries and
-the runtime 90-second deadline. Its explicit `.env.demo.example` selects 240 s;
-lite is optional. Files must be loaded explicitly; the backend does not read
-`.env` automatically. Real credentials stay in a local environment.
+The owner authorized one synthetic investigation, at most six provider attempts,
+a 240-second review deadline and 4,096 output tokens per attempt. At `f2a8075`,
+`python scripts/smoke_gemini.py --demo-policy` passed with one
+`gemini-3.6-flash` attempt: 19.572 s provider latency, 26.300 s model-review
+latency, and **4,157 total tokens** (922 input, 446 output, 2,789 thinking).
+The assessment and case references validated. No fallback, client data or extra
+chat turn was used. The machine-readable record is on
+[PR #276](https://github.com/IA-SOC/Alpha/blob/feat/184-sprint7-gemini-policy/backend/docs/sprint7/issue-184-live-smoke.json).
+No further live requests are needed for this handoff.
 
-The existing `scripts/smoke_gemini.py` is a **separate** four-call primary-only
-smoke: it overrides fallback/retry settings and uses 90 seconds. Do not claim
-that running it validates the two-model 240-second profile. Before any live
-check, agree the exact profile, logical/maximum provider attempts and token
-budget with the team. Deterministic #184 tests already verify profile selection,
-primary eligibility, fallback order and recorded model/error information.
+The opt-in mode loads public `.env.demo.example` settings while preserving the
+caller's key. Files are loaded explicitly; the backend does not automatically
+read `.env`. Keep real credentials only in a local secret environment. The
+original four-call primary-only smoke is a separate mode and does not validate
+the two-model demo policy by itself. Deterministic tests cover fallback,
+minimum-deadline handling and error reporting; the single live observation does
+not establish availability, accuracy or the five-minute/50-alert target.
 
-Remote main `4d162f0` has successful
-[backend Python 3.12/3.14 CI](https://github.com/IA-SOC/Alpha/actions/runs/48932417700)
-and [frontend/e2e CI](https://github.com/IA-SOC/Alpha/actions/runs/48932417830).
-These are main's runs, not CI for the new local branches. No new local frontend
-installation/build was required for backend-only #210. Recheck frontend/e2e on
-the eventual integrated PR and coordinate the final UI walkthrough; no message
-has been sent to a teammate in this session.
+## External dependencies and limits
 
-## Dependency status, read from GitHub on 12 December
-
-| Dependency | Current state | Implication |
+| Dependency | Recorded state | Consequence |
 | --- | --- | --- |
-| [#211](https://github.com/IA-SOC/Alpha/issues/211) | Open; PR #226 open | Context tools exist, but investigation-flow wiring is not accepted as integrated |
-| [#215](https://github.com/IA-SOC/Alpha/issues/215) | Open; offline harness PR #231 merged | Historical offline timing is available; no fresh full-provider latency acceptance here |
-| [#240](https://github.com/IA-SOC/Alpha/issues/240) | Open; PR #251 open | Minimum attempt deadline remains a final integration dependency |
-| [#241](https://github.com/IA-SOC/Alpha/issues/241) | Closed; PR #247 merged | e2e now runs in CI; inspect its final-head result |
-| [#243](https://github.com/IA-SOC/Alpha/issues/243) | Closed; PR #250 merged | Preserve English confidence labels while integrating hypotheses |
-| [#245](https://github.com/IA-SOC/Alpha/issues/245) | Open; client labels unavailable in recorded scope | No labelled client accuracy percentage can be claimed |
-| [#216](https://github.com/IA-SOC/Alpha/issues/216) | Closed | Reuse its existing evidence as historical; this session did not repeat its live UI acceptance |
+| #211 / PR #226 | Open | Stored read-only MCP tools exist; investigation-flow wiring is not accepted as integrated |
+| #215 / PR #231 | Issue open; offline harness merged | [Recorded offline timing](../sprint6/acceptance-latency.md) is tied to `46efd77`; no new live 50-alert benchmark here |
+| #240 / PR #251 | Original fix reused by #276 | Retain attempt history, minimum deadlines and eligible-primary regression checks through final integration |
+| #241 / PR #247 | Closed/merged | Existing e2e now runs in CI; inspect the final integration run |
+| #243 / PR #250 | Closed/merged | Preserve English confidence labels when integrating #210 |
+| #245 | Open; labelled client outcomes unavailable in recorded scope | No labelled client accuracy percentage can be claimed |
+| #216 | Closed | Existing UI/live-chat evidence remains historical; this session did not repeat live multi-turn chat |
 
-The [recorded #215 measurements](../sprint6/acceptance-latency.md) are tied to
-revision `46efd77` and exclude Gemini. The new four-alert 5.942-second smoke is
-neither a 50-alert benchmark nor proof of the five-minute target with a provider.
-Multi-case load verification, containers and input limitations remain separately
-tracked as #266, #265 and #264; do not imply they were delivered by this work.
+Containers (#265), multi-case load verification (#266), input limits (#264) and
+client integration scope (#267) are separate work. The new live smoke is one
+synthetic case, and earlier four-alert/offline measurements do not establish
+those requirements. Use one worker. Original values/IDs, input v1.0, resolvable
+evidence and human authority remain intact. Correlations, ATT&CK candidates,
+provider scores and model opinions do not establish an attack; no automatic
+response is introduced.
 
-## Final integration checklist
+## Gates before closing #253
 
-1. Review the concrete local diffs and authorize publication when appropriate.
-2. Obtain current human review of #210, integrate it, and record the main SHA.
-3. Integrate #251 and the reviewed #184 policy; agree a bounded live synthetic
-   plan before execution. Provider failure remains a reported failure.
-4. Repeat #252 on the integrated runtime with identical selected before/after
-   identities and explicit non-verdict accounting; preserve distinct tests.
-5. Run the affected regressions/lint and existing smoke at final main, inspect
-   frontend/e2e CI, and update this index with actual results and limitations.
-
-Preserve input v1.0, original values and IDs, resolvable evidence, the single
-worker and human decision authority. Correlations, ATT&CK candidates, supplied
-IoCs and provider scores do not establish an attack. No automatic response is
-introduced. Recorded test durations and planning hours are not human effort.
+1. Obtain current human review and merge #223 and #276; record actual main SHAs.
+2. Repeat #252's bounded before/after campaign on the integrated runtime, retain
+   individual identities/errors, retarget #275 to main and integrate reviewed work.
+3. Record the final main SHA and PRs. Run affected regressions, existing CI lint
+   scope and synthetic smoke there; inspect frontend/e2e results on that revision.
+4. Coordinate the final synthetic UI walkthrough with Isabella using the existing
+   frontend runbook; retain any missing external acceptance explicitly.
+5. Replace the provisional candidate row with actual integrated-main evidence.
+   Keep implementation, automated checks and human acceptance separate. Actual
+   human effort is not inferred from planning hours or automated run durations.

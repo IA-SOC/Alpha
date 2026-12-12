@@ -1,0 +1,78 @@
+{
+  "recorded_date": "2026-12-12",
+  "main_at_preparation": "441a6744095eb35a286342fefdc57b6930807fe9",
+  "scope": "Branch CI; none of these is a final merged-main acceptance result.",
+  "deliveries": [
+    {
+      "issue": 210,
+      "pr": 223,
+      "head": "2dc9b5067deab3909b9fd434a31b072d1e1c9630",
+      "backend_run": "https://github.com/IA-SOC/Alpha/actions/runs/49036836234",
+      "frontend_run": "https://github.com/IA-SOC/Alpha/actions/runs/49036836135",
+      "python312": {
+        "passed": 873,
+        "skipped": 4,
+        "subtests_passed": 4,
+        "seconds": 350.87,
+        "job_id": 150833593925
+      },
+      "python314": {
+        "passed": 873,
+        "skipped": 4,
+        "subtests_passed": 4,
+        "seconds": 383.64,
+        "job_id": 150833593690
+      },
+      "frontend_checks": "success",
+      "e2e": "success"
+    },
+    {
+      "issue": 184,
+      "pr": 276,
+      "head": "02acfd33f3a41195c8460124f3102914b9c75adc",
+      "backend_run": "https://github.com/IA-SOC/Alpha/actions/runs/49037793611",
+      "frontend_run": "https://github.com/IA-SOC/Alpha/actions/runs/49037793604",
+      "python312": {
+        "passed": 800,
+        "skipped": 3,
+        "subtests_passed": 4,
+        "seconds": 233.31,
+        "job_id": 150836689632
+      },
+      "python314": {
+        "passed": 800,
+        "skipped": 3,
+        "subtests_passed": 4,
+        "seconds": 333.96,
+        "job_id": 150836689295
+      },
+      "frontend_checks": "success",
+      "e2e": "success"
+    },
+    {
+      "issue": 252,
+      "pr": 275,
+      "head": "a264c67153a4a9d5a40db7afad56057e2ad59cb2",
+      "backend_run": "https://github.com/IA-SOC/Alpha/actions/runs/49037608878",
+      "frontend_run": "https://github.com/IA-SOC/Alpha/actions/runs/49037609003",
+      "python312": {
+        "passed": 888,
+        "skipped": 4,
+        "subtests_passed": 4,
+        "seconds": 229.6,
+        "job_id": 150836108264
+      },
+      "python314": {
+        "passed": 888,
+        "skipped": 4,
+        "subtests_passed": 4,
+        "seconds": 361.57,
+        "job_id": 150836108032
+      },
+      "frontend_checks": "success",
+      "e2e": "success",
+      "base_pr": 223
+    }
+  ],
+  "skip_reason": "External local customer/prepared-dataset opt-ins; no client data is bundled or exercised by normal CI."
+}
