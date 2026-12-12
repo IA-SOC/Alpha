@@ -65,7 +65,21 @@ external enrichment, client upload or original Alpha checkout edit occurred.
 
 ## Remaining acceptance
 
-This is a local delivery. Publication was not authorized in this session;
-there is no new remote PR or CI result. Fresh human review and integration
-into main remain necessary. Do not close #210, claim full US6 acceptance or
-mark its dependent #252/#253 work complete from these branch results alone.
+### Continuation after the backend rename
+
+The user subsequently authorized publication and continued development toward
+closure. Main `441a674` integrates the directory rename from PR #269. Merge
+`323116b` relocates the #210 additions into `backend/`, including this record.
+No analysis behavior was changed for the rename, and the existing virtual
+environment stays at its original absolute path rather than being moved.
+
+From `backend/`, using that interpreter, whole-backend Ruff passed. The focused
+command covering hypothesis criteria, language, time windows, provenance/API,
+direct-agent and report contracts passed **165 tests, 1 external-data skip**
+in **53.58 seconds** at `323116b`. The earlier full-suite count above remains
+tied to `2f9fcd0`; final-head full-suite/frontend/e2e results must come from the
+reopened PR's CI. No customer-data opt-in or live model call was used for #210.
+
+Fresh human review and integration into main remain necessary. Do not close
+#210, claim full US6 acceptance or mark its dependent #252/#253 work complete
+from these branch results alone.
