@@ -7,7 +7,7 @@ import { defineConfig } from '@playwright/test'
 // End to end check of the whole Alpha flow against the real backend. It runs on a laptop and in the
 // e2e job of the frontend workflow, and doubles as the demo check. Servers that are already up get
 // reused, otherwise both start here.
-const backend = join(import.meta.dirname, '../soc-ai-analyst-sprint2')
+const backend = join(import.meta.dirname, '../backend')
 
 function backendPython() {
   if (process.env.SOC_PYTHON) return process.env.SOC_PYTHON

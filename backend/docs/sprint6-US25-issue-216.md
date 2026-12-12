@@ -11,7 +11,7 @@ SQLite database per run.
 
 ## Existing-flow checks
 
-From `soc-ai-analyst-sprint2/`, with Python 3.12 and dev dependencies installed:
+From `backend/`, with Python 3.12 and dev dependencies installed:
 
 ```sh
 python -m pytest -q tests/test_automatic_investigation.py tests/test_chat.py tests/test_instructions.py tests/test_pdf_report.py tests/test_export_redaction.py tests/sprint3/test_us6_cases.py
@@ -28,7 +28,7 @@ demonstrate application behavior. Record those results separately from live call
 
 Set `GEMINI_API_KEY` through a local secret environment or masked console
 prompt. Set `GEMINI_MODEL` to a model available to that credential. In
-PowerShell, from `soc-ai-analyst-sprint2/` with the virtual environment active:
+PowerShell, from `backend/` with the virtual environment active:
 
 ```powershell
 $secret = Read-Host "Gemini API key" -AsSecureString

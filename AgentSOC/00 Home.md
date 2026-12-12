@@ -9,7 +9,7 @@ updated: 2026-10-11
 This folder explains what the integrated Sprint 2 system is, how to run it, how it works inside and how to improve it.
 
 > [!info] Where the code is
-> `soc-ai-analyst-sprint2/` (the folder next to this one). Every command in these notes runs from there, with the virtual environment active.
+> `backend/` (the folder next to this one). Every command in these notes runs from there, with the virtual environment active.
 
 > [!warning] Read this first
 > The agent **does not call a language model** at runtime: it reasons with keyword rules. The same case always gives the same report, and an attack described with other words goes undetected. See [[10 Limitations]] and [[11 Where the LLM fits]].
