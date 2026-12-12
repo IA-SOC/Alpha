@@ -104,9 +104,13 @@ def evaluate(labels, reports):
         "case_count": len(cases),
         "cases_with_technique_agreement": agreements,
         "technique_agreement_rate": agreements / len(cases),
-        "unsupported_claim_count": sum(len(case["unsupported_claims"]) for case in cases),
+        "unsupported_claim_count": sum(
+            len(case["unsupported_claims"]) for case in cases
+        ),
         "missing_evidence_count": sum(
-            len(item["alert_ids"]) for case in cases for item in case["missing_evidence"]
+            len(item["alert_ids"])
+            for case in cases
+            for item in case["missing_evidence"]
         ),
         "cases": cases,
     }

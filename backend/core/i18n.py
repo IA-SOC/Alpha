@@ -1,10 +1,12 @@
 """Language of the text the agent generates itself (en or es).
 
-The language of a run comes from the request that started it (`use_language`); without one,
-REPORT_LANGUAGE (default es) applies. It lives in a ContextVar, so runs that execute at the same
-time with different languages never see each other's. Protocol values (confidence levels,
-statuses, roles) are not translated: the frontend does that.
+The language of a run comes from the request that started it (`use_language`);
+without one, REPORT_LANGUAGE (default es) applies. It lives in a ContextVar, so runs
+that execute at the same time with different languages never see each other's.
+Protocol values (confidence levels, statuses, roles) are not translated: the
+frontend does that.
 """
+
 import os
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -24,7 +26,10 @@ def language() -> str:
 
 @contextmanager
 def use_language(value: str | None):
-    """Generate in `value` (en or es) inside the block; None keeps the current language."""
+    """Generate in `value` (en or es) inside the block.
+
+    None keeps the current language.
+    """
     if value is not None and value not in LANGUAGES:
         raise ValueError(f"Unsupported language: {value!r}")
     token = _requested.set(value or _requested.get())
@@ -39,8 +44,14 @@ def tr(es: str, en: str) -> str:
     return en if language() == "en" else es
 
 
-# Confidence levels stay in Spanish as protocol values; only the words inside generated text change.
-_CONFIDENCE_EN = {"alta": "high", "media": "medium", "baja": "low", "insuficiente": "insufficient"}
+# Confidence levels stay in Spanish as protocol values; only the words inside generated
+# text change.
+_CONFIDENCE_EN = {
+    "alta": "high",
+    "media": "medium",
+    "baja": "low",
+    "insuficiente": "insufficient",
+}
 
 
 def confidence_word(level: str) -> str:

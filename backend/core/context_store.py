@@ -1,5 +1,6 @@
 """
-Consultas de solo lectura al almacén de contexto: IoC pre-enriquecidos y casos anonimizados.
+Consultas de solo lectura al almacén de contexto: IoC pre-enriquecidos y casos
+anonimizados.
 
 Contrato (S4-US3-T03):
 - La base SQLite se abre con mode=ro; ninguna consulta escribe ni crea el archivo.
@@ -7,6 +8,7 @@ Contrato (S4-US3-T03):
 - Cada IoC conserva proveedor, veredicto y resultado crudos, y su referencia de origen.
 - La base y sus datos sintéticos los crea el prototipo de S4-US3-T04 con SCHEMA.
 """
+
 import json
 import sqlite3
 from contextlib import closing
@@ -39,8 +41,10 @@ CREATE TABLE case_iocs (
 
 # Bounds the payload sent back through MCP; a broader search needs pagination.
 MAX_RECORDS = 100
-IOC_COLUMNS = ("i.record_id, i.observable_type, i.observable_value, i.provider, "
-               "i.raw_verdict, i.raw_result, i.source_ref, i.enriched_at")
+IOC_COLUMNS = (
+    "i.record_id, i.observable_type, i.observable_value, i.provider, "
+    "i.raw_verdict, i.raw_result, i.source_ref, i.enriched_at"
+)
 
 
 def connect(path: Path) -> sqlite3.Connection:
@@ -56,10 +60,20 @@ def _raw(value: Optional[str]) -> Any:
 
 def _ioc(row: tuple, store: str) -> Dict[str, Any]:
     record_id, kind, value, provider, verdict, raw, source_ref, enriched_at = row
-    return {"record_id": record_id, "observable": {"type": kind, "value": value},
-            "provider": provider, "raw_verdict": verdict, "raw_result": _raw(raw),
-            "enriched_at": enriched_at,
-            "source": {"store": store, "table": "iocs", "record_id": record_id, "source_ref": source_ref}}
+    return {
+        "record_id": record_id,
+        "observable": {"type": kind, "value": value},
+        "provider": provider,
+        "raw_verdict": verdict,
+        "raw_result": _raw(raw),
+        "enriched_at": enriched_at,
+        "source": {
+            "store": store,
+            "table": "iocs",
+            "record_id": record_id,
+            "source_ref": source_ref,
+        },
+    }
 
 
 def _query(path: Path, run) -> Dict[str, Any]:
@@ -72,31 +86,53 @@ def _query(path: Path, run) -> Dict[str, Any]:
         return {"status": "unavailable", "error": f"{type(exc).__name__}: {exc}"}
 
 
-def lookup_iocs(path: Path, value: str, observable_type: Optional[str] = None) -> Dict[str, Any]:
-    # shortcut: exact value match; add normalization (case, defang) if real data needs it.
+def lookup_iocs(
+    path: Path, value: str, observable_type: Optional[str] = None
+) -> Dict[str, Any]:
+    # shortcut: exact value match; add normalization (case, defang) if real data needs
+    # it.
     def run(connection, store):
         sql = f"SELECT {IOC_COLUMNS} FROM iocs i WHERE i.observable_value = ?"
         params = [value]
         if observable_type:
             sql += " AND i.observable_type = ?"
             params.append(observable_type)
-        rows = connection.execute(sql + " ORDER BY i.record_id LIMIT ?", (*params, MAX_RECORDS)).fetchall()
+        rows = connection.execute(
+            sql + " ORDER BY i.record_id LIMIT ?", (*params, MAX_RECORDS)
+        ).fetchall()
         return {"status": "ok", "iocs": [_ioc(row, store) for row in rows]}
+
     return _query(path, run)
 
 
 def lookup_case(path: Path, case_id: str) -> Dict[str, Any]:
     def run(connection, store):
         case = connection.execute(
-            "SELECT case_id, title, summary, source_ref FROM cases WHERE case_id = ?", (case_id,)).fetchone()
+            "SELECT case_id, title, summary, source_ref FROM cases WHERE case_id = ?",
+            (case_id,),
+        ).fetchone()
         if case is None:
             return {"status": "not_found", "case": None, "iocs": []}
         rows = connection.execute(
-            f"SELECT {IOC_COLUMNS} FROM iocs i JOIN case_iocs c ON c.record_id = i.record_id "
-            "WHERE c.case_id = ? ORDER BY i.record_id LIMIT ?", (case_id, MAX_RECORDS)).fetchall()
-        return {"status": "ok",
-                "case": {"case_id": case[0], "title": case[1], "summary": case[2],
-                         "source": {"store": store, "table": "cases", "record_id": case[0],
-                                    "source_ref": case[3]}},
-                "iocs": [_ioc(row, store) for row in rows]}
+            f"SELECT {IOC_COLUMNS} FROM iocs i JOIN case_iocs c ON c.record_id = "
+            f"i.record_id "
+            "WHERE c.case_id = ? ORDER BY i.record_id LIMIT ?",
+            (case_id, MAX_RECORDS),
+        ).fetchall()
+        return {
+            "status": "ok",
+            "case": {
+                "case_id": case[0],
+                "title": case[1],
+                "summary": case[2],
+                "source": {
+                    "store": store,
+                    "table": "cases",
+                    "record_id": case[0],
+                    "source_ref": case[3],
+                },
+            },
+            "iocs": [_ioc(row, store) for row in rows],
+        }
+
     return _query(path, run)
