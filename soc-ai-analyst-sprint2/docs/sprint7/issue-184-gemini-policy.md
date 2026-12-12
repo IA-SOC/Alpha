@@ -50,8 +50,10 @@ is a separate dependency for the minimum valid attempt deadline.
   whitespace checks passed there too. This includes #251's controlled-clock
   tests for short budgets and a ticking clock never skipping an eligible
   primary, plus model-report and guard integration. It is a local compatibility
-  result; #251 is not duplicated in this PR or claimed integrated into main.
+  result; #251 is not duplicated in this branch or claimed integrated into main.
 - No live calls or customer records are needed for deterministic tests.
 - No live budget has been authorized in this task. The final live synthetic
   smoke, final main integration and reviewer agreement remain pending.
 - Actual human effort is not inferred from the five-hour planning estimate.
+- Branch publication was declined in the working session. This is a local
+  delivery, with no new remote PR, CI result or message to a teammate.
