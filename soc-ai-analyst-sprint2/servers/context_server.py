@@ -8,9 +8,12 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from mcp.server.mcpserver import MCPServer
+
 from core import context_store
 
-DB_PATH = Path(os.getenv("CONTEXT_DB_PATH") or ROOT / "data" / "context" / "context.sqlite3")
+DB_PATH = Path(
+    os.getenv("CONTEXT_DB_PATH") or ROOT / "data" / "context" / "context.sqlite3"
+)
 
 mcp = MCPServer("context")
 

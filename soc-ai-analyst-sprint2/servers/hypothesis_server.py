@@ -8,6 +8,7 @@ from typing import Any, Dict, List
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from mcp.server.mcpserver import MCPServer
+
 from core.logic import generate_hypothesis
 
 mcp = MCPServer("hypothesis-generator")
