@@ -54,4 +54,19 @@ same moment the last one would pass it. One MCP process per tool call is the kno
 - Offline only: a live run adds the Gemini time per case (25 to 33 s observed on
   8 December) and was not measured under load.
 - One worker and SQLite, as designed. Several workers were not tested and are not claimed.
-- The two-browser UI check in #266 was not part of this script.
+- The two-browser UI check is manual, recorded below.
+
+## Two-browser UI check (13 December, offline)
+
+Backend with auto-investigation and no Gemini, frontend from Vite. Each analyst signed in
+from a different origin (`127.0.0.1:5173` and `localhost:5173`), so each had its own
+browser session. Two copies of `examples/sprint2_demo.json`, UI266-A and UI266-B.
+
+| Scenario | Result |
+|---|---|
+| Different cases: analyst-a reviews UI266-A while analyst-b has UI266-B open | pass: A's review saved (200), B's case stayed "Waiting for review" |
+| Same case: both fill a review of UI266-B, analyst-a saves first, then analyst-b | pass: A gets 200, B gets 409 and sees "This investigation can no longer take a review. This run already has a review, maybe saved from another tab." |
+| B recovers | pass: "Show the saved review" shows analyst-a's review; B's draft did not overwrite it |
+
+Minor: after the 409, B's case list still showed UI266-B as "Waiting for review" until the
+list reloads.
