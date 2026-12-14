@@ -1,0 +1,109 @@
+{
+  "mode": "offline (Gemini excluded)",
+  "revision": "46efd77",
+  "uncommitted_changes": false,
+  "environment": {
+    "python": "3.14.7",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "cpus": 16
+  },
+  "configuration": {
+    "alerts": 25,
+    "runs": 5,
+    "workers": 1,
+    "auto_investigate": true,
+    "models": null,
+    "llm_timeout_seconds": null
+  },
+  "runs": [
+    {
+      "run": 1,
+      "analysis_status": "completed",
+      "admission_ms": 49,
+      "acceptance_to_report_ms": 5085,
+      "model_review": "unavailable",
+      "model": null,
+      "attempts": [],
+      "phases_ms": {
+        "recibir_validar": 2,
+        "investigar_hipotesis": 2644,
+        "cronologia_alcance": 1349,
+        "consumir_ioc": 0,
+        "generar_validar_reporte": 374
+      }
+    },
+    {
+      "run": 2,
+      "analysis_status": "completed",
+      "admission_ms": 10,
+      "acceptance_to_report_ms": 5057,
+      "model_review": "unavailable",
+      "model": null,
+      "attempts": [],
+      "phases_ms": {
+        "recibir_validar": 2,
+        "investigar_hipotesis": 2660,
+        "cronologia_alcance": 1338,
+        "consumir_ioc": 0,
+        "generar_validar_reporte": 380
+      }
+    },
+    {
+      "run": 3,
+      "analysis_status": "completed",
+      "admission_ms": 33,
+      "acceptance_to_report_ms": 5044,
+      "model_review": "unavailable",
+      "model": null,
+      "attempts": [],
+      "phases_ms": {
+        "recibir_validar": 2,
+        "investigar_hipotesis": 2667,
+        "cronologia_alcance": 1340,
+        "consumir_ioc": 0,
+        "generar_validar_reporte": 371
+      }
+    },
+    {
+      "run": 4,
+      "analysis_status": "completed",
+      "admission_ms": 10,
+      "acceptance_to_report_ms": 5145,
+      "model_review": "unavailable",
+      "model": null,
+      "attempts": [],
+      "phases_ms": {
+        "recibir_validar": 2,
+        "investigar_hipotesis": 2741,
+        "cronologia_alcance": 1358,
+        "consumir_ioc": 0,
+        "generar_validar_reporte": 391
+      }
+    },
+    {
+      "run": 5,
+      "analysis_status": "completed",
+      "admission_ms": 10,
+      "acceptance_to_report_ms": 5049,
+      "model_review": "unavailable",
+      "model": null,
+      "attempts": [],
+      "phases_ms": {
+        "recibir_validar": 2,
+        "investigar_hipotesis": 2664,
+        "cronologia_alcance": 1327,
+        "consumir_ioc": 0,
+        "generar_validar_reporte": 375
+      }
+    }
+  ],
+  "completed_runs": 5,
+  "acceptance_to_report_seconds": {
+    "min": 5.044,
+    "median": 5.057,
+    "max": 5.145
+  },
+  "target_seconds": 300,
+  "within_target": true,
+  "note": "Admission alone, a timeout setting or a single fast run do not establish end-to-end performance; only the completed runs above were measured."
+}

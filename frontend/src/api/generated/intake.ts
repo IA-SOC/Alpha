@@ -516,7 +516,10 @@ export interface operations {
     };
     send_message_api_v1_cases__case_id__messages_post: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Language of the generated text (en or es). Omitted: the language of the stored investigation, or the server default for a new one. */
+                language?: ("en" | "es") | null;
+            };
             header: {
                 "X-Analyst-Id": string;
             };
@@ -604,7 +607,10 @@ export interface operations {
     };
     submit_case_api_v1_cases_post: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Language of the generated text (en or es). Omitted: the language of the stored investigation, or the server default for a new one. */
+                language?: ("en" | "es") | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -754,6 +760,8 @@ export interface operations {
         parameters: {
             query?: {
                 force?: boolean;
+                /** @description Language of the generated text (en or es). Omitted: the language of the stored investigation, or the server default for a new one. */
+                language?: ("en" | "es") | null;
             };
             header?: never;
             path: {
@@ -878,7 +886,10 @@ export interface operations {
     };
     submit_instruction_api_v1_cases__case_id__instructions_post: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Language of the generated text (en or es). Omitted: the language of the stored investigation, or the server default for a new one. */
+                language?: ("en" | "es") | null;
+            };
             header: {
                 "X-Analyst-Id": string;
             };

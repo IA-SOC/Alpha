@@ -3,6 +3,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router'
 
 import type { CaseListItem } from '../../api/types'
 import { PrimaryButton, TextButton, textActionClass } from '../../ui/buttons'
+import { type CriticalState, useCriticalCounts } from './critical'
+import { DashboardChat } from './DashboardChat'
 import { formatCreated } from './format'
 import { FilterButtons } from './StatusFilter'
 import { filterCases, stageOf, type StatusFilter, useCases, useSetCaseStatus } from './useCases'
@@ -20,6 +22,20 @@ export function CasesPage() {
 
   const all = cases.data ?? []
   const rows = filterCases(all, filter)
+  // The picked case lives in the address, so a reload or a shared link opens the same chat.
+  const selected = all.find((item) => item.case_id === params.get('case'))
+  const update = (changes: Record<string, string | undefined>) =>
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current)
+        for (const [key, value] of Object.entries(changes)) {
+          if (value) next.set(key, value)
+          else next.delete(key)
+        }
+        return next
+      },
+      { replace: true },
+    )
 
   return (
     <div>
@@ -32,12 +48,13 @@ export function CasesPage() {
       </div>
 
       {cases.data && <Summary cases={all} />}
+      {cases.data && all.length > 0 && <CriticalSummary cases={all} />}
 
       <div className="mt-8 max-w-sm">
         <FilterButtons
           cases={all}
           value={filter}
-          onChange={(next) => setParams(next === 'all' ? {} : { status: next }, { replace: true })}
+          onChange={(next) => update({ status: next === 'all' ? undefined : next })}
         />
       </div>
 
@@ -76,10 +93,14 @@ export function CasesPage() {
           <CaseTable
             rows={rows}
             busyId={change.isPending ? change.variables.caseId : undefined}
+            selectedId={selected?.case_id}
+            onChat={(item) => update({ case: selected?.case_id === item.case_id ? undefined : item.case_id })}
             onToggle={(item) => change.mutate({ caseId: item.case_id, status: item.status === 'open' ? 'closed' : 'open' })}
           />
         )}
       </div>
+
+      {selected && <DashboardChat item={selected} onClose={() => update({ case: undefined })} />}
     </div>
   )
 }
@@ -110,27 +131,71 @@ function Summary({ cases }: { cases: CaseListItem[] }) {
   )
 }
 
+// The two counts Aligo asked to stand out, in the brand red. They read the stored alerts, since
+// the case list carries no severity, and never count a case twice.
+function CriticalSummary({ cases }: { cases: CaseListItem[] }) {
+  const { t } = useTranslation()
+  const critical = useCriticalCounts(cases)
+  const cells = [
+    { key: 'handled', value: critical.state === 'ready' ? critical.counts.handled : undefined },
+    { key: 'openCases', value: critical.state === 'ready' ? critical.counts.openCases : undefined },
+  ]
+
+  return (
+    <div className="mt-4 max-w-2xl">
+      <dl
+        aria-label={t('cases.critical.label')}
+        aria-busy={critical.state === 'loading' ? true : undefined}
+        className="grid grid-cols-2 divide-x divide-rule rounded-2xl border-l-4 border-aligo-rojo-claro bg-surface"
+      >
+        {cells.map((cell) => (
+          <div key={cell.key} className="px-5 py-4">
+            <dt className="text-sm text-muted">{t(`cases.critical.${cell.key}`)}</dt>
+            <dd className="mt-1 text-2xl font-medium text-aligo-rojo-claro tabular-nums">
+              <CriticalValue state={critical} value={cell.value} />
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-2 text-xs text-faint">
+        {critical.state === 'failed' ? t('cases.critical.failedBody') : t('cases.critical.rule')}
+      </p>
+    </div>
+  )
+}
+
+function CriticalValue({ state, value }: { state: CriticalState; value?: number }) {
+  const { t } = useTranslation()
+  if (state.state === 'loading') return <span className="text-base text-muted">{t('cases.critical.loading')}</span>
+  if (state.state === 'failed') return <span className="text-base text-muted">{t('cases.critical.failed')}</span>
+  return value
+}
+
 function CaseTable({
   rows,
   busyId,
+  selectedId,
+  onChat,
   onToggle,
 }: {
   rows: CaseListItem[]
   busyId?: string
+  selectedId?: string
+  onChat: (item: CaseListItem) => void
   onToggle: (item: CaseListItem) => void
 }) {
   const { t } = useTranslation()
 
   return (
-    // The identity column takes the most width, so case IDs are not cut. 36 + 12 + 24 + 16 + 12 = 100.
+    // The identity column takes the most width, so case IDs are not cut. 32 + 12 + 22 + 16 + 18 = 100.
     <table className="w-full table-fixed text-left text-sm">
       <caption className="sr-only">{t('cases.table.label')}</caption>
       <colgroup>
-        <col className="w-[36%]" />
+        <col className="w-[32%]" />
         <col className="w-[12%]" />
-        <col className="w-[24%]" />
+        <col className="w-[22%]" />
         <col className="w-[16%]" />
-        <col className="w-[12%]" />
+        <col className="w-[18%]" />
       </colgroup>
       <thead>
         <tr className="border-b border-control text-muted">
@@ -145,8 +210,9 @@ function CaseTable({
         {rows.map((item) => {
           const stage = stageOf(item)
           const closed = item.status === 'closed'
+          const chatting = item.case_id === selectedId
           return (
-            <tr key={item.case_id} className="border-b border-rule">
+            <tr key={item.case_id} className={`border-b border-rule ${chatting ? 'bg-surface' : ''}`}>
               <td className="max-w-0 py-3 pr-4">
                 <Link to={`/cases/${item.case_id}`} className="block truncate font-medium hover:underline">
                   {item.submitted_case_id}
@@ -166,7 +232,14 @@ function CaseTable({
                 </span>
               </td>
               <td className="py-3 pr-4 text-right tabular-nums text-muted">{formatCreated(item.created_at)}</td>
-              <td className="py-3 text-right">
+              <td className="space-x-4 py-3 text-right whitespace-nowrap">
+                <TextButton
+                  onClick={() => onChat(item)}
+                  aria-pressed={chatting}
+                  aria-label={`${t('cases.actions.chatCase')}: ${item.submitted_case_id}`}
+                >
+                  {t('cases.actions.chat')}
+                </TextButton>
                 <TextButton
                   onClick={() => onToggle(item)}
                   disabled={busyId === item.case_id}

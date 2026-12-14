@@ -18,7 +18,7 @@ updated: 2026-10-11
 > The venv is not active or you are using another Python. Check that the prompt starts with `(.venv)` and run `.venv\Scripts\Activate.ps1`. In VS Code, choose the interpreter `.\.venv\Scripts\python.exe`.
 
 > [!question]- `can't open file 'agent/graph.py'` or `No such file or directory: 'data/...'`
-> You are in the wrong folder. Paths are relative to `soc-ai-analyst-sprint2/` (the one with `app/`, `agent/` and `core/`).
+> You are in the wrong folder. Paths are relative to `backend/` (the one with `app/`, `agent/` and `core/`).
 
 > [!question]- The venv stopped working after moving the folder or changing machines
 > A venv stores absolute paths. Delete it and create it again (see [[02 Installation]]).

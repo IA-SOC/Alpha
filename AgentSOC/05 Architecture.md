@@ -125,7 +125,7 @@ The trade-off was deliberate. Running in-process removes a Python and LangGraph 
 ## File map
 
 ```
-soc-ai-analyst-sprint2/
+backend/
 ├── app/                      # Backend (FastAPI)
 │   ├── main.py               # Builds the app and both services
 │   ├── api/routes/cases.py   # POST /cases (intake, unchanged)

@@ -2,6 +2,7 @@ import { act, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import i18n from '../../i18n'
 import { fakeBackend, json, pending } from '../../test/backend'
 import { sampleCase, sampleInvestigation } from '../../test/fixtures'
 import { renderApp } from '../../test/render'
@@ -18,9 +19,10 @@ function openAskingToRun() {
   return renderApp({ pathname: `/cases/${caseId}`, state: { investigate: true } })
 }
 
-afterEach(() => {
+afterEach(async () => {
   vi.useRealTimers()
   vi.unstubAllGlobals()
+  await i18n.changeLanguage('en')
 })
 
 describe('Investigating a case', () => {
@@ -199,5 +201,30 @@ describe('Investigating a case', () => {
     renderApp(`/cases/${caseId}`)
 
     expect(await screen.findByRole('heading', { name: 'No case with this ID' })).toBeInTheDocument()
+  })
+
+  it.each(['en', 'es'] as const)('sends language=%s when investigating a case', async (language) => {
+    await i18n.changeLanguage(language)
+    const backend = fakeBackend({
+      [`GET ${base}`]: stored,
+      [`GET ${base}/investigation`]: notRun,
+      [`POST ${base}/investigate`]: json(200, { ...sampleInvestigation, language }),
+    })
+    openAskingToRun()
+
+    expect(await screen.findByText(sampleInvestigation.report.executive_summary)).toBeInTheDocument()
+    expect(backend.requestUrl(`POST ${base}/investigate`)?.searchParams.get('language')).toBe(language)
+  })
+
+  it('shows the backend error when investigate rejects with 422', async () => {
+    fakeBackend({
+      [`GET ${base}`]: stored,
+      [`GET ${base}/investigation`]: notRun,
+      [`POST ${base}/investigate`]: json(422, { detail: 'Unsupported language' }),
+    })
+    openAskingToRun()
+
+    expect(await screen.findByRole('heading', { name: 'The backend answered 422' })).toBeInTheDocument()
+    expect(screen.getByText('Unsupported language')).toBeInTheDocument()
   })
 })

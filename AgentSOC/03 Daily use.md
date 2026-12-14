@@ -6,7 +6,7 @@ updated: 2026-10-11
 
 # Daily use
 
-Every command runs from `soc-ai-analyst-sprint2/` with the venv active (see [[02 Installation]]).
+Every command runs from `backend/` with the venv active (see [[02 Installation]]).
 
 There are two ways in:
 

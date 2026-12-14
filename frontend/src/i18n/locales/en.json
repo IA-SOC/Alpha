@@ -89,6 +89,15 @@
       "waiting": "Waiting for review",
       "notRun": "Not investigated"
     },
+    "critical": {
+      "label": "Critical alerts",
+      "handled": "Critical alerts handled",
+      "openCases": "Open critical cases",
+      "loading": "Counting",
+      "failed": "Not available",
+      "rule": "Critical as the source labels it: Wazuh level 12 or higher, or Elastic critical. Handled means the case is closed.",
+      "failedBody": "Some stored cases could not be read, so the critical counts are left out."
+    },
     "filter": {
       "label": "Filter by status",
       "all": "All",
@@ -120,7 +129,12 @@
       "reopen": "Reopen",
       "closeCase": "Close case",
       "reopenCase": "Reopen case",
-      "failed": "The case status was not updated. Try again."
+      "failed": "The case status was not updated. Try again.",
+      "confirmClose": "Close this case? Its findings stay stored and you can reopen it later.",
+      "confirmYes": "Yes, close it",
+      "cancel": "Cancel",
+      "chat": "Chat",
+      "chatCase": "Open the chat"
     },
     "empty": {
       "title": "No cases yet",
@@ -138,6 +152,15 @@
       "search": "Search by case ID",
       "none": "No cases match.",
       "closedMark": "Closed"
+    },
+    "chat": {
+      "title": "Chat about {{id}}",
+      "loading": "Loading the case report",
+      "notInvestigated": "The chat opens once the agent has investigated this case.",
+      "openCase": "Open the case",
+      "failed": "Couldn’t load the case report, so the chat can’t open.",
+      "openFull": "Open in the case",
+      "close": "Close the chat"
     }
   },
   "case": {
@@ -191,6 +214,7 @@
       "label": "Report sections",
       "agent": "Agent analysis",
       "chat": "Chat",
+      "instructions": "Instructions",
       "summary": "Summary",
       "mitre": "MITRE ATT&CK",
       "review": "Review",
@@ -240,6 +264,21 @@
     "summary": {
       "title": "What the agent found"
     },
+    "audiences": {
+      "technical": "Technical findings",
+      "management": "Non-technical summary",
+      "brief": "Summary",
+      "observations": "Observations",
+      "hypotheses": "Hypotheses",
+      "impact": "Potential impact",
+      "actions": "Proposed actions",
+      "limitations": "Limitations",
+      "review": "Human review",
+      "sourcePaths": "Report references:",
+      "fullTechnical": "Read the full technical findings",
+      "noTechnicalFindings": "No technical findings were produced.",
+      "none": "None recorded."
+    },
     "agent": {
       "counts": "{{hypotheses}}, {{techniques}} and {{actions}}.",
       "hypotheses_one": "{{count}} hypothesis",
@@ -267,7 +306,14 @@
       "candidatesNote": "Not confirmed. Gemini proposes these from alerts the rules could not map.",
       "candidate": "Candidate",
       "noReview": "This run did not ask Gemini for a second opinion.",
-      "reason": "Reason:",
+      "technicalDetail": "Technical detail",
+      "failure": {
+        "notConfigured": "Gemini is not set up on this server, so only the rules ran.",
+        "timeout": "Gemini did not answer in time.",
+        "busy": "Gemini is busy right now. Running the investigation again later usually works.",
+        "unreadable": "Gemini answered, but its answer could not be read.",
+        "other": "Gemini ran into an error."
+      },
       "nothingToAssess": "The rules raised no hypotheses, so Gemini had nothing to assess.",
       "noItems": "Gemini gave no assessment backed by the case evidence.",
       "rejected_one": "{{count}} answer from Gemini was dropped because it cited evidence outside its hypothesis or broke the expected format.",
@@ -527,6 +573,8 @@
       "noUnknowns": "None listed."
     },
     "modelReviewUnavailable": "The rules-based report is available. Gemini’s second opinion could not be completed.",
+    "savedLanguageMismatch": "This saved report was generated in {{savedLanguage}}. Reading or exporting keeps it as saved.",
+    "rerunInLanguage": "Re-run in {{language}}",
     "exportPdf": "Export PDF",
     "modelReview": {
       "secondOpinion": "Second opinion: {{model}} · {{date}}",
@@ -547,6 +595,40 @@
       }
     },
     "exportJson": "Export JSON"
+  },
+  "instructions": {
+    "title": "Guide the investigation",
+    "intro": "Give the agent an instruction, extra context or feedback. It runs a new analysis; the saved report updates when the run completes.",
+    "analyst": "Submitted as {{analyst}}",
+    "unknownAnalyst": "unknown analyst",
+    "instruction": "Instruction for the agent",
+    "context": "Additional context (optional)",
+    "feedback": "Feedback on the previous analysis (optional)",
+    "required": "Write an instruction before submitting.",
+    "sessionRequired": "Sign in as an analyst before submitting an instruction.",
+    "submit": "Run updated analysis",
+    "submittingButton": "Updating analysis",
+    "submitting": "The agent is updating the investigation. The saved report remains visible until the new run completes.",
+    "updated": "The investigation was updated and saved as revision {{revision}}.",
+    "current": "Current analysis (revision {{revision}})",
+    "currentHypotheses": "Current hypotheses",
+    "noHypotheses": "No hypotheses were recorded.",
+    "revision": "Revision",
+    "runId": "Analysis run ID",
+    "history": "Instruction history",
+    "historyRevision": "Revision {{revision}}",
+    "noHistory": "No instructions have been recorded for this investigation.",
+    "analystLabel": "Analyst",
+    "recorded": "Recorded at",
+    "reload": "Reload latest investigation",
+    "errors": {
+      "offline": "The backend did not answer. Check the connection and reload before trying again.",
+      "analyst": "The backend could not verify the analyst. Sign in again before trying.",
+      "conflict": "This investigation changed after it was loaded. Reload the latest revision before submitting.",
+      "validation": "The backend rejected the instruction. Check the required fields and try again.",
+      "timeout": "The follow-up analysis timed out. Reload to check the latest revision before submitting again.",
+      "failed": "The instruction could not be applied. Reload the investigation before trying again."
+    }
   },
   "chat": {
     "title": "Ask Gemini about this case",

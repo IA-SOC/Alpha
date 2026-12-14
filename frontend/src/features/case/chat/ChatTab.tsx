@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { api, ApiError } from '../../../api/client'
 import type { ChatEvidenceItem, ChatMessage, Investigation } from '../../../api/types'
+import { reportLanguage } from '../../../i18n'
 import { useSession } from '../../../session/session'
 import { PrimaryButton, TextButton } from '../../../ui/buttons'
 import { AlertId, Empty, PanelHeading } from '../report/parts'
@@ -217,7 +218,7 @@ function Composer({ caseId, attached, onDetach, onSent, suggest }: ComposerProps
   const [blank, setBlank] = useState(false)
   const send = useMutation<unknown, Error, SendVariables>({
     mutationKey: sendKey(caseId),
-    mutationFn: ({ message, refs }) => api.sendMessage(caseId, session?.analyst ?? '', message, refs),
+    mutationFn: ({ message, refs }) => api.sendMessage(caseId, session?.analyst ?? '', message, refs, reportLanguage()),
     // The backend stores the question and the answer together, so the history is read again.
     onSuccess: () => queryClient.invalidateQueries({ queryKey: chatKey(caseId) }),
   })
