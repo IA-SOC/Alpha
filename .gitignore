@@ -12,3 +12,6 @@ private-data/
 **/private-data/
 wazuh-alerts-*.zip
 ossec-alerts-*.json.gz
+
+# Local editor settings, for example the Obsidian app config of the AgentSOC vault.
+.obsidian/
