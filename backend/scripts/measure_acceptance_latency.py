@@ -117,10 +117,13 @@ def build_case(alert_count, name="LATENCY"):
     }
 
 
-def call(method, url, body=None, timeout=60):
+def call(method, url, body=None, timeout=60, headers=None):
     data = None if body is None else json.dumps(body).encode("utf-8")
     request = Request(
-        url, data=data, method=method, headers={"Content-Type": "application/json"}
+        url,
+        data=data,
+        method=method,
+        headers={"Content-Type": "application/json", **(headers or {})},
     )
     try:
         with urlopen(request, timeout=timeout) as response:
