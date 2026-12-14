@@ -11,6 +11,7 @@ from jsonschema import Draft202012Validator
 
 from agent.graph import run_skill_validator
 from agent.investigation import ordinal_confidence
+from agent.normalize import normalize_case
 from core.report_contract import SCHEMA, SCHEMA_ID, serialize_report, validate_report
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -154,10 +155,15 @@ def test_unknown_extensions_and_original_values_survive_serialization(report):
 
 
 @pytest.mark.parametrize(
-    "name", [
-        "benign_noise", "bruteforce_wazuh", "exfiltration", "phishing_ecs",
-        "pre_ransomware", "sample_case_bruteforce",
-    ]
+    "name",
+    [
+        "benign_noise",
+        "bruteforce_wazuh",
+        "exfiltration",
+        "phishing_ecs",
+        "pre_ransomware",
+        "sample_case_bruteforce",
+    ],
 )
 def test_existing_synthetic_reports_remain_compatible(name):
     path = ROOT / f"data/reportes_sinteticos/{name}.json"
@@ -213,9 +219,27 @@ def test_standalone_validator_rejects_malformed_section_without_traceback(
 def test_existing_confidence_rubric_and_caps(
     count, synthetic, against, bad_time, expected
 ):
-    support = [
-        {"rule_name": f"rule-{i}", "timestamp_problem": bad_time} for i in range(count)
-    ]
+    # HY-15: distinct rule names alone no longer justify high confidence.
+    support, _ = normalize_case(
+        {
+            "alerts": [
+                {
+                    "@timestamp": "2026-01-01T00:00:00"
+                    if bad_time
+                    else "2026-01-01T00:00:00Z",
+                    "event": {
+                        "id": str(i),
+                        "kind": "event",
+                        "provider": f"sensor-{i % 2}",
+                    },
+                    "host": {"name": "web-01"},
+                    "user": {"name": "alice"},
+                    "rule_name": f"rule-{i}",
+                }
+                for i in range(count)
+            ]
+        }
+    )
     result = ordinal_confidence(support, [{}] if against else [], synthetic)
     assert result["confidence"] == expected
     assert result["confidence_basis"].strip()
