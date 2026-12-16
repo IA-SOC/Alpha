@@ -1,9 +1,10 @@
 # #252 — bounded guard and hypothesis mutation profile
 
-Prepared on 12 December 2026. This branch is stacked on the local #210
-integration `2f9fcd0`, based on main `4d162f0`. **#210 has not been merged.**
-Any execution here is preparatory evidence on that branch, not the final
-post-integration campaign required to complete #252.
+Originally prepared on 12 December 2026 against the local #210 integration
+`2f9fcd0`, based on main `4d162f0`. That preparation is historical. PR #223
+subsequently integrated #210 into main at `3ce6ae6`; the final campaign below
+was repeated on 15 December against main `b7fbb74`. Human review of PR #275
+and its integration remain pending.
 
 ## Selection and limits
 
@@ -124,5 +125,71 @@ evidence are retained as execution history. The PR is stacked on #223 so its
 diff contains the mutation profile/tests/evidence without duplicating the
 hypothesis implementation in the review.
 
-Do not mark #252 complete before #210 reviewed integration, a final campaign on
-the integrated revision, and human review. Actual human effort remains unknown.
+Those were the preparation gates. The following campaign satisfies the
+post-#210 technical gate; reviewed integration of PR #275 remains required
+before closing #252. Actual human effort remains unknown.
+
+## Final campaign after #210 main integration — 15 December 2026
+
+Merge `a9429311b5d86dc649688a63d5595a2cc6a8e03c` brings main
+`b7fbb7417efcf372947573caca248b968f895720` into PR #275. Its only merge
+conflict was `docs/TEST_MAP.md`: retain main's #184 fallback/smoke entries
+and this branch's #252 mutation-runner entry. No production code changed
+beyond importing the already merged main changes.
+
+Environment: Windows 11 10.0.26300, Python 3.12.2, SQLite 3.43.1,
+Cosmic Ray 8.9.0, pytest 9.2.0, Ruff 0.17.7, FastAPI 0.167.0,
+uvicorn 0.56.0, LangGraph 1.3.2, google-genai 3.9.0, Pydantic 2.14.4
+and MCP 2.3.0. `pip check` passed after synchronizing the existing review
+environment to main's declared development requirements. No customer-data
+opt-ins or live provider calls were enabled.
+
+The before fixture is local commit `c066e2f9265ecbda9869d5b3a076e393c72fd107`,
+parent `a942931`, with only these files restored from main `b7fbb74`:
+`tests/security/test_llm_security.py` and
+`tests/unit/test_hypothesis_criteria.py`. It removes precisely this PR's ten
+parameterized regression cases. Reproduce it in a disposable checkout by
+restoring those two files from `b7fbb74`; keep the runtime, runner, dependencies
+and other tests unchanged. The after fixture is the unmodified `a942931` tree.
+The before fixture is not part of the PR branch.
+
+The after run was prepared first; a corrected before fixture was then committed
+and run independently. Each runner copies and baselines its own disposable
+workspace before mutation execution. The after output directory's original
+`before` label is retained in the exact commands below; its baseline has 95
+tests and its recorded revision/test hashes identify it as the after fixture.
+No incomplete 95-test preparation was used as an 85-test baseline.
+
+From `backend/`, with the existing interpreter (kept at its original path
+after the directory rename):
+
+```powershell
+# After fixture: a942931, 95 tests. This directory name was retained as run.
+../soc-ai-analyst-sprint2/.venv/Scripts/python.exe scripts/mutation_check.py run --profile s7-252-guard-hypotheses-v2 --per-module 10 --output .mutation-runs/final-main-b7fbb74-before
+# Before fixture: c066e2f, main's two test files, 85 tests.
+../soc-ai-analyst-sprint2/.venv/Scripts/python.exe scripts/mutation_check.py run --profile s7-252-guard-hypotheses-v2 --per-module 10 --output .mutation-runs/final-main-b7fbb74-before-verified
+../soc-ai-analyst-sprint2/.venv/Scripts/python.exe scripts/mutation_check.py compare .mutation-runs/final-main-b7fbb74-before-verified/summary.json .mutation-runs/final-main-b7fbb74-before/summary.json
+```
+
+| Final campaign | Revision | Unmutated tests | Detected | Survived | Errors/timeouts |
+| --- | --- | --- | --- | --- | --- |
+| [Before](mutation-252/final-main-before.json) | `c066e2f` | 85 passed | 15 | 5 | 0 |
+| [After](mutation-252/final-main-after.json) | `a942931` | 95 passed | 20 | 0 | 0 |
+
+Strict comparison passed: the same twenty identities, selection, target hashes,
+entire runtime hashes, harness hashes and environment; **zero lost detections**.
+Both runs generated 830 mutations, with 285 in the function ranges and the same
+one parser-proven syntax exclusion, leaving 284 candidates. Historical v1/v2
+reports remain unchanged. No additional exclusions, test removals or production
+behavior changes were introduced.
+
+The existing focused runner/hypothesis/security command passed **134 tests,
+one explicitly deselected, in 0.43 s**. Whole-backend `python -m ruff check .`,
+`git diff --check` and the existing synthetic HTTP smoke passed. The smoke used
+four synthetic alerts, one worker and temporary SQLite: references and
+traceability validated, result `pending_review`, pipeline observation 4.759 s.
+It is not a performance benchmark, live Gemini result or analyst approval.
+
+PR #275 now targets main directly. The final full-backend suite and remote
+frontend/e2e evidence are linked by the #253 handoff; this bounded campaign
+does not establish agent accuracy or whole-program mutation effectiveness.
