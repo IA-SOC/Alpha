@@ -1,0 +1,75 @@
+{
+  "executed_date": "2026-12-12",
+  "revision": "f2a8075209f822ea2cd00fad4af82528f1bca4d4",
+  "main_base": "441a6744095eb35a286342fefdc57b6930807fe9",
+  "command": "python scripts/smoke_gemini.py --demo-policy",
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.2",
+    "sqlite": "3.43.1",
+    "google_genai": "3.7.0"
+  },
+  "budget": {
+    "synthetic_investigations": 1,
+    "maximum_provider_attempts": 6,
+    "review_deadline_seconds": 240,
+    "max_output_tokens_per_attempt": 4096
+  },
+  "events": [
+    {
+      "event": "start",
+      "profile": "demo-policy",
+      "logical_call_budget": 1,
+      "max_provider_attempts": 6,
+      "settings": {
+        "LLM_PROVIDER": "gemini",
+        "GEMINI_MODEL": "gemini-3.6-flash",
+        "GEMINI_FALLBACK_MODELS": "gemini-3.5-flash",
+        "GEMINI_MAX_OUTPUT_TOKENS": "4096",
+        "GEMINI_RETRY_ATTEMPTS": "2",
+        "GEMINI_THINKING_LEVEL": "high",
+        "LLM_TIMEOUT_SECONDS": "240",
+        "REPORT_LANGUAGE": "es",
+        "SOC_AUTO_INVESTIGATE": "true"
+      }
+    },
+    {
+      "event": "investigation",
+      "fixture": "us6_attack.json",
+      "case_id": "6ad7b6d9-872f-4d55-bd90-0ca609008d2a",
+      "status": "ok",
+      "model": "gemini-3.6-flash",
+      "attempts": [
+        {
+          "model": "gemini-3.6-flash",
+          "outcome": "ok",
+          "latency_ms": 19572
+        }
+      ],
+      "usage": {
+        "input_tokens": 922,
+        "output_tokens": 446,
+        "thinking_tokens": 2789,
+        "cached_input_tokens": 0,
+        "total_tokens": 4157
+      },
+      "hypotheses": 1,
+      "candidates": 0,
+      "rejected_candidates": 0,
+      "primary_model": "gemini-3.6-flash",
+      "fallback_used": false,
+      "latency_ms": 26300,
+      "error_type": null
+    },
+    {
+      "event": "pass",
+      "profile": "demo-policy",
+      "successful_investigations": 1
+    }
+  ],
+  "limits": [
+    "One synthetic observation; not accuracy or availability acceptance.",
+    "Fallback and minimum-deadline coverage is deterministic; the successful live run used the primary only.",
+    "No customer records or extra chat turns were used."
+  ]
+}
