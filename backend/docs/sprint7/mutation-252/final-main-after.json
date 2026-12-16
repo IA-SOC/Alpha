@@ -1,0 +1,550 @@
+{
+  "profile": "s7-252-guard-hypotheses-v2",
+  "selection": {
+    "functions": {
+      "core/llm_guard.py": [
+        "check_model_output"
+      ],
+      "agent/investigation.py": [
+        "ordinal_confidence",
+        "_same_host_and_window",
+        "_hypothesis_order",
+        "build_attack_analysis",
+        "correlated_attack_analysis"
+      ]
+    },
+    "ranges": {
+      "core/llm_guard.py": [
+        [
+          261,
+          326
+        ]
+      ],
+      "agent/investigation.py": [
+        [
+          214,
+          319
+        ],
+        [
+          322,
+          339
+        ],
+        [
+          44,
+          53
+        ],
+        [
+          342,
+          458
+        ],
+        [
+          654,
+          705
+        ]
+      ]
+    },
+    "excluded_mutants": [
+      {
+        "id": "025c7de747424bb7d085ee62f29f9be1fc126412c5c0bef03a5477eec04b0a71",
+        "module": "agent/investigation.py",
+        "operator": "core/ReplaceBinaryOperator_Pow_RShift",
+        "occurrence": 0,
+        "start": [
+          419,
+          16
+        ],
+        "end": [
+          419,
+          18
+        ],
+        "operator_args": {},
+        "expected": "**",
+        "replacement": ">>",
+        "reason": "Cosmic Ray treats dict unpacking as binary exponentiation; >>confidence is invalid Python, not an equivalent mutant",
+        "status": "invalid_syntax"
+      }
+    ]
+  },
+  "test_args": [
+    "tests/security/test_llm_security.py",
+    "tests/unit/test_hypothesis_criteria.py",
+    "-k",
+    "not test_unsupported_model_claim_cannot_rewrite_canonical_findings"
+  ],
+  "cosmic_ray": "8.9.0",
+  "runtime": {
+    "app/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/api/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/api/errors.py": "10d2f4910730a8815770cdc0c787673f3a9d41bd2f1fd21b729ba0e379728374",
+    "app/api/language.py": "4b121d00b3cb606f3604df39772f4c860b8b2d0643ded11a2d272400330966af",
+    "app/api/routes/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/api/routes/cases.py": "e0765495cb915c7f5ded0a963e7328c2edf5e3b267bb74ca09833e4b3db2d4bb",
+    "app/api/routes/chat.py": "ae300ee3f3ef81cadc8919209f1146ac73e8551ac92e2e8132a0f69b1200f1fa",
+    "app/api/routes/investigations.py": "40e5c64d8cc3fe88f96852ef0726929480d72100401c0b657363f1b5535dab65",
+    "app/core/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/core/config.py": "0e83f43fdf600dc3cd9a7f374ec2f2d4e8603a889e3f2da171790a09dcc5affa",
+    "app/core/ids.py": "a3de87dabe1ad9e2a68503547da5593899eafdd8e148bc664245813263b99a67",
+    "app/main.py": "268affddc69103e7c2523c262c6179ac57f27a81e2d36a050bd94ddf02ca3ad6",
+    "app/schemas/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/schemas/case.py": "23c4fcae3b5d6ec1c6e33df9664a6b411078964d1a3c03c476563d3c49dde562",
+    "app/schemas/chat.py": "a9eac1e7a06f79dd56f72fb99b1f38f65de368b3e47569f8952039d483d8d972",
+    "app/schemas/errors.py": "fea9074ef5a252fc1935a37d93ae9a7c1cd5ac4fc5cb1274887195fb40fc8ed8",
+    "app/schemas/investigation.py": "75348dac9e7587dcba23c477ebae2aa9a857a49adbd472068df61332bdf1989c",
+    "app/services/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/services/agent_adapter.py": "f06843139cb6ce9e8ca2e0eb9e917220cc80951f2bd7cc770071288cb732214e",
+    "app/services/case_parser.py": "29b5489a1e87594034276741baeb4a0a6c0a2747069644585f5ed6cbb10dbf15",
+    "app/services/case_service.py": "6cedb94ebd2a70dfa163399a937898f22034282ba19fa0558c6320f6cacbac05",
+    "app/services/chat_service.py": "1439c172004481f0c12281110d3f562a4b3a394083aa17f5e9888d8b57ba566d",
+    "app/services/context_import.py": "c8a128bf5a4592ae92ce8e747a9c0a8d83b3b90e9a84be9e6912d58211d46458",
+    "app/services/correlation.py": "fc3b410b95d83d675447c272d48db800ff6f32f92ca783dfd84b09152688f7d1",
+    "app/services/evidence.py": "3b3781964e46285135e04571e0b0d339527ea83b88ce94a3fce6b9ff51e474b2",
+    "app/services/export_redaction.py": "f77bcf435cc129c348511dcb9837c7cd22369502ebb8dadb749e2f1253a47086",
+    "app/services/finding_review.py": "8c3dd52a4d1172a11a97293a6295309dfabe08861fb4c33bec45ee98821c0943",
+    "app/services/investigation_service.py": "7e5e38995c1aa4be296a5f62255dd5682c7878dbd66e701056051bca00f456aa",
+    "app/services/ioc_integration.py": "da3085442fc2f41c9356cea9f39636f35284928bab5fbab15284833f3607dee4",
+    "app/services/pdf_report.py": "570e85580765ee0a6ecac3e381d0d802c108bd8c4a8625a974d9e9b617539e34",
+    "app/services/report_formatter.py": "3f429c750e28ea2212d39db3e95dca6188e31ea8f73af51b0e6fbb19b70a466c",
+    "app/services/siem_samples.py": "0af2f919fe4b1414bdb1dbbaa40cb8ddeb0b244a3f536f807499bc73ff0214b7",
+    "app/services/traceability.py": "4973fddfb2b4d4f7ed587bee06114def32f4f5bcb347a84707c72261ebfdee8f",
+    "app/services/wazuh_cases.py": "4ea4d5d4d13cedcc0669093308ad900800d699938009511df9efb6cf416ed9a2",
+    "app/services/wazuh_enrichment.py": "017769bb58b4c70bee07ed80032375ddef4d2b6ce9de8debe82015b16dc7e4fa",
+    "app/services/wazuh_import.py": "2120db0d83462b15b040590dace5a1ce16efaf5c95888d8348b119d8ebb4a4a8",
+    "app/storage/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/storage/case_store.py": "b6ed6663a17900fa79b5c268b63943f635ac6004fc19b736bdda04c562c19383",
+    "agent/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "agent/follow_up.py": "75a0ea5cc080299680a983cd569ce4459cc3c95179110cfdea7bcc7d33113604",
+    "agent/graph.py": "9ec3435a463283a334ac292888a427da8d6e1ff05794c3f6dd4e041be4ed8bdc",
+    "agent/hypothesis_questions.py": "eed99d9cf4232e44a6b72b58cd85adf281e14de42087cf01cf9297c17056df12",
+    "agent/investigation.py": "183cc845fdbda53036478671320a28464c1769f0dcb951aa0a810f0508ba4885",
+    "agent/llm.py": "943278d9685d5d224dd584ad51dced7aed3eecf86a173e5dc1109f2129449ad0",
+    "agent/normalize.py": "a08c5848bfed912e46c425a2ec43fc1010c4ef6b1d2deacc14e27dd14cb5fe31",
+    "agent/prompts/__init__.py": "7cbbc5c7298a8809ec9f86f0fe4af042b6bcf8fd7a49ab2413c389e8f16781eb",
+    "agent/prompts/soc_investigation_v1.json": "a536ba3ea411600c6281e31f0b704ec9e91d47b7d9464a9dec3bda8e3471ab5c",
+    "agent/provenance.py": "cf3b1c2a713903ea932a74698fc7432309ddde0ab3b03b86c440ceaf00d856e2",
+    "agent/render.py": "5514eb47e8119133b22c7bb85d7031de32e4965c65fee0912fb740a470443ad1",
+    "agent/run_synthetic.py": "b95b5b543181f6f859865d3e982a9c0b0b6ac0b6868fc0a3697b3092950e7a07",
+    "agent/stored_context.py": "2be47fa87a66c93cd5bab5ab0d3d729e679754c573cef4254fbf71721521fd2b",
+    "core/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "core/context_store.py": "fe842e21d0d77d1d23d874177cf72608907d584340a745e9eef0cc14c8b9cd88",
+    "core/i18n.py": "8aadf923d273c88812136358c94e4b487dcdf387c4fb48b47c1618c0ae091ab4",
+    "core/llm_guard.py": "d653a02debcb0b49b99730a8c143eb15c307fd28f336bf21415884b094e09d8d",
+    "core/logic.py": "44a85497d3059b974fe128cf18a1bcc3f52d927de45406d8a313548f00b16a39",
+    "core/report_contract.py": "d40693cd6e0fb0fdbd495b2190acc3e09fa5b2864cffff0845bf77a1c9dae844",
+    "orchestrator/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "orchestrator/client.py": "b610380ef0389266fa24141e6faff429b86c21e28dd7633ffe20c88678497694",
+    "servers/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "servers/context_server.py": "b34ab48f99ec2278f1e0a2fcf4b535ff572d15b36f9244280909f51e568bd544",
+    "servers/guard_server.py": "038a62c235a368d3dd69acc3c7d07b686ca033348576637796fb65aca69e579c",
+    "servers/hypothesis_server.py": "95cbde6cafb36f307f224dc5593ab2f26e23a4512cdf577f443b2ea27950e898",
+    "servers/mitre_server.py": "32792e8e27dbc675f543e3933f60f026aa192457ebc01d21e68429862f770f02",
+    "servers/report_server.py": "e8e6b748cd975cde73a86a607c1a17894a3447795e29c293ce25ce2c356f8f62",
+    "servers/timeline_server.py": "f1178a8c0fd4d98b54c579f1d0067b5eb2773406e975aabad3f8487df6c184b0",
+    "skills/soc-case-investigator/references/protocolo.md": "1ee7599af85da69bbe22dd9d756b114e16f351def1166ba8b93a2e4c291c6b12",
+    "skills/soc-case-investigator/references/report-schema.json": "a017fc1cf275558c3a43fb44fc62b31af57d50c5fc1a24658a60f7133ea3c51a",
+    "skills/soc-case-investigator/scripts/validate_report.py": "bf96be5045beb2d9ae9899cf701641858aa4cf6657355e5d0287159728314148",
+    "skills/soc-case-investigator/SKILL.md": "b1019e2f4027ff07c5d8bf0cf9b5de59e549896e14fcc76ef71655b826bffae4",
+    "skills/soc-case-investigator/templates/reporte.md": "e189a0173fb2a5df23620bb92048671dee5dcfe197114bcb014f6807bdcf1d96"
+  },
+  "harness": {
+    "scripts/mutation_check.py": "fea2a6ca5bcd248e9262c22fdc8e54ef51de5f8b22a1808f2a05f170b8157229",
+    "scripts/mutation_pytest.py": "a6c8e3698a8eb8cee20a45b20fda38bbcbc6ea9c66c6c6d1cd5834e9f1928a65",
+    "pyproject.toml": "3be57e7e853c570bafe09011779f62dfd921ba9e487f0ad37da6583d817e5df7",
+    "tests/conftest.py": "d4072c5a1fdd7682ec6f8a2fa352999f3a5ec23f73f9bd4faff30d2e2d1f8368",
+    "requirements-dev.txt": "c891272766d11520996a19d254f832aad7c8a12e36fe910769feb90fe3018e4d",
+    "requirements.txt": "383e4a9d66eb51eff02d20d5eccb077d3515d3e1bba09988782a226cf6bd8155"
+  },
+  "environment": {
+    "python": "3.12.2 (tags/v3.12.2:6abddd9, Feb  6 2024, 21:26:36) [MSC v.1937 64 bit (AMD64)]",
+    "platform": "win32"
+  },
+  "python": "3.12.2",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "revision": "a9429311b5d86dc649688a63d5595a2cc6a8e03c",
+  "sources": {
+    "core/llm_guard.py": "d653a02debcb0b49b99730a8c143eb15c307fd28f336bf21415884b094e09d8d",
+    "agent/investigation.py": "183cc845fdbda53036478671320a28464c1769f0dcb951aa0a810f0508ba4885"
+  },
+  "test_sources": {
+    "tests/security/test_llm_security.py": "b4211df0ef15384102e6fee1319733491ab28d866180d53db1fd214dd09cdec3",
+    "tests/unit/test_hypothesis_criteria.py": "6127d82af865084204a4de116e9e57f1387bbf70d0df0a115c3bc45e5cffdc65"
+  },
+  "baseline": {
+    "exit_code": 0,
+    "failures": 0,
+    "errors": 0,
+    "subtests": 0,
+    "collected": 95
+  },
+  "inventory": 830,
+  "candidates": 284,
+  "range_candidates": 285,
+  "excluded_mutants": [
+    {
+      "id": "025c7de747424bb7d085ee62f29f9be1fc126412c5c0bef03a5477eec04b0a71",
+      "module": "agent/investigation.py",
+      "operator": "core/ReplaceBinaryOperator_Pow_RShift",
+      "occurrence": 0,
+      "start": [
+        419,
+        16
+      ],
+      "end": [
+        419,
+        18
+      ],
+      "operator_args": {},
+      "expected": "**",
+      "replacement": ">>",
+      "reason": "Cosmic Ray treats dict unpacking as binary exponentiation; >>confidence is invalid Python, not an equivalent mutant",
+      "status": "invalid_syntax"
+    }
+  ],
+  "per_module": 10,
+  "timeout_seconds": 20.0,
+  "selected": 20,
+  "counts": {
+    "killed": 20
+  },
+  "mutants": [
+    {
+      "id": "015a31e3518cb9271c73a8142ad8551ddcb574ea79c5384ae5ff4174d115baa3",
+      "module": "core/llm_guard.py",
+      "operator": "core/ReplaceOrWithAnd",
+      "occurrence": 6,
+      "start": [
+        297,
+        12
+      ],
+      "end": [
+        297,
+        14
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/core\\llm_guard.py\n+++ b/core\\llm_guard.py\n@@ -294,7 +294,7 @@\n         elif (\n             not isinstance(explanation, str)\n             or not explanation.strip()\n-            or len(explanation) > 600\n+            and len(explanation) > 600\n         ):\n             reason = \"explicaci\u00f3n inv\u00e1lida\"\n         elif INJECTION_PATTERN.search(explanation):"
+    },
+    {
+      "id": "0628a470991265208c5b46e0a42e62de5a99a192b8d300db8989809d96043531",
+      "module": "core/llm_guard.py",
+      "operator": "core/ReplaceUnaryOperator_Delete_Not",
+      "occurrence": 6,
+      "start": [
+        288,
+        13
+      ],
+      "end": [
+        288,
+        16
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/core\\llm_guard.py\n+++ b/core\\llm_guard.py\n@@ -285,7 +285,7 @@\n             reason = \"rango desconocido\"\n         elif rank in seen:\n             reason = \"rango duplicado\"\n-        elif not isinstance(assessment, str) or assessment not in {\n+        elif  isinstance(assessment, str) or assessment not in {\n             \"supports\",\n             \"weak\",\n             \"contradicts\","
+    },
+    {
+      "id": "094f785a5d35e5892e76baf3931ea1acad2485b1325b6b1d77480aea28fbe71f",
+      "module": "core/llm_guard.py",
+      "operator": "core/ReplaceBinaryOperator_BitOr_Div",
+      "occurrence": 0,
+      "start": [
+        272,
+        8
+      ],
+      "end": [
+        272,
+        9
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/core\\llm_guard.py\n+++ b/core\\llm_guard.py\n@@ -269,7 +269,7 @@\n         }\n     allowed = {\n         item.get(\"rank\"): set(item.get(\"evidence_for_ids\", []))\n-        | set(item.get(\"evidence_against_ids\", []))\n+        / set(item.get(\"evidence_against_ids\", []))\n         for item in context.get(\"hypotheses\", [])\n         if isinstance(item, dict)\n     }"
+    },
+    {
+      "id": "0dc427d66874d292786c81840813292d866bd4dd6230a668766c8ade0aaa8f87",
+      "module": "core/llm_guard.py",
+      "operator": "core/ReplaceBinaryOperator_BitOr_Pow",
+      "occurrence": 0,
+      "start": [
+        272,
+        8
+      ],
+      "end": [
+        272,
+        9
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/core\\llm_guard.py\n+++ b/core\\llm_guard.py\n@@ -269,7 +269,7 @@\n         }\n     allowed = {\n         item.get(\"rank\"): set(item.get(\"evidence_for_ids\", []))\n-        | set(item.get(\"evidence_against_ids\", []))\n+        ** set(item.get(\"evidence_against_ids\", []))\n         for item in context.get(\"hypotheses\", [])\n         if isinstance(item, dict)\n     }"
+    },
+    {
+      "id": "0f9a995f8872e0781226a1e5b30828007cb190fc5f6a7d5b111f84ea621b579e",
+      "module": "core/llm_guard.py",
+      "operator": "core/ReplaceComparisonOperator_IsNot_GtE",
+      "occurrence": 0,
+      "start": [
+        284,
+        22
+      ],
+      "end": [
+        284,
+        28
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/core\\llm_guard.py\n+++ b/core\\llm_guard.py\n@@ -281,7 +281,7 @@\n             continue\n         rank, assessment = item.get(\"rank\"), item.get(\"assessment\")\n         explanation, cited = item.get(\"explanation\"), item.get(\"cited_alert_ids\")\n-        if type(rank) is not int or rank not in allowed:\n+        if type(rank) >= int or rank not in allowed:\n             reason = \"rango desconocido\"\n         elif rank in seen:\n             reason = \"rango duplicado\""
+    },
+    {
+      "id": "11832bdbd26a21ce5c596dc5fec9af75350c785b6d7a33d15d999386fed611e9",
+      "module": "core/llm_guard.py",
+      "operator": "core/NumberReplacer",
+      "occurrence": 52,
+      "start": [
+        297,
+        34
+      ],
+      "end": [
+        297,
+        37
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/core\\llm_guard.py\n+++ b/core\\llm_guard.py\n@@ -294,7 +294,7 @@\n         elif (\n             not isinstance(explanation, str)\n             or not explanation.strip()\n-            or len(explanation) > 600\n+            or len(explanation) > 601\n         ):\n             reason = \"explicaci\u00f3n inv\u00e1lida\"\n         elif INJECTION_PATTERN.search(explanation):"
+    },
+    {
+      "id": "16c8e6a0f3d6e51d941d14dae9c1c4779b195506c5c1aefa084c16a73b4ffd85",
+      "module": "core/llm_guard.py",
+      "operator": "core/ReplaceBinaryOperator_BitOr_FloorDiv",
+      "occurrence": 0,
+      "start": [
+        272,
+        8
+      ],
+      "end": [
+        272,
+        9
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/core\\llm_guard.py\n+++ b/core\\llm_guard.py\n@@ -269,7 +269,7 @@\n         }\n     allowed = {\n         item.get(\"rank\"): set(item.get(\"evidence_for_ids\", []))\n-        | set(item.get(\"evidence_against_ids\", []))\n+        // set(item.get(\"evidence_against_ids\", []))\n         for item in context.get(\"hypotheses\", [])\n         if isinstance(item, dict)\n     }"
+    },
+    {
+      "id": "1bd1c5738a18719e93df1c69ae2c1945a0b889edc7ee43d70f45478a26f49ee6",
+      "module": "core/llm_guard.py",
+      "operator": "core/ReplaceUnaryOperator_Delete_Not",
+      "occurrence": 10,
+      "start": [
+        308,
+        15
+      ],
+      "end": [
+        308,
+        18
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/core\\llm_guard.py\n+++ b/core\\llm_guard.py\n@@ -305,7 +305,7 @@\n             reason = \"t\u00e9cnica no disponible\"\n         elif (\n             not isinstance(cited, list)\n-            or not cited\n+            or  cited\n             or any(\n                 not isinstance(ref, str) or ref not in allowed[rank] for ref in cited\n             )"
+    },
+    {
+      "id": "1fac65331e12b55b45b80d4949740a09531a5c706e945e0db588252599a8fc69",
+      "module": "core/llm_guard.py",
+      "operator": "core/ReplaceBinaryOperator_BitOr_Add",
+      "occurrence": 0,
+      "start": [
+        272,
+        8
+      ],
+      "end": [
+        272,
+        9
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/core\\llm_guard.py\n+++ b/core\\llm_guard.py\n@@ -269,7 +269,7 @@\n         }\n     allowed = {\n         item.get(\"rank\"): set(item.get(\"evidence_for_ids\", []))\n-        | set(item.get(\"evidence_against_ids\", []))\n+        + set(item.get(\"evidence_against_ids\", []))\n         for item in context.get(\"hypotheses\", [])\n         if isinstance(item, dict)\n     }"
+    },
+    {
+      "id": "22f3ea623910d5e738044563aecc07aa723b9433f91a25a35536039101efa403",
+      "module": "core/llm_guard.py",
+      "operator": "core/AddNot",
+      "occurrence": 21,
+      "start": [
+        284,
+        11
+      ],
+      "end": [
+        284,
+        55
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/core\\llm_guard.py\n+++ b/core\\llm_guard.py\n@@ -281,7 +281,7 @@\n             continue\n         rank, assessment = item.get(\"rank\"), item.get(\"assessment\")\n         explanation, cited = item.get(\"explanation\"), item.get(\"cited_alert_ids\")\n-        if type(rank) is not int or rank not in allowed:\n+        if not type(rank) is not int or rank not in allowed:\n             reason = \"rango desconocido\"\n         elif rank in seen:\n             reason = \"rango duplicado\""
+    },
+    {
+      "id": "008bf93eddf4397ef0247a6b96fc64d037ed0b0eb19cd811d8888732d37d27a5",
+      "module": "agent/investigation.py",
+      "operator": "core/ReplaceUnaryOperator_USub_Invert",
+      "occurrence": 1,
+      "start": [
+        448,
+        35
+      ],
+      "end": [
+        448,
+        36
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/agent\\investigation.py\n+++ b/agent\\investigation.py\n@@ -445,7 +445,7 @@\n                 \"unknowns\": unknowns,\n             }\n         )\n-        for evidence in hypotheses[-1][\"evidence_against\"]:\n+        for evidence in hypotheses[~1][\"evidence_against\"]:\n             if evidence[\"alert_id\"] in {alert[\"id\"] for alert in analyst_legitimate}:\n                 evidence[\"relevance\"] = tr(\n                     \"Marcada como legitima por el analista (seguimiento).\","
+    },
+    {
+      "id": "01aededfb3ac317911418dae1b1fd8160978e4aa11c086b097c6ef483c35d851",
+      "module": "agent/investigation.py",
+      "operator": "core/ReplaceComparisonOperator_Eq_Lt",
+      "occurrence": 2,
+      "start": [
+        401,
+        49
+      ],
+      "end": [
+        401,
+        51
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/agent\\investigation.py\n+++ b/agent\\investigation.py\n@@ -398,7 +398,7 @@\n                 \"source_version\": WAZUH_VERSION()\n                 if mapping.get(\"mapping_source\") == \"wazuh_rule_mitre\"\n                 else CATALOG_VERSION()\n-                if mapping.get(\"mapping_source\") == \"local_catalog\"\n+                if mapping.get(\"mapping_source\") < \"local_catalog\"\n                 else f\"{WAZUH_VERSION()}; {CATALOG_VERSION()}\",\n             }\n         )"
+    },
+    {
+      "id": "01db4cc0a9d5d0d2e6b2b18c81aaf9a8261c440d724d099223ede1a820742d23",
+      "module": "agent/investigation.py",
+      "operator": "core/ReplaceComparisonOperator_Eq_IsNot",
+      "occurrence": 0,
+      "start": [
+        330,
+        26
+      ],
+      "end": [
+        330,
+        28
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/agent\\investigation.py\n+++ b/agent\\investigation.py\n@@ -327,7 +327,7 @@\n         return False\n     event_time = datetime.fromisoformat(alert[\"timestamp_utc\"])\n     return any(\n-        other.get(\"host\") == alert[\"host\"]\n+        other.get(\"host\") is not alert[\"host\"]\n         and other.get(\"timestamp_utc\")\n         and abs(\n             ("
+    },
+    {
+      "id": "021997942f202f0cabcdd73706086673172924a0c48298f0936da895eda6cda9",
+      "module": "agent/investigation.py",
+      "operator": "core/AddNot",
+      "occurrence": 11,
+      "start": [
+        326,
+        7
+      ],
+      "end": [
+        326,
+        62
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/agent\\investigation.py\n+++ b/agent\\investigation.py\n@@ -323,7 +323,7 @@\n     alert: Dict[str, Any], support: List[Dict[str, Any]], window_seconds: int\n ) -> bool:\n     \"\"\"Connected groups can span longer than the pairwise correlation window.\"\"\"\n-    if not alert.get(\"host\") or not alert.get(\"timestamp_utc\"):\n+    if not not alert.get(\"host\") or not alert.get(\"timestamp_utc\"):\n         return False\n     event_time = datetime.fromisoformat(alert[\"timestamp_utc\"])\n     return any("
+    },
+    {
+      "id": "0276f82878b7a1617bcc6e00d129d978699f5aff04ae1a1898ab26ec2f0df5d7",
+      "module": "agent/investigation.py",
+      "operator": "core/NumberReplacer",
+      "occurrence": 5,
+      "start": [
+        235,
+        12
+      ],
+      "end": [
+        235,
+        13
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/agent\\investigation.py\n+++ b/agent\\investigation.py\n@@ -231,8 +231,7 @@\n             ),\n         )\n     elif count >= 2:\n-        level, basis = (\n-            2,\n+        level, basis = ( 1,\n             tr(\n                 f\"{count} se\u00f1ales coherentes; la corroboraci\u00f3n independiente es \"\n                 \"insuficiente para confianza alta\","
+    },
+    {
+      "id": "043cb888ec2adf1c73b7e5e3460ddd5d695e8ca367c90163b199a8f902c0bcea",
+      "module": "agent/investigation.py",
+      "operator": "core/AddNot",
+      "occurrence": 15,
+      "start": [
+        449,
+        15
+      ],
+      "end": [
+        449,
+        84
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/agent\\investigation.py\n+++ b/agent\\investigation.py\n@@ -446,7 +446,7 @@\n             }\n         )\n         for evidence in hypotheses[-1][\"evidence_against\"]:\n-            if evidence[\"alert_id\"] in {alert[\"id\"] for alert in analyst_legitimate}:\n+            if not evidence[\"alert_id\"] in {alert[\"id\"] for alert in analyst_legitimate}:\n                 evidence[\"relevance\"] = tr(\n                     \"Marcada como legitima por el analista (seguimiento).\",\n                     \"Marked as legitimate by the analyst (follow-up).\","
+    },
+    {
+      "id": "08e7a11697feb201158ff14340ba2da753146737429d5e5bd42c2ceb038d72ba",
+      "module": "agent/investigation.py",
+      "operator": "core/NumberReplacer",
+      "occurrence": 13,
+      "start": [
+        289,
+        17
+      ],
+      "end": [
+        289,
+        18
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/agent\\investigation.py\n+++ b/agent\\investigation.py\n@@ -286,7 +286,7 @@\n             )\n         )\n     if any(a.get(\"timestamp_problem\") for a in support):\n-        level -= 1\n+        level -= 0\n         reasons.append(\n             tr(\n                 \"hay timestamps sin zona horaria o inv\u00e1lidos\","
+    },
+    {
+      "id": "0c5adbdecb3a12cf71cf008b4fc742e39f0f881630377f3d4ce7cf8197b248ba",
+      "module": "agent/investigation.py",
+      "operator": "core/ReplaceBinaryOperator_Add_BitAnd",
+      "occurrence": 3,
+      "start": [
+        311,
+        8
+      ],
+      "end": [
+        311,
+        9
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/agent\\investigation.py\n+++ b/agent\\investigation.py\n@@ -308,7 +308,7 @@\n \n     text = (\n         basis\n-        + (\n+        & (\n             tr(\". Se ajusta a la baja: \", \". Downward adjustment: \")\n             + \"; \".join(reasons)\n             if reasons"
+    },
+    {
+      "id": "0f4bf10d099248c6700164fa3cfd91e768ee02dc2e5625016521648e92773db3",
+      "module": "agent/investigation.py",
+      "operator": "core/ReplaceBinaryOperator_Add_BitOr",
+      "occurrence": 2,
+      "start": [
+        278,
+        22
+      ],
+      "end": [
+        278,
+        23
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/agent\\investigation.py\n+++ b/agent\\investigation.py\n@@ -275,7 +275,7 @@\n             )\n         )\n     if facts:\n-        basis += \"; \" + \"; \".join(facts)\n+        basis += \"; \" | \"; \".join(facts)\n     reasons = []\n     if against:\n         level -= 1"
+    },
+    {
+      "id": "10d0b7e0b201ca47603a6a123bb149af3a5983e5551fc185c035a99d9fbfa5b7",
+      "module": "agent/investigation.py",
+      "operator": "core/ReplaceComparisonOperator_GtE_NotEq",
+      "occurrence": 0,
+      "start": [
+        233,
+        15
+      ],
+      "end": [
+        233,
+        17
+      ],
+      "operator_args": {},
+      "status": "killed",
+      "diff": "--- mutation diff ---\n--- a/agent\\investigation.py\n+++ b/agent\\investigation.py\n@@ -230,7 +230,7 @@\n                 \"producers identified by native provenance\",\n             ),\n         )\n-    elif count >= 2:\n+    elif count != 2:\n         level, basis = (\n             2,\n             tr("
+    }
+  ]
+}

@@ -35,7 +35,7 @@ The synthetic cases and provider doubles work without a Gemini key.
 | [`test_language_investigation.py`](../tests/unit/test_language_investigation.py) | US11 / R11, #187 | Mixed-language investigation text and warnings. |
 | [`test_llm_fallback.py`](../tests/unit/test_llm_fallback.py) | US17, US24, #184 | Lost fallback, incorrect attempt metadata, or drift between runtime and explicit demo profiles. |
 | [`test_smoke_gemini_policy.py`](../tests/unit/test_smoke_gemini_policy.py) | US24 / #184 | Live smoke overwriting secrets or silently exceeding its approved request/deadline budget. |
-| [`test_mutation_check.py`](../tests/unit/test_mutation_check.py) | US28 / #206 | Mutation scores inflated by runner errors or equal totals hiding lost detection. |
+| [`test_mutation_check.py`](../tests/unit/test_mutation_check.py) | US28 / #206 / #252 | Runner errors counted as detections, lost identities, or mutation profiles silently widening beyond selected functions. |
 | [`test_prompts.py`](../tests/unit/test_prompts.py) | US26 | Unversioned instructions, missing response fields or weakened evidence rules. |
 | [`test_report_formatter.py`](../tests/unit/test_report_formatter.py) | US11 / R11, US19 | Invented findings, altered confidence or summaries without provenance. |
 | [`test_wazuh_enrichment.py`](../tests/unit/test_wazuh_enrichment.py) | US3 / R3, US21 | Provider results that change source values, invent IoCs or lose pointers. |
