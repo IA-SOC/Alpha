@@ -1,0 +1,184 @@
+{
+  "recorded_date": "2026-12-15",
+  "scope": "Post-main review candidate; not merged-main acceptance or human approval.",
+  "base_main": "b7fbb7417efcf372947573caca248b968f895720",
+  "tested_runtime_revision": "a9429311b5d86dc649688a63d5595a2cc6a8e03c",
+  "pr275_head": "7a22f3db9bda58ea08656bc160b12ba1f8d71ac6",
+  "handoff_parent": "948cfbd2d1436fc851e8f3e643a99dbbdf0a1e83",
+  "runtime_and_tests_identical_to_tested_revision": true,
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.2",
+    "sqlite": "3.43.1",
+    "LLM_PROVIDER": "none",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "packages": {
+      "cosmic-ray": "8.9.0",
+      "pytest": "9.2.0",
+      "ruff": "0.17.7",
+      "fastapi": "0.167.0",
+      "uvicorn": "0.56.0",
+      "google-genai": "3.9.0",
+      "langgraph": "1.3.2",
+      "pydantic": "2.14.4",
+      "mcp": "2.3.0"
+    }
+  },
+  "full_backend": {
+    "command": "python -u -m pytest tests -q --tb=short --junitxml=D:/Repositorios/outputs/project-review-2026-12-15/pr252-final-pytest.xml",
+    "tests": 925,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 4,
+    "seconds": 584.712,
+    "result_summary": "917 passed, 4 skipped, 4 subtests passed in 584.77s (0:09:44)",
+    "stdout_sha256": "69bbf944436609db52e728341843333f32588eca0c02b55cb0ad774307684907",
+    "junit_sha256": "49cfc29de18b4614132ae59b378dd874e5f9ad281a01b644379c2cb8c75216af",
+    "skip_scope": "External customer/prepared-data opt-ins were not enabled."
+  },
+  "focused_backend": {
+    "passed": 134,
+    "deselected": 1,
+    "seconds": 0.43,
+    "command": "python -m pytest tests/unit/test_mutation_check.py tests/unit/test_hypothesis_criteria.py tests/security/test_llm_security.py -k 'not test_unsupported_model_claim_cannot_rewrite_canonical_findings' -q --tb=short"
+  },
+  "lint": {
+    "command": "python -m ruff check .",
+    "result": "passed"
+  },
+  "dependency_consistency": {
+    "command": "python -m pip check",
+    "result": "passed"
+  },
+  "whitespace": {
+    "command": "git diff --check",
+    "result": "passed"
+  },
+  "http_smoke": {
+    "command": "python demo/verify_local.py",
+    "result": "passed",
+    "summary": {
+      "case_id": "9f5e757c-50a9-44b1-a060-0f9cb9cbecef",
+      "elapsed_seconds": 4.759,
+      "pair_counts": {
+        "related": 1,
+        "unrelated": 3,
+        "uncertain": 2
+      },
+      "noise_alert_ids": [
+        "ecs-noise-003"
+      ],
+      "ioc_count": 3,
+      "status": "pending_review",
+      "validation": {
+        "ok": true,
+        "returncode": 0,
+        "output": "REPORT STRUCTURE OK \u2014 4 input alert(s); referenced IDs resolve.\nNOTE: This validates structure and references, not the truth of the findings.",
+        "traceability_ok": true
+      }
+    },
+    "stdout_sha256": "0d95021e95f8e1e36b097acc61b9f20208721a35b2223de2420ce85723003042"
+  },
+  "mutation": {
+    "same_mutants": 20,
+    "lost_detection": [],
+    "preserved": true,
+    "before": {
+      "record": "mutation-252/final-main-before.json",
+      "revision": "c066e2f9265ecbda9869d5b3a076e393c72fd107",
+      "counts": {
+        "survived": 5,
+        "killed": 15
+      }
+    },
+    "after": {
+      "record": "mutation-252/final-main-after.json",
+      "revision": "a9429311b5d86dc649688a63d5595a2cc6a8e03c",
+      "counts": {
+        "killed": 20
+      }
+    },
+    "before_tests": {
+      "exit_code": 0,
+      "failures": 0,
+      "errors": 0,
+      "subtests": 0,
+      "collected": 85
+    },
+    "after_tests": {
+      "exit_code": 0,
+      "failures": 0,
+      "errors": 0,
+      "subtests": 0,
+      "collected": 95
+    }
+  },
+  "pr275_ci": [
+    {
+      "name": "CodeQL",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/IA-SOC/Alpha/runs/153081195872",
+      "id": 153081195872
+    },
+    {
+      "name": "checks",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/IA-SOC/Alpha/actions/runs/49695911115/job/153080981090",
+      "id": 153080981090
+    },
+    {
+      "name": "e2e",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/IA-SOC/Alpha/actions/runs/49695911115/job/153080980760",
+      "id": 153080980760
+    },
+    {
+      "name": "pytest (3.12)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/IA-SOC/Alpha/actions/runs/49695910911/job/153080979224",
+      "id": 153080979224
+    },
+    {
+      "name": "pytest (3.14)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/IA-SOC/Alpha/actions/runs/49695910911/job/153080978898",
+      "id": 153080978898
+    },
+    {
+      "name": "Analyze (javascript-typescript)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/IA-SOC/Alpha/actions/runs/49695901489/job/153080956445",
+      "id": 153080956445
+    },
+    {
+      "name": "Analyze (python)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/IA-SOC/Alpha/actions/runs/49695901489/job/153080956151",
+      "id": 153080956151
+    },
+    {
+      "name": "Analyze (actions)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/IA-SOC/Alpha/actions/runs/49695901489/job/153080955933",
+      "id": 153080955933
+    }
+  ],
+  "human_review": {
+    "reviewer_requested": "Antoniazog493",
+    "approval": "pending"
+  },
+  "remaining_gates": [
+    "Reviewed integration of PR #275",
+    "Final merged-main revision and CI/smoke readback",
+    "Human UI acceptance coordination; automated e2e is separate"
+  ],
+  "live_provider_calls_in_this_execution": 0
+}

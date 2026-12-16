@@ -74,5 +74,18 @@
       "base_pr": 223
     }
   ],
-  "skip_reason": "External local customer/prepared-dataset opt-ins; no client data is bundled or exercised by normal CI."
+  "skip_reason": "External local customer/prepared-dataset opt-ins; no client data is bundled or exercised by normal CI.",
+  "historical_scope": "Branch CI; none of these is a final merged-main acceptance result.",
+  "current_review": {
+    "recorded_date": "2026-12-15",
+    "record": "current-review-verification.json",
+    "base_main": "b7fbb7417efcf372947573caca248b968f895720",
+    "pr275_head": "7a22f3db9bda58ea08656bc160b12ba1f8d71ac6",
+    "scope": "Post-main review candidate; not merged-main acceptance or human approval.",
+    "remaining_gates": [
+      "Reviewed integration of PR #275",
+      "Final merged-main revision and CI/smoke readback",
+      "Human UI acceptance coordination; automated e2e is separate"
+    ]
+  }
 }
