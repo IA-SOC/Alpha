@@ -1,6 +1,6 @@
 # SOC AI Analyst frontend
 
-Web UI for the Alpha. An analyst submits a case, runs the investigation, reads the report and records a review. It talks to the backend in `../backend/` through the Vite dev proxy, so there is no CORS setup and no Docker.
+Web UI for the Alpha. An analyst submits a case, runs the investigation, reads the report and records a review. It talks to the backend in `../backend/` through the Vite dev proxy, so there is no CORS setup. To just run the app with Docker, see the [main README](../README.md).
 
 Stack: React, TypeScript, Vite, TanStack Query, React Router, react-i18next and Tailwind. Colors, font and logo follow the Aligo brand kit.
 
@@ -104,8 +104,6 @@ npm run build
 `npm run e2e` runs the whole flow in Chrome against the real backend: sign in, submit the demo case, investigate, open every report tab and save a review. A second test checks that a rejected case and a duplicate are explained. It's also the check to run before a demo, and the `e2e` job of the frontend workflow runs it on every PR and on `main`, with no Gemini key. When it fails there, the Playwright traces are uploaded as the `e2e-traces` artifact.
 
 It uses the Chrome installed on your laptop, so there's no browser to download. If the backend and `npm run dev` are already running it uses them. If not, it starts both, with the backend on a throwaway database so test cases never end up in `data/`. Set up the backend venv first, as in step 1. `SOC_PYTHON` works here too. A backend started this way only gets your Gemini key if you loaded `.env` in that terminal first, otherwise Gemini shows an error there. The test accepts that, it only checks that the screens work.
-
-It runs locally only. CI keeps to lint, typecheck, Vitest and the build.
 
 ## Types from the backend
 
