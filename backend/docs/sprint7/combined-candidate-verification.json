@@ -1,0 +1,58 @@
+{
+  "executed_date": "2026-12-12",
+  "candidate_revision": "9e36cf590a1d40fa31e6996e81ff57bdc7dcc425",
+  "candidate_source": "https://github.com/IA-SOC/Alpha/commit/9e36cf590a1d40fa31e6996e81ff57bdc7dcc425",
+  "main_at_assembly": "441a6744095eb35a286342fefdc57b6930807fe9",
+  "included_pr_heads": {
+    "223": "2dc9b5067deab3909b9fd434a31b072d1e1c9630",
+    "275": "a264c67153a4a9d5a40db7afad56057e2ad59cb2",
+    "276": "02acfd33f3a41195c8460124f3102914b9c75adc"
+  },
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.2",
+    "sqlite": "3.43.1",
+    "LLM_PROVIDER": "none",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "checks": {
+    "pytest": {
+      "command": "python -u -m pytest tests -q --tb=short --junitxml=../../s7-release-candidate-pytest.xml",
+      "passed": 903,
+      "skipped": 4,
+      "subtests_passed": 4,
+      "seconds": 464.67,
+      "stdout_sha256": "a5b8a4fab0be0136a06987ed25d543533372a133eba0926dd9d002ebd29322ca",
+      "junit_sha256": "43cd432bcceabd3a1576cbfdac2f414dc9f721844219af8d11ebb21325a8ba38"
+    },
+    "lint": {
+      "command": "python -m ruff check backend",
+      "result": "passed"
+    },
+    "http_smoke": {
+      "command": "python demo/verify_local.py",
+      "result": "passed",
+      "summary": {
+        "case_id": "85108ad9-4023-4c7c-a8c4-9c7af07b1b97",
+        "elapsed_seconds": 3.431,
+        "pair_counts": {
+          "related": 1,
+          "unrelated": 3,
+          "uncertain": 2
+        },
+        "noise_alert_ids": [
+          "ecs-noise-003"
+        ],
+        "ioc_count": 3,
+        "status": "pending_review",
+        "validation": {
+          "ok": true,
+          "returncode": 0,
+          "output": "REPORT STRUCTURE OK \u2014 4 input alert(s); referenced IDs resolve.\nNOTE: This validates structure and references, not the truth of the findings.",
+          "traceability_ok": true
+        }
+      }
+    }
+  },
+  "acceptance_boundary": "This combines published feature branches; it is not a final merged-main acceptance result. Human review, main integration and final task-specific gates remain pending."
+}
