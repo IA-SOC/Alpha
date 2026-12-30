@@ -1,0 +1,14 @@
+.env
+.env.*
+*.key
+*.pem
+node_modules
+dist
+coverage
+e2e
+test-results
+playwright-report
+.taste-skill
+.gitignore
+.dockerignore
+Dockerfile

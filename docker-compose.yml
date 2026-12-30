@@ -1,0 +1,35 @@
+# docker compose up --build, then open http://localhost:8080
+# Settings come from the shell or from a .env file next to this one. No key is needed to start.
+name: soc-ai-analyst
+
+services:
+  backend:
+    build: ./backend
+    environment:
+      LLM_PROVIDER: ${LLM_PROVIDER:-none}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.6-flash}
+      GEMINI_FALLBACK_MODELS: ${GEMINI_FALLBACK_MODELS:-gemini-3.5-flash}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-90}
+      REPORT_LANGUAGE: ${REPORT_LANGUAGE:-es}
+      SOC_AUTO_INVESTIGATE: ${SOC_AUTO_INVESTIGATE:-true}
+    volumes:
+      - soc-data:/data
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    # This machine only. The API has no authentication, so don't open it to a network.
+    ports:
+      - "127.0.0.1:${SOC_PORT:-8080}:8080"
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+volumes:
+  soc-data:

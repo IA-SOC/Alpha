@@ -1,0 +1,5 @@
+# Only for CI: the Playwright tests read the API document straight from port 8000.
+services:
+  backend:
+    ports:
+      - "127.0.0.1:8000:8000"

@@ -1,0 +1,86 @@
+name: containers
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  COMPOSE_FILE: docker-compose.yml:.github/docker-compose.e2e.yml
+  SOC_PORT: "5173"
+
+jobs:
+  compose:
+    # Builds both images from a fresh clone, runs the e2e tests against them and checks that
+    # cases survive replacing the containers. No Gemini key.
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - name: Plant fake secrets that must stay out of the images
+        run: |
+          echo "GEMINI_API_KEY=planted-fake-key" | tee backend/.env frontend/.env > /dev/null
+          echo "planted-fake-key" > backend/API.txt
+          mkdir -p backend/private-data
+          echo "planted-fake-key" > backend/private-data/rows.json
+      - name: Build
+        run: |
+          start=$SECONDS
+          docker compose build
+          {
+            echo "## Containers"
+            echo "- Revision: $GITHUB_SHA"
+            echo "- Docker $(docker version --format '{{.Server.Version}}'), $(docker compose version)"
+            echo "- Build time: $((SECONDS - start)) s"
+            echo '~~~text'
+            docker image ls --format '{{.Repository}}: {{.Size}}' | grep soc-ai-analyst
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Check that no secret is in the images and nothing runs as root
+        run: |
+          for image in soc-ai-analyst-backend soc-ai-analyst-frontend; do
+            container=$(docker create "$image")
+            docker export "$container" > image.tar
+            docker rm "$container" > /dev/null
+            if grep -qa planted-fake-key image.tar || docker history --no-trunc "$image" | grep -q planted-fake-key; then
+              echo "Secret found in $image"; exit 1
+            fi
+            uid=$(docker run --rm --entrypoint id "$image" -u)
+            echo "$image runs as $uid"
+            test "$uid" != 0
+          done
+          rm -r image.tar backend/.env frontend/.env backend/API.txt backend/private-data
+      - name: Start
+        run: docker compose up --detach --wait
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Run the end to end tests against the containers
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run e2e
+      - name: Check that cases survive replacing the containers
+        run: |
+          api=http://127.0.0.1:5173/api/v1/cases
+          id=$(curl -fsS "$api" | jq -r '[.[] | select(.investigation.review_status == "validated")][0].case_id')
+          test "$id" != null
+          curl -fsS -X PATCH "$api/$id" -H 'Content-Type: application/json' -d '{"status":"closed"}' > /dev/null
+          curl -fsS "$api" | jq -S . > before.json
+          curl -fsS "$api/$id/investigation" | jq -S . > report-before.json
+          docker compose down
+          docker compose up --detach --wait
+          curl -fsS "$api" | jq -S . > after.json
+          curl -fsS "$api/$id/investigation" | jq -S . > report-after.json
+          diff before.json after.json
+          diff report-before.json report-after.json
+          jq -e --arg id "$id" '.[] | select(.case_id == $id and .status == "closed")' after.json
+          echo "- $(jq length after.json) cases, one reviewed and closed, are the same after replacing the containers" >> "$GITHUB_STEP_SUMMARY"
+      - name: Show the logs
+        if: ${{ failure() }}
+        run: docker compose logs

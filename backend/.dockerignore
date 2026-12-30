@@ -1,0 +1,32 @@
+# Secrets and customer data never reach the build context.
+.env
+.env.*
+API.txt
+*.key
+*.pem
+*credentials*.json
+service-account*.json
+private-data/
+**/private-data/
+data/
+*.sqlite3
+*.sqlite3-*
+
+# Not needed to run the API.
+.venv/
+venv/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mutation-runs/
+.gitignore
+.gitattributes
+.dockerignore
+Dockerfile
+benchmarks/
+demo/
+docs/
+examples/
+planning/
+tests/
